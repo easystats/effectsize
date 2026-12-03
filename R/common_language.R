@@ -580,9 +580,7 @@ wmw_odds <- function(
       ci_method <- alternative <- ci <- NULL
     }
 
-    class(out) <- c("effectsize_table", class(out))
-    # TODO: add classes effectsize_table and see_effectsize_table
-    # class(out) <- c("effectsize_difference", "effectsize_table", "see_effectsize_table", class(out))
+    class(out) <- c("effectsize_table", "see_effectsize_table", class(out))
     .someattributes(out) <- .nlist(
       mu,
       ci,
