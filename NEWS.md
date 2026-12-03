@@ -6,6 +6,7 @@
 
 ## Bug fixes
 
+- Common language effect sizes now use consistent classes for plotting with `see` (#709).
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
 - `cohens_f()` respects `generalized` argument (thanks @soodoku)
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
