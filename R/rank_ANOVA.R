@@ -408,23 +408,3 @@ kendalls_w <- function(
   )
   .limit_ci(out, alternative, 0, 1)
 }
-
-#' Percentile bootstrap CI
-#'
-#' `boot::boot.ci()` fails when all bootstrap estimates are equal or when some
-#' are `NA`. In the first case, the percentile CI is that single value. In the
-#' second case, the CI is `NA` (with a warning).
-#' @keywords internal
-.boot_percentile_ci <- function(R, ci.level) {
-  t <- R$t[, 1]
-  if (anyNA(t)) {
-    insight::format_warning(
-      "Bootstrap CIs could not be computed (some bootstrap estimates are `NA`)."
-    )
-    return(c(NA_real_, NA_real_))
-  }
-  if (diff(range(t)) <= 1e-08) {
-    return(rep(mean(t), 2))
-  }
-  utils::tail(as.vector(boot::boot.ci(R, conf = ci.level, type = "perc")$percent), 2)
-}

@@ -128,6 +128,24 @@
 }
 
 #' @keywords internal
+.boot_percentile_ci <- function(R, ci.level) {
+  # boot::boot.ci() returns NULL when all bootstrap estimates are equal and
+  # errors when some are NA. The percentile CI of a constant is that value.
+  t <- R$t[, 1]
+  if (anyNA(t)) {
+    insight::format_warning(
+      "Bootstrap CIs could not be computed (some bootstrap estimates are `NA`)."
+    )
+    return(c(NA_real_, NA_real_))
+  }
+  if (diff(range(t)) <= 1e-08) {
+    return(rep(mean(t), 2))
+  }
+  bCI <- boot::boot.ci(R, conf = ci.level, type = "perc")$percent
+  utils::tail(as.vector(bCI), 2)
+}
+
+#' @keywords internal
 .match.alt <- function(alternative, two.sided = TRUE) {
   if (is.null(alternative)) {
     if (two.sided) {

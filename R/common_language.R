@@ -568,8 +568,7 @@ wmw_odds <- function(
         R = iterations
       )
 
-      bCI <- boot::boot.ci(res, conf = ci, type = "perc")[["percent"]]
-      bCI <- utils::tail(as.vector(bCI), 2)
+      bCI <- .boot_percentile_ci(res, ci)
       out$CI_low <- bCI[1]
       out$CI_high <- bCI[2]
       ci_method <- list(

@@ -11,7 +11,7 @@
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
 - `means_ratio()` correctly computes SEs and one sided CIs (thanks @soodoku & @chenyangsu)
 - `rank_biserial(x, y, paired = TRUE)` gives the same CIs as `rank_biserial(x - y)` (#716)
-- `rank_epsilon_squared()`, `rank_eta_squared()` and `kendalls_w()` no longer error when bootstrap CIs cannot be computed because all bootstrap estimates are equal or `NA` (easystats/report#454).
+- `rank_epsilon_squared()`, `rank_eta_squared()`, `kendalls_w()` and the non-parametric `cohens_u2()`, `cohens_u3()` and `p_overlap()` no longer error or drop the CI columns when all bootstrap estimates are equal or some are `NA` (easystats/report#454).
 
 
 # effectsize 1.0.3
