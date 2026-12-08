@@ -131,8 +131,8 @@ test_that("CLES | non-parametric one-sided CIs", {
     set.seed(2)
     two <- f(x, y, parametric = FALSE, alternative = "two.sided", ci = 0.8)
 
-    expect_equal(one$CI_low, two$CI_low)
-    expect_equal(one$CI_high, 1)
-    expect_equal(attr(one, "alternative"), "greater")
+    expect_identical(one$CI_low, two$CI_low)
+    expect_identical(one$CI_high, 1)
+    expect_identical(attr(one, "alternative"), "greater")
   }
 })
