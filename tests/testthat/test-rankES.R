@@ -304,7 +304,7 @@ test_that("kendalls_w", {
 })
 
 
-test_that("bootstrap CIs with constant or NA bootstrap estimates (report#454)", {
+test_that("bootstrap CIs with constant or NA estimates (report#454)", {
   skip_if_not_installed("boot")
 
   d <- data.frame(
@@ -312,16 +312,15 @@ test_that("bootstrap CIs with constant or NA bootstrap estimates (report#454)", 
     g = factor(rep(c("a", "b", "c"), each = 3))
   )
   set.seed(1)
-  expect_no_error(E <- rank_epsilon_squared(x ~ g, data = d, ci = 0.95))
-  expect_equal(E$CI_low, 1)
-  expect_equal(E$CI_high, 1)
+  E <- rank_epsilon_squared(x ~ g, data = d, ci = 0.95)
+  expect_equal(E$CI_low, 1, tolerance = 1e-10)
+  expect_equal(E$CI_high, 1, tolerance = 1e-10)
 
+  m <- cbind(1:5, 1:5, 1:5)
   expect_warning(
-    expect_warning(
-      W <- kendalls_w(cbind(1:5, 1:5, 1:5), ci = 0.95),
-      regexp = "ties"
-    ),
+    expect_warning(kendalls_w(m, ci = 0.95), regexp = "ties"),
     regexp = "NA"
   )
+  W <- suppressWarnings(kendalls_w(m, ci = 0.95))
   expect_true(is.na(W$CI_low))
 })
