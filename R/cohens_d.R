@@ -205,8 +205,16 @@ glass_delta <- function(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
+  paired = FALSE,
   ...
 ) {
+  if (isTRUE(paired)) {
+    insight::format_error(
+      "Glass' Delta is only applicable for two independent samples (`paired = TRUE` is not supported).",
+      "See `repeated_measures_d()` for paired samples."
+    )
+  }
+
   .effect_size_difference(
     x,
     y = y,
