@@ -525,7 +525,12 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
   f <- switch(type, epsilon = rank_epsilon_squared, eta = rank_eta_squared)
 
   if (inherits(data1, "data.frame")) {
-    out <- f(data1[[1]], data1[[2]], verbose = verbose, ...)
+    # kruskal.test() accepts numeric groups and treats them as a factor
+    groups <- data1[[2]]
+    if (!is.factor(groups)) {
+      groups <- factor(groups)
+    }
+    out <- f(data1[[1]], groups, verbose = verbose, ...)
   } else {
     # data frame
     out <- f(data1, verbose = verbose, ...)

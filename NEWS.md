@@ -12,6 +12,7 @@
 - `means_ratio()` correctly computes SEs and one sided CIs (thanks @soodoku & @chenyangsu)
 - `rank_biserial(x, y, paired = TRUE)` gives the same CIs as `rank_biserial(x - y)` (#716)
 - Effect sizes that rely on bootstrap for confidence intervals (e.g., `rank_epsilon_squared()`, and the non-parametric CLESs) no longer error or drop the CI columns when all bootstrap estimates are equal or all are `NA` (easystats/report#454).
+- `effectsize()` for `kruskal.test(x, g)` with a numeric `g` failed with "groups cannot be numeric". `kruskal.test()` treats `g` as a factor, and so does `effectsize()` now.
 - `cohens_u2()`, `cohens_u3()` and `p_overlap()` with `parametric = FALSE` compute one sided CIs with the adjusted confidence level and store `alternative` and `mu` in the output.
 
 
