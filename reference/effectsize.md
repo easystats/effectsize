@@ -229,9 +229,10 @@ effectsize(Wt)
 effectsize(Wt, type = "u2")
 #> Cohen's U2 |       95% CI
 #> -------------------------
-#> 0.73       | [0.00, 0.90]
+#> 0.73       | [0.00, 0.88]
 #> 
 #> - Non-parametric CLES
+#> - One-sided CIs: lower bound fixed at [0.00].
 
 ## Models and Anova Tables
 ## -----------------------
