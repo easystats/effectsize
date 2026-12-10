@@ -98,3 +98,10 @@ test_that("fixed values", {
   expect_equal(cohens_d(x1, x2)[[1]], -sqrt(0.9), tolerance = 1e-2)
   expect_equal(glass_delta(x2, x1, ci = NULL)[[1]], 1.5, tolerance = 1e-2)
 })
+
+test_that("glass_delta paired", {
+  x <- c(1, 3, 2, 5, 4)
+  y <- c(2, 5, 3, 7, 6)
+  expect_error(glass_delta(x, y, paired = TRUE), "independent")
+  expect_identical(glass_delta(x, y, paired = FALSE), glass_delta(x, y))
+})

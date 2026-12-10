@@ -3,12 +3,15 @@
 \name{interpret}
 \alias{interpret}
 \alias{interpret.numeric}
+\alias{interpret.logical}
 \alias{interpret.effectsize_table}
 \title{Generic Function for Interpretation}
 \usage{
 interpret(x, ...)
 
 \method{interpret}{numeric}(x, rules, name = attr(rules, "rule_name"), transform = NULL, ...)
+
+\method{interpret}{logical}(x, ...)
 
 \method{interpret}{effectsize_table}(x, rules, transform = NULL, ...)
 }

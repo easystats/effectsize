@@ -208,6 +208,17 @@ interpret.numeric <- function(
 
 #' @rdname interpret
 #' @export
+interpret.logical <- function(x, ...) {
+  # `NA` is of class logical. Missing values are interpreted as missing.
+  if (!all(is.na(x))) {
+    insight::format_error("Cannot interpret logical values.")
+  }
+  x[] <- NA_real_
+  interpret.numeric(structure(as.numeric(x), dim = dim(x), dimnames = dimnames(x)), ...)
+}
+
+#' @rdname interpret
+#' @export
 interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
   if (missing(rules)) {
     insight::format_error("You {.b must} specify the rules of interpretation!")
