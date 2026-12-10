@@ -940,8 +940,8 @@ cohens_f_squared <- function(
         "which depend on the order of the terms in the model."
       ),
       paste(
-        "Consider Type II or III effect sizes,",
-        "e.g., `eta_squared(car::Anova(model, type = 2))`.",
+        "Consider Type II or III sums of squares,",
+        "e.g., with `car::Anova()` or `afex::aov_car()`.",
         "See the section 'Type of Sums of Squares' in `?eta_squared`."
       )
     )
