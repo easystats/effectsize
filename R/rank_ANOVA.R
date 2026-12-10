@@ -375,8 +375,7 @@ kendalls_w <- function(
     R = iterations
   )
 
-  bCI <- boot::boot.ci(R, conf = ci.level, type = "perc")$percent
-  bCI <- utils::tail(as.vector(bCI), 2)
+  bCI <- .boot_percentile_ci(R, ci.level)
 
   out <- data.frame(
     CI = ci,
@@ -400,8 +399,7 @@ kendalls_w <- function(
     R = iterations
   )
 
-  bCI <- boot::boot.ci(R, conf = ci.level, type = "perc")$percent
-  bCI <- utils::tail(as.vector(bCI), 2)
+  bCI <- .boot_percentile_ci(R, ci.level)
 
   out <- data.frame(
     CI = ci,

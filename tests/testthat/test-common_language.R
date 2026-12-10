@@ -100,6 +100,19 @@ test_that("CLES | par vs non-par", {
   )
 })
 
+test_that("CLES | non-par bootstrap CIs with constant estimates", {
+  skip_if_not_installed("boot")
+  set.seed(1)
+  U3 <- cohens_u3(21:40, 1:20, parametric = FALSE)
+  expect_equal(U3$CI_low, 1, tolerance = 1e-10)
+  expect_equal(U3$CI_high, 1, tolerance = 1e-10)
+
+  # Some bootstrap samples lack one group; the CI uses the remaining samples.
+  set.seed(1)
+  U3 <- cohens_u3(c(1:4, 3:6), c(1, 1:3), parametric = FALSE)
+  expect_false(anyNA(c(U3$CI_low, U3$CI_high)))
+})
+
 test_that("CLES | WMW", {
   rbs <- rank_biserial(mpg ~ am, data = mtcars)
 
