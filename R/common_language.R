@@ -484,7 +484,12 @@ wmw_odds <- function(
     )$par
   }
 
-  out <- .cles_non_parametric(..., est = U2_np)
+  out <- .cles_non_parametric(
+    ...,
+    mu = mu,
+    alternative = alternative,
+    est = U2_np
+  )
   colnames(out)[1] <- "Cohens_U2"
 
   if ("CI" %in% colnames(out)) {
@@ -503,7 +508,12 @@ wmw_odds <- function(
 
     sum(y < stats::median(x)) / length(y)
   }
-  out <- .cles_non_parametric(..., est = U3_np)
+  out <- .cles_non_parametric(
+    ...,
+    mu = mu,
+    alternative = alternative,
+    est = U3_np
+  )
   colnames(out)[1] <- "Cohens_U3"
 
   if ("CI" %in% colnames(out)) {
@@ -522,7 +532,12 @@ wmw_odds <- function(
 
     bayestestR::overlap(x, y)
   }
-  out <- .cles_non_parametric(..., est = OVL_np)
+  out <- .cles_non_parametric(
+    ...,
+    mu = mu,
+    alternative = alternative,
+    est = OVL_np
+  )
   colnames(out)[1] <- "Overlap"
 
   if ("CI" %in% colnames(out)) {
@@ -568,7 +583,7 @@ wmw_odds <- function(
         R = iterations
       )
 
-      bCI <- .boot_percentile_ci(res, ci)
+      bCI <- .boot_percentile_ci(res, ci.level)
       out$CI_low <- bCI[1]
       out$CI_high <- bCI[2]
       ci_method <- list(

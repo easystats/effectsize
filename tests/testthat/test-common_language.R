@@ -131,3 +131,21 @@ test_that("CLES | errors", {
   expect_error(cohens_u3(1:3), "two")
   expect_error(p_overlap(1:3), "two")
 })
+
+test_that("CLES | non-parametric one-sided CIs", {
+  skip_if_not_installed("boot")
+  set.seed(1)
+  x <- rnorm(40, mean = 0.5)
+  y <- rnorm(40)
+
+  for (f in list(cohens_u2, cohens_u3, p_overlap)) {
+    set.seed(2)
+    one <- f(x, y, parametric = FALSE, alternative = "greater", ci = 0.9)
+    set.seed(2)
+    two <- f(x, y, parametric = FALSE, alternative = "two.sided", ci = 0.8)
+
+    expect_identical(one$CI_low, two$CI_low)
+    expect_identical(one$CI_high, 1)
+    expect_identical(attr(one, "alternative"), "greater")
+  }
+})
