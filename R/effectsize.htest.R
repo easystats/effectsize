@@ -38,14 +38,16 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
 
 #' @keywords internal
 .data_from_formula <- function(model_data, model, verbose = TRUE, ...) {
+  data_out <- NULL
   if (is.null(model_data) && "data" %in% names(match.call())) {
     vars <- insight::get_parameters(model, verbose = verbose)$Parameter
     vars_split <- unlist(strsplit(vars, " by | and "))
     data_ellipsis <- eval.parent(match.call()[["data"]])
     if (!grepl("\\$|\\[", vars) && length(vars_split) > 1) {
-      if (grepl("by|and", vars)) {
-        vars <- sub("by|and", "~", vars, perl = TRUE)
-        vars <- sub("and", "|", vars, fixed = TRUE)
+      # replace whole words only, so that names like "standby" remain intact
+      if (grepl(" by | and ", vars)) {
+        vars <- sub(" by | and ", " ~ ", vars)
+        vars <- sub(" and ", " | ", vars, fixed = TRUE)
         if (!grepl("|", vars, fixed = TRUE)) {
           form <- stats::as.formula(vars)
           data_out <- .resolve_formula(form, ...)
@@ -53,8 +55,12 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
         } else if (all(vars_split %in% names(data_ellipsis))) {
           # We need a special case for the Friedman test
           # because "In Ops.factor(w, t) : ‘|’ not meaningful for factors"
-          # When used with the | operator within the formula
-          data_out <- stats::model.frame(...)
+          # When used with the | operator within the formula. As in
+          # kendalls_w(), resolve "x ~ groups + blocks" instead. Calling
+          # model.frame(...) directly would add other arguments, such as
+          # `ci`, to the model frame as variables.
+          form <- stats::reformulate(vars_split[-1], response = vars_split[1])
+          data_out <- .resolve_formula(form, ...)
           if (all(vars_split %in% names(data_out))) {
             data_out <- data_out[vars_split]
           } else {
