@@ -926,6 +926,7 @@ test_that("warn for Type I SS with multiple terms", {
   expect_no_warning(eta_squared(lm(mpg ~ wt, data = mtcars)))
 
   # Type II / III
+  skip_if_not_installed("car")
   expect_no_warning(eta_squared(car::Anova(m, type = 2)))
   expect_no_warning(eta_squared(car::Anova(m, type = 3)))
 })
