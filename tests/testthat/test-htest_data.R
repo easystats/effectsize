@@ -320,3 +320,30 @@ test_that("subset and na.action", {
   #
   # expect_equal(d1, d2, ignore_attr = TRUE)
 })
+
+test_that("data argument with other arguments and names with 'and' or 'by'", {
+  # friedman.test: `ci` must not be added to the model frame
+  wb <- aggregate(
+    warpbreaks$breaks,
+    by = list(
+      w = warpbreaks$wool,
+      t = warpbreaks$tension
+    ),
+    FUN = mean
+  )
+  x <- friedman.test(x ~ w | t, data = wb)
+  expect_equal(
+    effectsize(x, data = wb, ci = 0.9, verbose = FALSE)[[1]],
+    kendalls_w(x ~ w | t, data = wb, ci = 0.9, verbose = FALSE)[[1]],
+    tolerance = 1e-10
+  )
+
+  # variable names that contain "and" or "by"
+  d <- data.frame(standby = mtcars$mpg, brand = mtcars$am)
+  x <- wilcox.test(standby ~ brand, data = d, exact = FALSE)
+  expect_equal(
+    effectsize(x, data = d, ci = NULL)[[1]],
+    rank_biserial(standby ~ brand, data = d, ci = NULL)[[1]],
+    tolerance = 1e-10
+  )
+})

@@ -11,6 +11,7 @@
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
 - `means_ratio()` correctly computes SEs and one sided CIs (thanks @soodoku & @chenyangsu)
 - `rank_biserial(x, y, paired = TRUE)` gives the same CIs as `rank_biserial(x - y)` (#716)
+- `effectsize()` for `htest` objects with the `data` argument no longer fails for `friedman.test()` with the formula interface if other arguments, such as `ci`, are passed (e.g., by `parameters::model_parameters(es_type = "kendalls_w")`). For the formula interface, the test's data name is now split only at the words "and" and "by", so variable names such as `standby` or `brand` no longer cause parse errors.
 - Effect sizes that rely on bootstrap for confidence intervals (e.g., `rank_epsilon_squared()`, and the non-parametric CLESs) no longer error or drop the CI columns when all bootstrap estimates are equal or all are `NA` (easystats/report#454).
 - `cohens_u2()`, `cohens_u3()` and `p_overlap()` with `parametric = FALSE` compute one sided CIs with the adjusted confidence level and store `alternative` and `mu` in the output.
 
