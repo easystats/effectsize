@@ -911,3 +911,21 @@ test_that("ets_squared | rms", {
   out_lm <- eta_squared(b_lm)
   expect_equal(out[1:2, ], out_lm, ignore_attr = TRUE)
 })
+
+# Type I warning (#526) ---------------------------------------------------
+test_that("warn for Type I SS with multiple terms", {
+  m <- lm(mpg ~ wt + hp, data = mtcars)
+  expect_warning(eta_squared(m), "Type I")
+  expect_warning(omega_squared(m), "Type I")
+  expect_warning(epsilon_squared(m), "Type I")
+  expect_warning(cohens_f(m), "Type I")
+  expect_warning(eta_squared(stats::anova(m)), "Type I")
+  expect_no_warning(eta_squared(m, verbose = FALSE))
+
+  # one term: type does not matter
+  expect_no_warning(eta_squared(lm(mpg ~ wt, data = mtcars)))
+
+  # Type II / III
+  expect_no_warning(eta_squared(car::Anova(m, type = 2)))
+  expect_no_warning(eta_squared(car::Anova(m, type = 3)))
+})

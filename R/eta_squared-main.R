@@ -237,6 +237,7 @@ eta_squared <- function(
     attr(out, "ci_method") <- list(method = "ncp", distribution = "F")
   }
   attr(out, "approximate") <- isTRUE(attr(out, "approximate", exact = TRUE))
+  .warn_type1(out, verbose)
   return(out)
 }
 
@@ -270,6 +271,7 @@ omega_squared <- function(
     attr(out, "ci_method") <- list(method = "ncp", distribution = "F")
   }
   attr(out, "approximate") <- isTRUE(attr(out, "approximate", exact = TRUE))
+  .warn_type1(out, verbose)
   return(out)
 }
 
@@ -303,6 +305,7 @@ epsilon_squared <- function(
     attr(out, "ci_method") <- list(method = "ncp", distribution = "F")
   }
   attr(out, "approximate") <- isTRUE(attr(out, "approximate", exact = TRUE))
+  .warn_type1(out, verbose)
   return(out)
 }
 
@@ -919,6 +922,31 @@ cohens_f_squared <- function(
   attr(out, "anova_type") <- NULL
   attr(out, "approximate") <- NULL
   out
+}
+
+# Type I (sequential) sums of squares depend on the order of the terms. The
+# type does not matter with a single term, so we only warn for 2+ terms.
+#' @keywords internal
+.warn_type1 <- function(out, verbose = TRUE) {
+  anova_type <- attr(out, "anova_type", exact = TRUE)
+  if (
+    isTRUE(verbose) &&
+      isTRUE(anova_type == 1) &&
+      sum(out[["Parameter"]] != "(Intercept)") > 1L
+  ) {
+    insight::format_warning(
+      paste(
+        "Effect sizes are based on Type I (sequential) sums of squares,",
+        "which depend on the order of the terms in the model."
+      ),
+      paste(
+        "Consider Type II or III effect sizes,",
+        "e.g., `eta_squared(car::Anova(model, type = 2))`.",
+        "See the section 'Type of Sums of Squares' in `?eta_squared`."
+      )
+    )
+  }
+  invisible(out)
 }
 
 # Default wrappers -------------------------------------------------------
