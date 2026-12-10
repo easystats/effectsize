@@ -11,6 +11,7 @@
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
 - `means_ratio()` correctly computes SEs and one sided CIs (thanks @soodoku & @chenyangsu)
 - `rank_biserial(x, y, paired = TRUE)` gives the same CIs as `rank_biserial(x - y)` (#716)
+- `cohens_u2()`, `cohens_u3()` and `p_overlap()` with `parametric = FALSE` compute one sided CIs with the adjusted confidence level and store `alternative` and `mu` in the output.
 
 
 # effectsize 1.0.3
