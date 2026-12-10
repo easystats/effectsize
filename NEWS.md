@@ -6,6 +6,7 @@
 
 ## Bug fixes
 
+- `riskratio()` failed on R 4.0, because it called `...names()`, which base R provides only since version 4.1.0.
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
 - `cohens_f()` respects `generalized` argument (thanks @soodoku)
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
