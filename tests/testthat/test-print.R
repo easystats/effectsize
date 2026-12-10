@@ -162,3 +162,27 @@ test_that("printing symbols works as expected", {
 
   expect_output(print(P, use_symbols = TRUE), "\u03D5")
 })
+
+test_that("print_md | rules", {
+  skip_if_not_installed("knitr")
+  x <- rules(c(0.2, 0.5), c("small", "medium", "large"), name = "ziggi")
+
+  expect_identical(
+    as.character(print_md(x)),
+    "\n`ziggi`:\n- **x <= 0.2** - Small\n- **0.2 < x <= 0.5** - Medium\n- **0.5 < x** - Large\n"
+  )
+  expect_identical(
+    as.character(print_md(x, "Z")),
+    "\n`ziggi`:\n- **Z <= 0.2** - Small\n- **0.2 < Z <= 0.5** - Medium\n- **0.5 < Z** - Large\n"
+  )
+  expect_identical(
+    as.character(print_md(x, "Z", "Ziggi (2024) `{.rn}`:")),
+    "\nZiggi (2024) `ziggi`:\n- **Z <= 0.2** - Small\n- **0.2 < Z <= 0.5** - Medium\n- **0.5 < Z** - Large\n"
+  )
+
+  x2 <- rules(c(0.2, 0.5), c("small", "medium", "large"), name = "ziggi", right = FALSE)
+  expect_match(as.character(print_md(x2)), "**0.2 <= x < 0.5** - Medium", fixed = TRUE)
+
+  # rules with values keep the table
+  expect_s3_class(print_md(rules(c(a = 1, b = 2), name = "v")), "knitr_kable")
+})

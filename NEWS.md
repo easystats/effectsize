@@ -4,6 +4,8 @@
 
 - New `transform()` method for rules, allowing to applied transformed rules.
 
+- `print_md()` for rules with thresholds prints a markdown list. The new arguments `value_name` and `rule_name` set the name of the value and the header of the list (#464).
+
 ## Bug fixes
 
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
