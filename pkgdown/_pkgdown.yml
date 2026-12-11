@@ -82,6 +82,7 @@ reference:
   - title: "Miscellaneous"
     contents:
       - sd_pooled
+      - bootstrap_es
       - is_effectsize_name
       - format_standardize
       - print.effectsize_table
