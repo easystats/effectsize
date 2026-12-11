@@ -3,6 +3,7 @@
 ## New features
 
 - New `transform()` method for rules, allowing to applied transformed rules.
+- `cohens_d()` and `hedges_g()` store the standard error of the effect size in the `"SE"` attribute, extractable with `parameters::standard_error()` (#425).
 
 ## Bug fixes
 

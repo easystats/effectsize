@@ -61,6 +61,7 @@ S3method(riskratio_to_nnt,default)
 S3method(riskratio_to_nnt,numeric)
 S3method(riskratio_to_oddsratio,default)
 S3method(riskratio_to_oddsratio,numeric)
+S3method(standard_error,effectsize_difference)
 S3method(transform,rules)
 export(.es_aov_simple)
 export(.es_aov_strata)
@@ -253,6 +254,7 @@ importFrom(insight,
   print_md
 )
 importFrom(parameters,
+  standard_error,
   standardize_info,
   standardize_parameters,
   standardize_posteriors

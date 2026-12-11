@@ -45,6 +45,17 @@
 #' Set `pooled_sd = FALSE` for effect sizes that are to accompany a Welch's
 #' *t*-test (Delacre et al, 2021).
 #'
+#' @section Standard errors:
+#' For `cohens_d()` and `hedges_g()` with one sample, paired samples, or
+#' independent samples with `pooled_sd = TRUE`, the standard error of the
+#' effect size is stored in the `"SE"` attribute and returned by
+#' `parameters::standard_error()`, e.g., for meta-analysis. The sampling
+#' variance of *d* is \eqn{(n_1 + n_2)/(n_1 n_2) + d^2 / (2 (n_1 + n_2))} for
+#' two independent samples, and \eqn{1/n + d^2/(2n)} for one sample or paired
+#' samples (Hedges & Olkin, 1985; Borenstein et al., 2009). For *g*, the
+#' variance is multiplied by the squared small-sample correction. No standard
+#' error is stored for Glass' delta or `pooled_sd = FALSE`.
+#'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`
@@ -128,6 +139,9 @@
 #' - Delacre, M., Lakens, D., Ley, C., Liu, L., & Leys, C. (2021, May 7). Why
 #' Hedges’ g*s based on the non-pooled standard deviation should be reported
 #' with Welch's t-test. \doi{10.31234/osf.io/tu6mp}
+#'
+#' - Borenstein, M., Hedges, L. V., Higgins, J. P. T., & Rothstein, H. R.
+#' (2009). Introduction to meta-analysis. Wiley. \doi{10.1002/9780470743386}
 #'
 #' - Hedges, L. V. & Olkin, I. (1985). Statistical methods for
 #' meta-analysis. Orlando, FL: Academic Press.
@@ -359,8 +373,23 @@ glass_delta <- function(
     ci_method <- alternative <- NULL
   }
 
+  # Sampling variance of d (Hedges & Olkin, 1985; Borenstein et al., 2009)
+  se_d <- NULL
+  if (type %in% c("d", "g") && (is_paired_or_onesample || isTRUE(pooled_sd))) {
+    d_hat <- out[[1]]
+    var_d <- if (is_paired_or_onesample) {
+      1 / n + d_hat^2 / (2 * n)
+    } else {
+      (n1 + n2) / (n1 * n2) + d_hat^2 / (2 * (n1 + n2))
+    }
+    se_d <- sqrt(var_d)
+  }
+
   if (adjust) {
     J <- .J(df1)
+    if (!is.null(se_d)) {
+      se_d <- se_d * J
+    }
     col_to_adjust <- intersect(
       colnames(out),
       c(types[type], "CI_low", "CI_high")
@@ -386,9 +415,24 @@ glass_delta <- function(
     ci_method,
     alternative,
     adjust,
+    SE = se_d,
     approximate = FALSE
   )
   out
+}
+
+#' @rdname cohens_d
+#' @param model An object returned by [cohens_d()] or [hedges_g()].
+#' @importFrom parameters standard_error
+#' @export
+standard_error.effectsize_difference <- function(model, ...) {
+  se <- attr(model, "SE", exact = TRUE)
+  if (is.null(se)) {
+    insight::format_error(
+      "No standard error is available for this effect size (Glass' delta, or `pooled_sd = FALSE`)."
+    )
+  }
+  data.frame(Parameter = colnames(model)[1], SE = se)
 }
 
 #' @keywords internal
