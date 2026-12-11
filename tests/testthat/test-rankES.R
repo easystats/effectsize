@@ -324,3 +324,37 @@ test_that("bootstrap CIs with constant or NA estimates (report#454)", {
   W <- suppressWarnings(kendalls_w(m, ci = 0.95))
   expect_true(is.na(W$CI_low))
 })
+
+test_that("rank_biserial(zeros = 'pratt') keeps zero differences (#502)", {
+  # Pratt (1959): zeros are ranked, then get no signed rank.
+  d <- subset(sleep, group == 1)$extra - subset(sleep, group == 2)$extra
+  expect_identical(sum(d == 0), 1L)
+
+  # default: zeros dropped, as wilcox.test() does
+  expect_equal(
+    rank_biserial(d, ci = NULL)[[1]],
+    -1
+  )
+
+  r <- rank(abs(d))
+  expect_equal(r[d == 0], 1)
+  W_neg <- sum(r[d < 0])
+  rb <- rank_biserial(d, zeros = "pratt")
+  expect_equal(rb[[1]], -W_neg / (10 * 11 / 2))
+  expect_equal(rb[[1]], -54 / 55)
+
+  # 9 zeros and 2 positive differences
+  z <- c(rep(0, 9), 1, 1)
+  # ranks: zeros 5, ones 10.5; S = 66
+  expect_equal(
+    rank_biserial(z, zeros = "pratt", ci = NULL)[[1]],
+    21 / 66
+  )
+
+  # no zeros: identical
+  x <- c(1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30)
+  expect_equal(
+    rank_biserial(x, zeros = "pratt")[[1]],
+    rank_biserial(x)[[1]]
+  )
+})

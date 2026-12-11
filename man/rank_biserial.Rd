@@ -15,7 +15,8 @@ rank_biserial(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
-  ...
+  ...,
+  zeros = c("drop", "pratt")
 )
 
 cliffs_delta(
@@ -60,6 +61,13 @@ Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
 
 \item{...}{Arguments passed to or from other methods. When \code{x} is a formula,
 these can be \code{subset} and \code{na.action}.}
+
+\item{zeros}{How to treat zero differences (\code{x - y - mu == 0}) in the one
+sample and paired samples cases. \code{"drop"} (default) discards them before
+ranking, as \code{\link[stats:wilcox.test]{stats::wilcox.test()}} does (Wilcoxon, 1945). \code{"pratt"} keeps
+them in the ranking and then gives them no signed rank (Pratt, 1959). This
+lowers the magnitude of the effect size when zero differences occur.
+Ignored for two independent samples.}
 }
 \value{
 A data frame with the effect size \code{r_rank_biserial} and its CI
@@ -87,6 +95,11 @@ dominance of the fist sample (\emph{all} values of the second sample are smaller
 than \emph{all} the values of the first sample).
 \cr\cr
 Cliff's \emph{delta} is an alias to the rank-biserial correlation in the two sample case.
+\cr\cr
+For the one sample and paired samples cases, zero differences are discarded
+by default. With \code{zeros = "pratt"} they are retained in the ranking and
+count toward the maximal rank sum (Pratt, 1959), so that, e.g., 9 negative
+and 1 zero difference do not give \code{r = -1}.
 }
 \section{Ties}{
 When tied values occur, they are each given the average of the ranks that
@@ -183,6 +196,11 @@ nonparametric correlation. Comprehensive Psychology, 3, 11-IT.
 behavioral sciences. John Wiley & Sons Inc.
 \item Cliff, N. (1993). Dominance statistics: Ordinal analyses to answer ordinal
 questions. Psychological bulletin, 114(3), 494.
+\item Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed rank
+procedures. Journal of the American Statistical Association, 54(287),
+655-667. \doi{10.1080/01621459.1959.10501526}
+\item Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics
+Bulletin, 1(6), 80-83.
 \item Tomczak, M., & Tomczak, E. (2014). The need to report effect size estimates
 revisited. An overview of some recommended measures of effect size.
 }
