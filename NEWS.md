@@ -6,6 +6,9 @@
 
 ## Bug fixes
 
+- Removed the `date` entry from the metadata of the "Additional Vignettes"
+  vignette (easystats/easystats#378).
+
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
 - `cohens_f()` respects `generalized` argument (thanks @soodoku)
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
