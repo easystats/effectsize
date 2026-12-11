@@ -16,7 +16,9 @@
 #'   allowed (e.g., `"g"`, `"l"`, `"two"`...). See *One-Sided CIs* in
 #'   [effectsize_CIs].
 #' @param adjust Should the effect size be corrected for small-sample bias?
-#'   Defaults to `TRUE`; Advisable for small samples and large tables.
+#'   Defaults to `TRUE` for phi, Cramer's *V* and Tschuprow's *T*, and to
+#'   `FALSE` for Cohen's *w* and Pearson's *C*; Advisable for small samples and
+#'   large tables.
 #' @param ... Arguments passed to or from other methods.
 #'
 #' @return A data frame with the effect size(s), and confidence interval(s). See
@@ -48,6 +50,13 @@
 #'
 #' For versions adjusted for small-sample bias of \eqn{\phi}, \eqn{V}, and \eqn{T},
 #' see [Bergsma, 2013](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V#Bias_correction).
+#'
+#' With `adjust = TRUE`, Cohen's \eqn{w} is corrected with the same
+#' expression as \eqn{\phi}, using \eqn{df} from the test:
+#' \deqn{w_{adj} = \sqrt{\max(0, w^2 - df / (n - 1))}}{w_adj = sqrt(max(0, w^2 - df / (n - 1)))}
+#' Pearson's \eqn{C} is computed from the adjusted \eqn{w}.
+#' The correction follows from \eqn{E[\hat{\chi}^2] = df + n w^2}
+#' (Cohen, 1988; Bergsma, 2013). Fei has no adjusted version.
 #'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
@@ -158,6 +167,7 @@ chisq_to_cohens_w <- function(
   p,
   ci = 0.95,
   alternative = "greater",
+  adjust = FALSE,
   ...
 ) {
   res <- .chisq_to_generic_phi(
@@ -165,11 +175,12 @@ chisq_to_cohens_w <- function(
     n,
     nrow,
     ncol,
+    adjust = adjust,
     ci = ci,
     alternative = alternative,
     ...
   )
-  colnames(res)[1] <- "Cohens_w"
+  colnames(res)[1] <- gsub("phi", "Cohens_w", colnames(res)[1], fixed = TRUE)
 
   if ("CI" %in% colnames(res)) {
     if (ncol == 1 || nrow == 1) {
@@ -365,6 +376,7 @@ chisq_to_pearsons_c <- function(
   ncol,
   ci = 0.95,
   alternative = "greater",
+  adjust = FALSE,
   ...
 ) {
   res <- .chisq_to_generic_phi(
@@ -372,6 +384,7 @@ chisq_to_pearsons_c <- function(
     n,
     nrow,
     ncol,
+    adjust = adjust,
     ci = ci,
     alternative = alternative,
     ...
@@ -379,7 +392,12 @@ chisq_to_pearsons_c <- function(
 
   to_convert <- grepl("^(phi|CI_)", colnames(res))
   res[to_convert] <- lapply(res[to_convert], w_to_c)
-  colnames(res)[1] <- "Pearsons_c"
+  colnames(res)[1] <- gsub(
+    "phi",
+    "Pearsons_c",
+    colnames(res)[1],
+    fixed = TRUE
+  )
 
   if ("CI" %in% colnames(res)) {
     res <- .limit_ci(res, alternative, 0, 1)

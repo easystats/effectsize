@@ -3,6 +3,7 @@
 ## New features
 
 - New `transform()` method for rules, allowing to applied transformed rules.
+- `cohens_w()`, `pearsons_c()` and `chisq_to_cohens_w()`, `chisq_to_pearsons_c()` gain an `adjust` argument (default `FALSE`) for the small-sample bias correction used by `phi()` (#588).
 
 ## Bug fixes
 

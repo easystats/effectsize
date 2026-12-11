@@ -28,6 +28,7 @@ cohens_w(
   p = rep(1, length(x)),
   ci = 0.95,
   alternative = "greater",
+  adjust = FALSE,
   ...
 )
 
@@ -39,6 +40,7 @@ pearsons_c(
   p = rep(1, length(x)),
   ci = 0.95,
   alternative = "greater",
+  adjust = FALSE,
   ...
 )
 }
@@ -50,7 +52,9 @@ pearsons_c(
     \code{x} is a factor, \code{y} should be a factor of the same length.}
 
 \item{adjust}{Should the effect size be corrected for small-sample bias?
-Defaults to \code{TRUE}; Advisable for small samples and large tables.}
+Defaults to \code{TRUE} for phi, Cramer's \emph{V} and Tschuprow's \emph{T}, and to
+\code{FALSE} for Cohen's \emph{w} and Pearson's \emph{C}; Advisable for small samples and
+large tables.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -66,8 +70,8 @@ allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs
     An error is given if any entry of \code{p} is negative.}
 }
 \value{
-A data frame with the effect size (\code{Cramers_v}, \code{phi} (possibly with
-the suffix \verb{_adjusted}), \code{Cohens_w}, \code{Fei}) and its CIs (\code{CI_low} and
+A data frame with the effect size (\code{Cramers_v}, \code{phi}, \code{Cohens_w},
+\code{Pearsons_c} (possibly with the suffix \verb{_adjusted}), \code{Fei}) and its CIs (\code{CI_low} and
 \code{CI_high}).
 }
 \description{
@@ -105,6 +109,11 @@ To summarize, for correlation-like effect sizes, we recommend:
 \item For larger tables, use \code{cramers_v()}
 \item For goodness-of-fit, use \code{fei()}
 }
+
+\code{cohens_w()} and \code{pearsons_c()} accept \code{adjust = TRUE} (default \code{FALSE}) to
+correct for small-sample bias, as \code{phi()}, \code{cramers_v()} and \code{tschuprows_t()}
+do by default. See \code{\link[=chisq_to_phi]{chisq_to_phi()}} for the formula. \code{fei()} has no adjusted
+version.
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
@@ -195,6 +204,9 @@ pearsons_c(Smoking_FASD, p = c(0.015, 0.010, 0.975))
 \references{
 \itemize{
 \item Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd Ed.). New York: Routledge.
+\item Bergsma, W. (2013). A bias-correction for Cramer's V and Tschuprow's T.
+Journal of the Korean Statistical Society, 42(3), 323-328.
+\doi{10.1016/j.jkss.2012.10.002}
 \item Ben-Shachar, M.S., Patil, I., Thériault, R., Wiernik, B.M., Lüdecke, D.
 (2023). Phi, Fei, Fo, Fum: Effect Sizes for Categorical Data That Use the
 Chi‑Squared Statistic. Mathematics, 11, 1982. \doi{10.3390/math11091982}

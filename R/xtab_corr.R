@@ -41,12 +41,17 @@
 #' - For larger tables, use `cramers_v()`
 #' - For goodness-of-fit, use `fei()`
 #'
+#' `cohens_w()` and `pearsons_c()` accept `adjust = TRUE` (default `FALSE`) to
+#' correct for small-sample bias, as `phi()`, `cramers_v()` and `tschuprows_t()`
+#' do by default. See [chisq_to_phi()] for the formula. `fei()` has no adjusted
+#' version.
+#'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`
 #'
-#' @return A data frame with the effect size (`Cramers_v`, `phi` (possibly with
-#'   the suffix `_adjusted`), `Cohens_w`, `Fei`) and its CIs (`CI_low` and
+#' @return A data frame with the effect size (`Cramers_v`, `phi`, `Cohens_w`,
+#'   `Pearsons_c` (possibly with the suffix `_adjusted`), `Fei`) and its CIs (`CI_low` and
 #'   `CI_high`).
 #'
 #' @seealso [chisq_to_phi()] for details regarding estimation and CIs.
@@ -97,6 +102,9 @@
 #'
 #' @references
 #' - Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd Ed.). New York: Routledge.
+#' - Bergsma, W. (2013). A bias-correction for Cramer's V and Tschuprow's T.
+#' Journal of the Korean Statistical Society, 42(3), 323-328.
+#' \doi{10.1016/j.jkss.2012.10.002}
 #' - Ben-Shachar, M.S., Patil, I., Thériault, R., Wiernik, B.M., Lüdecke, D.
 #' (2023). Phi, Fei, Fo, Fum: Effect Sizes for Categorical Data That Use the
 #' Chi‑Squared Statistic. Mathematics, 11, 1982. \doi{10.3390/math11091982}
@@ -208,6 +216,7 @@ cohens_w <- function(
   p = rep(1, length(x)),
   ci = 0.95,
   alternative = "greater",
+  adjust = FALSE,
   ...
 ) {
   alternative <- .match.alt(alternative, FALSE)
@@ -227,7 +236,13 @@ cohens_w <- function(
     x$data.name <- NULL
   }
 
-  effectsize(x, type = "cohens_w", ci = ci, alternative = alternative)
+  effectsize(
+    x,
+    type = "cohens_w",
+    adjust = adjust,
+    ci = ci,
+    alternative = alternative
+  )
 }
 
 
@@ -280,6 +295,7 @@ pearsons_c <- function(
   p = rep(1, length(x)),
   ci = 0.95,
   alternative = "greater",
+  adjust = FALSE,
   ...
 ) {
   alternative <- .match.alt(alternative, FALSE)
@@ -299,7 +315,13 @@ pearsons_c <- function(
     x$data.name <- NULL
   }
 
-  effectsize(x, type = "pearsons_c", ci = ci, alternative = alternative)
+  effectsize(
+    x,
+    type = "pearsons_c",
+    adjust = adjust,
+    ci = ci,
+    alternative = alternative
+  )
 }
 
 # styler: on
