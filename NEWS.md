@@ -2,6 +2,8 @@
 
 ## New features
 
+- `citation("effectsize")` returns an entry for the package in addition to the entry for the JOSS paper (easystats/easystats#319).
+
 - New `transform()` method for rules, allowing to applied transformed rules.
 
 ## Bug fixes
