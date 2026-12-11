@@ -193,7 +193,8 @@ Other rank-based effect sizes:
 \code{\link[=rank_biserial]{rank_biserial()}}
 
 Other effect sizes for ANOVAs:
-\code{\link[=eta_squared]{eta_squared()}}
+\code{\link[=eta_squared]{eta_squared()}},
+\code{\link[=rmsse]{rmsse()}}
 }
 \concept{effect sizes for ANOVAs}
 \concept{rank-based effect sizes}
