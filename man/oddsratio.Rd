@@ -8,15 +8,37 @@
 \alias{nnt}
 \title{Odds Ratios, Risk Ratios and Other Effect Sizes for 2-by-2 Contingency Tables}
 \usage{
-oddsratio(x, y = NULL, ci = 0.95, alternative = "two.sided", log = FALSE, ...)
+oddsratio(
+  x,
+  y = NULL,
+  ci = 0.95,
+  alternative = "two.sided",
+  log = FALSE,
+  weights = NULL,
+  ...
+)
 
-riskratio(x, y = NULL, ci = 0.95, alternative = "two.sided", ...)
+riskratio(
+  x,
+  y = NULL,
+  ci = 0.95,
+  alternative = "two.sided",
+  weights = NULL,
+  ...
+)
 
-cohens_h(x, y = NULL, ci = 0.95, alternative = "two.sided", ...)
+cohens_h(
+  x,
+  y = NULL,
+  ci = 0.95,
+  alternative = "two.sided",
+  weights = NULL,
+  ...
+)
 
-arr(x, y = NULL, ci = 0.95, alternative = "two.sided", ...)
+arr(x, y = NULL, ci = 0.95, alternative = "two.sided", weights = NULL, ...)
 
-nnt(x, y = NULL, ci = 0.95, alternative = "two.sided", ...)
+nnt(x, y = NULL, ci = 0.95, alternative = "two.sided", weights = NULL, ...)
 }
 \arguments{
 \item{x}{a numeric vector or matrix. \code{x} and \code{y} can also
@@ -34,6 +56,14 @@ Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
 
 \item{log}{Take in or output the log of the ratio (such as in logistic models),
 e.g. when the desired input or output are log odds ratios instead odds ratios.}
+
+\item{weights}{An optional numeric vector of non-negative frequency weights
+with the same length as \code{x} (and \code{y}). Requires \code{x} (and \code{y}) to be
+vectors. The weights are cross-tabulated with
+\code{xtabs(weights ~ x + y)} (\code{xtabs(weights ~ x)} if \code{y} is \code{NULL}), so the
+result equals the result for data in which each row is repeated \code{weights}
+times (see Agresti, 2013, Ch. 2). The CIs use the sum of the weights as the
+sample size. Not suitable for sampling or survey weights.}
 
 \item{...}{Ignored}
 }
@@ -104,6 +134,7 @@ nnt(RCT_table)
 }
 \references{
 \itemize{
+\item Agresti, A. (2013). Categorical data analysis (3rd Ed.). Hoboken, NJ: Wiley.
 \item Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd Ed.). New York: Routledge.
 \item Katz, D. J. S. M., Baptista, J., Azen, S. P., & Pike, M. C. (1978). Obtaining confidence intervals for the risk ratio in cohort studies. Biometrics, 469-474.
 \item Szumilas, M. (2010). Explaining odds ratios. Journal of the Canadian academy of child and adolescent psychiatry, 19(3), 227.
