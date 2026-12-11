@@ -98,6 +98,11 @@ effectsize.BFBayesFactor <- function(
   data <- insight::get_data(model)
   posts <- insight::get_parameters(model, verbose = verbose)
 
+  # `adjust` defaults to TRUE for BFs; w and C are unadjusted unless requested
+  if (missing(adjust) && tolower(type) %in% c("w", "cohens_w", "c", "pearsons_c")) {
+    adjust <- FALSE
+  }
+
   ES <- apply(posts, 1, function(a) {
     M <- matrix(a, nrow = nrow(data))
     f(M, ci = NULL, adjust = adjust)[[1]]

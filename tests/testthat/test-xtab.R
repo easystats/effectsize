@@ -273,3 +273,50 @@ test_that("fei() for 1D tables", {
   expect_error(fei(Titanic_xtab))
   testthat::expect_no_error(fei(as.matrix(1:10)))
 })
+
+test_that("cohens_w() and pearsons_c() small-sample adjustment (#588)", {
+  # Bergsma (2013): phi2_adj = max(0, phi2 - df / (n - 1))
+  data("Music_preferences")
+  chi <- suppressWarnings(chisq.test(Music_preferences))
+  n <- sum(Music_preferences)
+  w_ref <- sqrt(max(0, unname(chi$statistic) / n - chi$parameter / (n - 1)))
+
+  w <- cohens_w(Music_preferences, adjust = TRUE)
+  expect_equal(w[[1]], unname(w_ref), tolerance = 1e-10)
+  expect_identical(colnames(w)[1], "Cohens_w_adjusted")
+  expect_lt(w[[1]], cohens_w(Music_preferences)[[1]])
+
+  c_adj <- pearsons_c(Music_preferences, adjust = TRUE)
+  expect_equal(c_adj[[1]], unname(w_ref / sqrt(w_ref^2 + 1)), tolerance = 1e-10)
+  expect_identical(colnames(c_adj)[1], "Pearsons_c_adjusted")
+
+  # defaults are unchanged
+  expect_identical(colnames(cohens_w(Music_preferences))[1], "Cohens_w")
+  expect_identical(colnames(pearsons_c(Music_preferences))[1], "Pearsons_c")
+
+  # 2x2: w equals phi
+  data("RCT_table")
+  expect_equal(
+    cohens_w(RCT_table, adjust = TRUE)[[1]],
+    phi(RCT_table, adjust = TRUE)[[1]]
+  )
+
+  # goodness of fit, df = k - 1; via htest
+  data("Smoking_FASD")
+  p <- c(0.015, 0.010, 0.975)
+  chi <- chisq.test(Smoking_FASD, p = p)
+  n <- sum(Smoking_FASD)
+  w_ref <- sqrt(max(0, unname(chi$statistic) / n - 2 / (n - 1)))
+  expect_equal(
+    cohens_w(Smoking_FASD, p = p, adjust = TRUE)[[1]],
+    w_ref,
+    tolerance = 1e-10
+  )
+  expect_equal(
+    effectsize(chi, type = "cohens_w", adjust = TRUE)[[1]],
+    w_ref,
+    tolerance = 1e-10
+  )
+  expect_equal(cohens_w(Smoking_FASD, p = p, adjust = TRUE, ci = NULL)[[1]], w_ref,
+    tolerance = 1e-10)
+})
