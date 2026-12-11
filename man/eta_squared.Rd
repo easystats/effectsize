@@ -22,6 +22,7 @@ eta_squared(
 omega_squared(
   model,
   partial = TRUE,
+  generalized = FALSE,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
@@ -81,11 +82,14 @@ table can be extracted. See details.}
 \item{partial}{If \code{TRUE}, return partial indices.}
 
 \item{generalized}{A character vector of observed (non-manipulated) variables
-to be used in the estimation of a generalized Eta Squared. Can also be
-\code{TRUE}, in which case generalized Eta Squared is estimated assuming \emph{none}
-of the variables are observed (all are manipulated). (For \code{afex_aov}
-models, when \code{TRUE}, the observed variables are extracted automatically
-from the fitted model, if they were provided during fitting.}
+to be used in the estimation of a generalized Eta Squared or Omega Squared
+(Olejnik & Algina, 2003). Can also be \code{TRUE}, in which case the generalized
+index is estimated assuming \emph{none} of the variables are observed (all are
+manipulated). (For \code{afex_aov} models, when \code{TRUE}, the observed variables
+are extracted automatically from the fitted model, if they were provided
+during fitting.) Generalized Omega Squared is only available for
+fixed-effects between-subjects designs (\code{aov}/\code{lm} models and ANOVA tables
+with sums of squares), and is returned without CIs. See details.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -179,6 +183,35 @@ analogous to adjusted R2 (Allen, 2017, p. 382), and has been found to be less
 biased (Carroll & Nordholm, 1975).
 }
 
+\subsection{Generalized Eta and Omega Squared}{
+
+Generalized indices (Olejnik & Algina, 2003) keep the variance of observed
+(measured, non-manipulated) factors in the denominator, so that values are
+comparable across designs. Generalized Eta Squared is
+\eqn{SS_{effect} / (\delta SS_{effect} + SS_{error} + \sum SS_{observed})},
+where \eqn{\delta = 0} if the effect involves an observed variable and 1
+otherwise, and the sum runs over all effects that involve an observed
+variable.
+\cr\cr
+Generalized Omega Squared (\code{omega_squared(generalized = )}) is
+\eqn{(SS_{effect} - df_{effect} MS_{error}) / (\delta (SS_{effect} -
+df_{effect} MS_{error}) + \sum_{M} (SS_{M} - df_{M} MS_{error}) + N
+MS_{error})}, where \eqn{M} are all effects that involve an observed
+variable, \eqn{\delta} is as above, and \eqn{N} is the number of
+observations (Olejnik & Algina, 2003, Equation 7). Negative estimates are
+truncated at 0. It is implemented for fixed-effects between-subjects
+designs (\code{aov}/\code{lm} models and ANOVA tables with sums of squares). For
+repeated-measures (\code{aovlist}) designs, an error is raised. For ANOVA tables
+without sums of squares, a warning is given and the non-generalized
+estimate is returned.
+\cr\cr
+Olejnik and Algina (2003) give no CI for generalized Omega Squared. The
+non-central \emph{F} method used for the other indices does not apply to it, so
+\code{ci} is ignored (with a message) when \code{generalized} is used with
+\code{omega_squared()}. Generalized Epsilon Squared is not implemented, because
+no published formula exists.
+}
+
 \subsection{Cohen's f}{
 
 Cohen's f can take on values between zero, when the population means are all
@@ -259,6 +292,7 @@ model <- aov(mpg ~ am_f * cyl_f, data = mtcars)
 eta_squared(model, partial = FALSE)
 eta_squared(model, generalized = "cyl_f")
 omega_squared(model)
+omega_squared(model, generalized = "cyl_f")
 epsilon_squared(model)
 cohens_f(model)
 

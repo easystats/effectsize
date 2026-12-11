@@ -911,3 +911,101 @@ test_that("ets_squared | rms", {
   out_lm <- eta_squared(b_lm)
   expect_equal(out[1:2, ], out_lm, ignore_attr = TRUE)
 })
+
+# generalized Omega -----------------------------------------------------------
+test_that("generalized omega | between (Olejnik & Algina, 2003, Eq. 7)", {
+  d <- mtcars
+  d$am_f <- factor(d$am)
+  d$cyl_f <- factor(d$cyl)
+  d$gear_f <- factor(d$gear)
+  m <- aov(mpg ~ am_f * cyl_f * gear_f, data = d)
+
+  tab <- as.data.frame(summary(m)[[1]])
+  tab$term <- trimws(rownames(tab))
+  err <- tab[tab$term == "Residuals", ]
+  tab <- tab[tab$term != "Residuals", ]
+  MSE <- err[["Mean Sq"]]
+  N <- nrow(d)
+
+  # reference: direct transcription of Eq. 7 with explicit variance terms
+  ref <- function(observed) {
+    SSv <- tab[["Sum Sq"]] - tab$Df * MSE
+    is_obs <- Reduce(
+      `|`,
+      lapply(observed, function(o) grepl(o, tab$term)),
+      logical(nrow(tab))
+    )
+    pmax(0, SSv / (ifelse(is_obs, 0, 1) * SSv + sum(SSv[is_obs]) + N * MSE))
+  }
+
+  res <- omega_squared(m, generalized = "cyl_f", verbose = FALSE)
+  expect_equal(res$Omega2_generalized, ref("cyl_f"))
+  expect_false(any(c("CI", "CI_low", "CI_high") %in% colnames(res)))
+  expect_identical(attr(res, "generalized"), "cyl_f")
+
+  res <- omega_squared(m, generalized = c("cyl_f", "gear_f"), verbose = FALSE)
+  expect_equal(res$Omega2_generalized, ref(c("cyl_f", "gear_f")))
+
+  # all manipulated
+  res <- omega_squared(m, generalized = TRUE, verbose = FALSE)
+  expect_equal(res$Omega2_generalized, ref(character()))
+
+  expect_message(
+    omega_squared(m, generalized = TRUE),
+    "No CI"
+  )
+  expect_error(
+    omega_squared(m, generalized = "nope", verbose = FALSE),
+    "Observed variable"
+  )
+
+  # defaults unchanged
+  expect_true("Omega2_partial" %in% colnames(omega_squared(m, verbose = FALSE)))
+  expect_true("CI_low" %in% colnames(omega_squared(m, verbose = FALSE)))
+})
+
+test_that("generalized omega | one-way equals omega", {
+  m <- aov(mpg ~ factor(cyl), data = mtcars)
+  expect_message(
+    g <- omega_squared(m, generalized = TRUE),
+    "equivalent"
+  )
+  expect_equal(g$Omega2, omega_squared(m, partial = FALSE, verbose = FALSE)$Omega2)
+})
+
+test_that("generalized omega | all measured equals omega in between designs", {
+  d <- mtcars
+  d$am_f <- factor(d$am)
+  d$cyl_f <- factor(d$cyl)
+  m <- aov(mpg ~ am_f * cyl_f, data = d)
+  # all effects measured: denominator is total variance, as for omega2
+  g <- omega_squared(m, generalized = c("am_f", "cyl_f"), verbose = FALSE)
+  o <- omega_squared(m, partial = FALSE, verbose = FALSE)
+  expect_equal(g$Omega2_generalized, o$Omega2, tolerance = 1e-8)
+})
+
+test_that("generalized omega | unsupported designs", {
+  skip_if_not_installed("afex")
+  data(obk.long, package = "afex")
+  m <- suppressMessages(suppressWarnings(afex::aov_car(
+    value ~ treatment * gender + Error(id / (phase)),
+    data = obk.long,
+    include_aov = TRUE
+  )))
+  expect_error(omega_squared(m$aov, generalized = TRUE), "between-subjects")
+})
+
+test_that("cohens_f(method = 'omega') forwards generalized", {
+  d <- mtcars
+  d$am_f <- factor(d$am)
+  d$cyl_f <- factor(d$cyl)
+  m <- aov(mpg ~ am_f * cyl_f, data = d)
+  o <- omega_squared(m, generalized = "cyl_f", verbose = FALSE)
+  f2 <- cohens_f_squared(
+    m,
+    method = "omega",
+    generalized = "cyl_f",
+    verbose = FALSE
+  )
+  expect_equal(f2$Cohens_f2, o$Omega2_generalized / (1 - o$Omega2_generalized))
+})
