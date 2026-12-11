@@ -128,3 +128,37 @@ test_that("eta2", {
   expect_equal(res$CI_low, 0)
   expect_equal(res$CI_high, 1)
 })
+
+test_that("t_to_d() assumes two equal groups (#212)", {
+  # d = 2 * t / sqrt(df_error) approximates Cohen's d for two groups of equal
+  # size (exact: d = t * sqrt(1 / n1 + 1 / n2))
+  x <- warpbreaks$breaks[warpbreaks$tension == "L"]
+  y <- warpbreaks$breaks[warpbreaks$tension == "M"]
+  expect_identical(length(x), length(y))
+
+  tt <- t.test(x, y, var.equal = TRUE)
+  expect_equal(
+    t_to_d(unname(tt$statistic), unname(tt$parameter), ci = NULL)[[1]],
+    2 * unname(tt$statistic) / sqrt(unname(tt$parameter))
+  )
+  expect_equal(
+    t_to_d(unname(tt$statistic), unname(tt$parameter), ci = NULL)[[1]],
+    cohens_d(x, y, ci = NULL)[[1]],
+    tolerance = 0.05
+  )
+  expect_equal(
+    cohens_d(x, y, ci = NULL)[[1]],
+    unname(tt$statistic) * sqrt(1 / length(x) + 1 / length(y))
+  )
+
+  # with unequal group sizes the two differ: use cohens_d() instead
+  y2 <- y[1:4]
+  tt2 <- t.test(x, y2, var.equal = TRUE)
+  expect_gt(
+    abs(
+      t_to_d(unname(tt2$statistic), unname(tt2$parameter), ci = NULL)[[1]] -
+        cohens_d(x, y2, ci = NULL)[[1]]
+    ),
+    0.1
+  )
+})
