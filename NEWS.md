@@ -2,6 +2,9 @@
 
 ## New features
 
+- New function `cohens_q()` for Cohen's *q*, the difference between two Fisher
+  *z*-transformed correlations, with CIs for independent samples. New
+  `interpret_cohens_q()` (#477).
 - New `transform()` method for rules, allowing to applied transformed rules.
 
 ## Bug fixes
