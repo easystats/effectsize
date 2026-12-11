@@ -28,6 +28,12 @@ reference:
       - oddsratio
       - cohens_g
 
+  - subtitle: "For correlations"
+    desc: >
+      Effect size for the difference between two correlations
+    contents:
+      - cohens_q
+
   - subtitle: "Comparing multiple groups"
     desc: >
       Effect sizes for ANOVA

@@ -39,6 +39,9 @@ es_info <- tibble::tribble(
   ## xtab dep
   "Cohens_g", "Cohen's g", NA, "onetail", -0.5, 0.5, 0,
 
+  ## difference between correlations
+  "Cohens_q", "Cohen's q", NA, "twotail", -Inf, Inf, 0,
+
   ## ANOVA
   "Eta2", "Eta2", "\u03B7\u00b2", "onetail", 0, 1, 0,
   "Eta2_partial", "Eta2 (partial)", "\u03B7\u00b2 (partial)", "onetail", 0, 1, 0,
