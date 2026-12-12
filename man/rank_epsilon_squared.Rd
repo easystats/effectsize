@@ -13,6 +13,7 @@ rank_epsilon_squared(
   ci = 0.95,
   alternative = "greater",
   iterations = 200,
+  ci_method = c("bootstrap", "ncp"),
   verbose = TRUE,
   ...
 )
@@ -24,6 +25,7 @@ rank_eta_squared(
   ci = 0.95,
   alternative = "greater",
   iterations = 200,
+  ci_method = c("bootstrap", "ncp"),
   verbose = TRUE,
   ...
 )
@@ -37,6 +39,7 @@ kendalls_w(
   ci = 0.95,
   alternative = "greater",
   iterations = 200,
+  ci_method = c("bootstrap", "ncp"),
   verbose = TRUE,
   ...
 )
@@ -71,7 +74,11 @@ Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
 \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs} in \link{effectsize_CIs}.}
 
 \item{iterations}{The number of bootstrap replicates for computing confidence
-intervals. Only applies when \code{ci} is not \code{NULL}.}
+intervals. Only applies when \code{ci} is not \code{NULL} and \code{ci_method = "bootstrap"}.}
+
+\item{ci_method}{Method for the confidence intervals: \code{"bootstrap"}
+(percentile bootstrap, default) or \code{"ncp"} (noncentrality interval
+inversion). Only applies when \code{ci} is not \code{NULL}. See details.}
 
 \item{verbose}{Toggle warnings and messages on or off.}
 
@@ -104,8 +111,30 @@ from 0 to 1, with larger values indicating larger differences between groups
 / higher agreement between raters.
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
-Confidence intervals for \eqn{E^2_R}, \eqn{\eta^2_H}, and Kendall's \emph{W} are
+By default, confidence intervals for \eqn{E^2_R}, \eqn{\eta^2_H}, and Kendall's \emph{W} are
 estimated using the bootstrap method (using the \code{{boot}} package).
+
+With \code{ci_method = "ncp"}, the intervals are obtained by inverting a noncentral
+distribution, as for the other effect sizes in this package.
+\itemize{
+\item For \eqn{E^2_R} and \eqn{\eta^2_H}, the Kruskal-Wallis statistic \eqn{H}
+is treated as noncentral chi-squared with \eqn{k - 1} degrees of freedom
+(\eqn{k} groups). The bounds \eqn{\lambda} of the noncentrality parameter
+are mapped to \eqn{\lambda / (N - 1)} and \eqn{\lambda / (N - k)},
+respectively.
+\item For Kendall's \emph{W} (\eqn{n} groups, \eqn{m} blocks),
+\eqn{F = (m - 1) W / (1 - W)} is treated as noncentral \emph{F} with
+\eqn{df_1 = n - 1 - 2/m} and \eqn{df_2 = (m - 1) df_1} degrees of freedom,
+and the bounds are mapped to \eqn{\lambda / (\lambda + n m)}. With ties, the
+tie-corrected \emph{W} is used.
+}
+
+The coverage of these intervals was compared with the bootstrap in a
+simulation (\code{WIP/ncp_coverage/} in the package source). For \eqn{E^2_R} and
+\eqn{\eta^2_H}, the one- and two-sided intervals were at or above the nominal
+level in all simulated conditions. For Kendall's \emph{W} they fall below it in
+some conditions (heavy-tailed errors, large \emph{W}, few blocks), and the
+two-sided interval more often than the one-sided one.
 }
 
 \section{Ties}{

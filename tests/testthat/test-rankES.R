@@ -324,3 +324,126 @@ test_that("bootstrap CIs with constant or NA estimates (report#454)", {
   W <- suppressWarnings(kendalls_w(m, ci = 0.95))
   expect_true(is.na(W$CI_low))
 })
+
+
+# ncp CIs -----------------------------------------------------------------
+
+test_that("kendalls_w | ci_method = 'ncp'", {
+  set.seed(2)
+  n <- 4
+  m <- 8
+  x <- matrix(rnorm(m * n), m, n) + rep(c(0, 0.5, 1, 1.5), each = m)
+
+  W <- kendalls_w(x, ci = NULL)[[1]]
+
+  # identity: W = F / (F + m - 1) with F = (m - 1) W / (1 - W), and the
+  # Friedman statistic is m (n - 1) W
+  f <- (m - 1) * W / (1 - W)
+  expect_equal(f / (f + m - 1), W)
+  expect_equal(
+    unname(stats::friedman.test(x)$statistic),
+    m * (n - 1) * W
+  )
+  expect_equal(
+    F_to_eta2(f, n - 1, (n - 1) * (m - 1), ci = NULL)[[1]],
+    W
+  )
+
+  W_ncp <- kendalls_w(x, ci_method = "ncp")
+  expect_equal(W_ncp[[1]], W)
+  expect_identical(
+    attr(W_ncp, "ci_method"),
+    list(method = "ncp", distribution = "F")
+  )
+  expect_identical(attr(W_ncp, "alternative"), "greater")
+  expect_equal(W_ncp$CI_high, 1)
+
+  # same bounds as the F ncp inversion in the package
+  df1 <- n - 1 - 2 / m
+  df2 <- (m - 1) * df1
+  lambda <- .get_ncp_F(f, df1, df2, 0.9)
+  expect_equal(W_ncp$CI_low, lambda[1] / (lambda[1] + n * m))
+
+  W2 <- kendalls_w(x, ci_method = "ncp", alternative = "two.sided")
+  lambda2 <- .get_ncp_F(f, df1, df2, 0.95)
+  expect_equal(W2$CI_low, lambda2[1] / (lambda2[1] + n * m))
+  expect_equal(W2$CI_high, lambda2[2] / (lambda2[2] + n * m))
+  expect_lt(W2$CI_low, W2$CI_high)
+  expect_identical(
+    kendalls_w(x, ci_method = "ncp", alternative = "less")$CI_low,
+    0
+  )
+
+  # independent noncentral F inversion
+  skip_if_not_installed("MBESS")
+  lim <- MBESS::conf.limits.ncf(f, conf.level = 0.9, df.1 = df1, df.2 = df2)
+  expect_equal(
+    W_ncp$CI_low,
+    lim$Lower.Limit / (lim$Lower.Limit + n * m),
+    tolerance = 1e-3
+  )
+})
+
+test_that("kendalls_w | ci_method = 'ncp' | ties and bootstrap path", {
+  skip_if_not_installed("boot")
+  set.seed(1)
+  m <- matrix(round(rnorm(40) + rep(0:3, each = 10), 0), 10, 4)
+  W <- kendalls_w(m, ci = NULL, verbose = FALSE)[[1]]
+  W_ncp <- kendalls_w(m, ci_method = "ncp", verbose = FALSE)
+  # the tie-corrected W is the point estimate
+  expect_equal(W_ncp[[1]], W)
+  expect_lte(W_ncp$CI_low, W)
+
+  # default is unchanged
+  set.seed(3)
+  b1 <- kendalls_w(m, verbose = FALSE)
+  set.seed(3)
+  b2 <- kendalls_w(m, ci_method = "bootstrap", verbose = FALSE)
+  expect_equal(b1, b2)
+  expect_identical(attr(b1, "ci_method")$method, "percentile bootstrap")
+
+  expect_error(kendalls_w(m, ci_method = "foo"), "arg")
+  expect_equal(kendalls_w(matrix(c(1, 2, 3, 1, 2, 3), 2, byrow = TRUE), ci_method = "ncp")$CI_low, 1)
+})
+
+test_that("rank_epsilon_squared / rank_eta_squared | ci_method = 'ncp'", {
+  H <- unname(stats::kruskal.test(mpg ~ cyl, data = mtcars)$statistic)
+  n <- nrow(mtcars)
+  k <- 3
+
+  E <- rank_epsilon_squared(mpg ~ cyl, data = mtcars, ci_method = "ncp")
+  Eta <- rank_eta_squared(mpg ~ cyl, data = mtcars, ci_method = "ncp")
+
+  lambda <- .get_ncp_chi(H, k - 1, 0.9)
+  expect_equal(E[[1]], H / (n - 1))
+  expect_equal(E$CI_low, lambda[1] / (n - 1))
+  expect_equal(E$CI_high, 1)
+  expect_equal(Eta$CI_low, lambda[1] / (n - k))
+  expect_identical(
+    attr(E, "ci_method"),
+    list(method = "ncp", distribution = "chisq")
+  )
+
+  E2 <- rank_epsilon_squared(
+    mpg ~ cyl,
+    data = mtcars,
+    ci_method = "ncp",
+    alternative = "two.sided"
+  )
+  expect_equal(E2$CI_high, min(1, .get_ncp_chi(H, k - 1, 0.95)[2] / (n - 1)))
+
+  expect_error(rank_epsilon_squared(mpg ~ cyl, data = mtcars, ci_method = "foo"), "arg")
+  expect_error(rank_eta_squared(mpg ~ cyl, data = mtcars, ci_method = 1), "arg")
+
+  skip_if_not_installed("MBESS")
+  lim <- MBESS::conf.limits.nc.chisq(H, conf.level = 0.9, df = k - 1)
+  expect_equal(E$CI_low, lim$Lower.Limit / (n - 1), tolerance = 1e-3)
+  expect_equal(Eta$CI_low, lim$Lower.Limit / (n - k), tolerance = 1e-3)
+
+  skip_if_not_installed("boot")
+  set.seed(1)
+  b1 <- rank_epsilon_squared(mpg ~ cyl, data = mtcars)
+  set.seed(1)
+  b2 <- rank_epsilon_squared(mpg ~ cyl, data = mtcars, ci_method = "bootstrap")
+  expect_equal(b1, b2)
+})

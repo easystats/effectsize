@@ -3,6 +3,7 @@
 ## New features
 
 - New `transform()` method for rules, allowing to applied transformed rules.
+- `kendalls_w()`, `rank_epsilon_squared()` and `rank_eta_squared()` gain a `ci_method` argument. `ci_method = "ncp"` computes CIs by inverting the noncentral *F* (Kendall's *W*) or noncentral chi-squared (rank epsilon / eta squared) distribution. The default remains the percentile bootstrap (#493, #494).
 
 ## Bug fixes
 
