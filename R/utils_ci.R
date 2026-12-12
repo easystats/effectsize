@@ -29,7 +29,38 @@
     f_ncp[1] <- 0
   }
 
+  f_ncp <- .polish_ncp(
+    function(x, ncp) stats::pf(x, df, df_error, ncp = ncp),
+    f,
+    f_ncp,
+    probs
+  )
+
   return(f_ncp)
+}
+
+# optim() can stop short of the root for one of the two bounds. Re-solve a
+# bound with uniroot() when its tail probability is off by more than 1e-6.
+# `ncp` is sorted (lower, upper); the lower bound has the tail probability
+# `probs[2]`, the upper one `probs[1]`.
+#' @keywords internal
+.polish_ncp <- function(pfun, x, ncp, probs) {
+  targets <- rev(probs)
+  for (i in 1:2) {
+    if (ncp[i] <= 0 || abs(pfun(x, ncp[i]) - targets[i]) < 1e-06) {
+      next
+    }
+    hi <- max(50, 4 * x, 2 * ncp[i])
+    while (pfun(x, hi) > targets[i]) {
+      hi <- hi * 2
+    }
+    ncp[i] <- stats::uniroot(
+      function(l) pfun(x, l) - targets[i],
+      c(0, hi),
+      tol = 1e-09
+    )$root
+  }
+  ncp
 }
 
 #' @keywords internal
@@ -82,7 +113,12 @@
     chi_ncp[1] <- 0
   }
 
-  chi_ncp
+  .polish_ncp(
+    function(x, ncp) stats::pchisq(x, df, ncp = ncp),
+    chisq,
+    chi_ncp,
+    probs
+  )
 }
 
 # Validators --------------------------------------
