@@ -9,7 +9,16 @@
 \alias{F_to_r}
 \title{Convert \emph{t}, \emph{z}, and \emph{F} to Cohen's \emph{d} or \strong{partial}-\emph{r}}
 \usage{
-t_to_d(t, df_error, paired = FALSE, ci = 0.95, alternative = "two.sided", ...)
+t_to_d(
+  t,
+  df_error,
+  paired = FALSE,
+  ci = 0.95,
+  alternative = "two.sided",
+  n1 = NULL,
+  n2 = NULL,
+  ...
+)
 
 z_to_d(z, n, paired = FALSE, ci = 0.95, alternative = "two.sided", ...)
 
@@ -42,6 +51,12 @@ Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
 \code{"greater"} or \code{"less"} (one-sided CI). Partial matching is allowed (e.g.,
 \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs} in \link{effectsize_CIs}.}
 
+\item{n1, n2}{Optional sample sizes of the two groups compared by \code{t}
+(\code{t_to_d()} only, not with \code{paired = TRUE}). When both are given,
+\code{d = t * sqrt(1 / n1 + 1 / n2)}, which is Cohen's \emph{d} (standardized by the
+pooled residual SD) for a pairwise contrast of two independent groups of
+any size, also in models with more than two groups.}
+
 \item{...}{Arguments passed to or from other methods.}
 
 \item{n}{The number of observations (the sample size).}
@@ -73,11 +88,16 @@ These functions use the following formulae to approximate \emph{r} and \emph{d}:
 \cr\cr
 \deqn{d_z = t / \sqrt{df_{error}}}
 \cr\cr
+\deqn{d = t * \sqrt{1 / n_1 + 1 / n_2}}
+\cr\cr
 \deqn{d = 2 * z / \sqrt{N}}
 
 The resulting \code{d} effect size is an \emph{approximation} to Cohen's \emph{d}, and
-assumes two equal group sizes. When possible, it is advised to directly
-estimate Cohen's \emph{d}, with \code{\link[=cohens_d]{cohens_d()}}, \code{emmeans::eff_size()}, or similar
+assumes two equal group sizes and a single two-level factor. Supply \code{n1} and
+\code{n2} (the sizes of the two compared groups) to obtain Cohen's \emph{d} for
+unequal groups, or for pairwise contrasts in models with more than two
+groups. Covariates in the model are not accounted for. When possible, it is
+advised to directly estimate Cohen's \emph{d}, with \code{\link[=cohens_d]{cohens_d()}}, \code{emmeans::eff_size()}, or similar
 functions.
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
@@ -126,6 +146,7 @@ The \code{see} package contains relevant plotting functions. See the \href{https
 ## t Tests
 res <- t.test(1:10, y = c(7:20), var.equal = TRUE)
 t_to_d(t = res$statistic, res$parameter)
+t_to_d(t = res$statistic, res$parameter, n1 = 10, n2 = 14)
 t_to_r(t = res$statistic, res$parameter)
 t_to_r(t = res$statistic, res$parameter, alternative = "less")
 

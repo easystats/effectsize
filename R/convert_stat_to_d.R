@@ -6,14 +6,30 @@ t_to_d <- function(
   paired = FALSE,
   ci = 0.95,
   alternative = "two.sided",
+  n1 = NULL,
+  n2 = NULL,
   ...
 ) {
   alternative <- .match.alt(alternative)
 
-  # Will be 1 if TRUE, and 2 if FALSE
-  paired <- 2 - paired
+  if (!is.null(n1) || !is.null(n2)) {
+    if (is.null(n1) || is.null(n2)) {
+      insight::format_error("Both `n1` and `n2` must be provided.")
+    }
+    if (paired) {
+      insight::format_error("`n1` and `n2` cannot be used with `paired = TRUE`.")
+    }
+    if (!is.numeric(n1) || !is.numeric(n2) || anyNA(c(n1, n2)) || any(c(n1, n2) <= 0)) {
+      insight::format_error("`n1` and `n2` must be positive numbers.")
+    }
+    # d = t * sqrt(1 / n1 + 1 / n2), scaled from the t statistic
+    d_scale <- sqrt(1 / n1 + 1 / n2)
+  } else {
+    # Will be 1 if TRUE, and 2 if FALSE
+    d_scale <- (2 - paired) / sqrt(df_error)
+  }
 
-  res <- data.frame(d = paired * t / sqrt(df_error))
+  res <- data.frame(d = d_scale * t)
 
   if (.test_ci(ci)) {
     res$CI <- ci
@@ -26,8 +42,8 @@ t_to_d <- function(
       ci.level
     ))
 
-    res$CI_low <- paired * ts[, 1] / sqrt(df_error)
-    res$CI_high <- paired * ts[, 2] / sqrt(df_error)
+    res$CI_low <- d_scale * ts[, 1]
+    res$CI_high <- d_scale * ts[, 2]
 
     ci_method <- list(method = "ncp", distribution = "t")
     res <- .limit_ci(res, alternative, -Inf, Inf)
