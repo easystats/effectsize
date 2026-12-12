@@ -3,9 +3,11 @@
 ## New features
 
 - New `transform()` method for rules, allowing to applied transformed rules.
+- `kendalls_w()`, `rank_epsilon_squared()` and `rank_eta_squared()` gain a `ci_method` argument. `ci_method = "ncp"` computes CIs by inverting the noncentral *F* (Kendall's *W*) or noncentral chi-squared (rank epsilon / eta squared) distribution. The default remains the percentile bootstrap (#493, #494).
 
 ## Bug fixes
 
+- The noncentrality CIs based on the *F* and chi-squared distributions (e.g., `F_to_eta2()`, `chisq_to_phi()`) re-solve a bound with `uniroot()` when `optim()` stopped short of it, which happened in rare cases and left the bound off by up to 0.02 in tail probability.
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
 - `cohens_f()` respects `generalized` argument (thanks @soodoku)
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
