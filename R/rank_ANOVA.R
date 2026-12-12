@@ -61,8 +61,10 @@
 #' simulation (`WIP/ncp_coverage/` in the package source). For \eqn{E^2_R} and
 #' \eqn{\eta^2_H}, the one- and two-sided intervals were at or above the nominal
 #' level in all simulated conditions. For Kendall's *W* they fall below it in
-#' some conditions (heavy-tailed errors, large *W*, few blocks), and the
-#' two-sided interval more often than the one-sided one.
+#' some conditions (heavy-tailed errors, large *W*, few blocks). Its upper
+#' limit is too low, so the two-sided interval and `alternative = "less"`
+#' undercover often (minimum simulated coverage 0.53), and `kendalls_w()`
+#' warns about them when `verbose = TRUE`.
 #'
 #' @inheritSection rank_biserial Ties
 #' @inheritSection effectsize_CIs CIs and Significance Tests
@@ -284,6 +286,11 @@ kendalls_w <- function(
   ## CI
   use_ncp <- .test_ci(ci) && ci_method == "ncp"
   if (use_ncp) {
+    if (verbose && alternative != "greater") {
+      insight::format_warning(
+        "The upper limit of the noncentrality CI of Kendall's W undercovers in simulations (see `?kendalls_w`, section on CIs). Prefer the default one-sided interval (`alternative = \"greater\"`)."
+      )
+    }
     out <- cbind(out, .kendalls_w_ncp_ci(W, ncol(data), nrow(data), ci, alternative))
     ci_method <- list(method = "ncp", distribution = "F")
   } else if (

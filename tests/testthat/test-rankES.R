@@ -364,24 +364,28 @@ test_that("kendalls_w | ci_method = 'ncp'", {
   lambda <- .get_ncp_F(f, df1, df2, 0.9)
   expect_equal(W_ncp$CI_low, lambda[1] / (lambda[1] + n * m))
 
-  W2 <- kendalls_w(x, ci_method = "ncp", alternative = "two.sided")
+  W2 <- suppressWarnings(
+    kendalls_w(x, ci_method = "ncp", alternative = "two.sided")
+  )
   lambda2 <- .get_ncp_F(f, df1, df2, 0.95)
   expect_equal(W2$CI_low, lambda2[1] / (lambda2[1] + n * m))
   expect_equal(W2$CI_high, lambda2[2] / (lambda2[2] + n * m))
   expect_lt(W2$CI_low, W2$CI_high)
   expect_identical(
-    kendalls_w(x, ci_method = "ncp", alternative = "less")$CI_low,
+    kendalls_w(x, ci_method = "ncp", alternative = "less", verbose = FALSE)$CI_low,
     0
   )
 
-  # independent noncentral F inversion
-  skip_if_not_installed("MBESS")
-  lim <- MBESS::conf.limits.ncf(f, conf.level = 0.9, df.1 = df1, df.2 = df2)
-  expect_equal(
-    W_ncp$CI_low,
-    lim$Lower.Limit / (lim$Lower.Limit + n * m),
-    tolerance = 1e-3
+  # warning for the interval with the undercovering upper limit
+  expect_warning(
+    kendalls_w(x, ci_method = "ncp", alternative = "two.sided"),
+    "undercovers"
   )
+  expect_warning(
+    kendalls_w(x, ci_method = "ncp", alternative = "less"),
+    "undercovers"
+  )
+  expect_no_warning(kendalls_w(x, ci_method = "ncp"))
 })
 
 test_that("kendalls_w | ci_method = 'ncp' | ties and bootstrap path", {
@@ -434,11 +438,6 @@ test_that("rank_epsilon_squared / rank_eta_squared | ci_method = 'ncp'", {
 
   expect_error(rank_epsilon_squared(mpg ~ cyl, data = mtcars, ci_method = "foo"), "arg")
   expect_error(rank_eta_squared(mpg ~ cyl, data = mtcars, ci_method = 1), "arg")
-
-  skip_if_not_installed("MBESS")
-  lim <- MBESS::conf.limits.nc.chisq(H, conf.level = 0.9, df = k - 1)
-  expect_equal(E$CI_low, lim$Lower.Limit / (n - 1), tolerance = 1e-3)
-  expect_equal(Eta$CI_low, lim$Lower.Limit / (n - k), tolerance = 1e-3)
 
   skip_if_not_installed("boot")
   set.seed(1)

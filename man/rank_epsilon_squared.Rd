@@ -133,8 +133,10 @@ The coverage of these intervals was compared with the bootstrap in a
 simulation (\code{WIP/ncp_coverage/} in the package source). For \eqn{E^2_R} and
 \eqn{\eta^2_H}, the one- and two-sided intervals were at or above the nominal
 level in all simulated conditions. For Kendall's \emph{W} they fall below it in
-some conditions (heavy-tailed errors, large \emph{W}, few blocks), and the
-two-sided interval more often than the one-sided one.
+some conditions (heavy-tailed errors, large \emph{W}, few blocks). Its upper
+limit is too low, so the two-sided interval and \code{alternative = "less"}
+undercover often (minimum simulated coverage 0.53), and \code{kendalls_w()}
+warns about them when \code{verbose = TRUE}.
 }
 
 \section{Ties}{

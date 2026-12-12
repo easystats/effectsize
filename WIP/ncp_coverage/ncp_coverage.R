@@ -146,7 +146,7 @@ w_boot <- function(x, iter) {
     function(b) {
       R <- colSums(rk[idx[, b], , drop = FALSE])
       (12 * sum(R^2) - 3 * m^2 * n * (n + 1)^2) /
-        (m^2 * (n^3 - n) - sum(Tb[idx[, b]]))
+        (m^2 * (n^3 - n) - m * sum(Tb[idx[, b]]))
     },
     numeric(1)
   )
@@ -376,5 +376,11 @@ out$method <- vapply(parts, `[`, "", 2)
 out$variant <- vapply(parts, function(p) paste(p[-c(1, 2, length(p))], collapse = "|"), "")
 out$interval <- vapply(parts, function(p) p[length(p)], "")
 out$key <- NULL
-utils::write.csv(out, file.path(dirname(script), "ncp_coverage_summary.csv"), row.names = FALSE)
+csv <- file.path(dirname(script), "ncp_coverage_summary.csv")
+if (nzchar(ONLY) && file.exists(csv)) {
+  # keep the rows of the family that was not re-run
+  old <- utils::read.csv(csv, stringsAsFactors = FALSE)
+  out <- rbind(old[old$family != ONLY, names(out)], out)
+}
+utils::write.csv(out, csv, row.names = FALSE)
 cat("Done in", format(Sys.time() - t0), "\n")
