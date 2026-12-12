@@ -31,6 +31,14 @@
 #'   `cohens_d(adjust = TRUE)`.
 #' @param reference (Optional) character value of the "group" used as the
 #'   reference. By default, the _second_ group is the reference group.
+#' @param weights An optional numeric vector of non-negative frequency weights
+#'   (or the name of one in `data`), with the same length as `x`. The weighted
+#'   means and variances equal the unweighted ones for data in which each row is
+#'   repeated `weights` times (the variance uses the divisor `sum(weights) - 1`;
+#'   see Cochran, 1977; Hedges & Olkin, 1985). The sample sizes in the SEs, CIs
+#'   and small-sample adjustment are the sums of the weights. Not suitable for
+#'   sampling or survey weights. Not available for `y` given as a second numeric
+#'   vector, nor for test objects.
 #' @param ... Arguments passed to or from other methods. When `x` is a formula,
 #'   these can be `subset` and `na.action`.
 #' @inheritParams chisq_to_phi
@@ -125,6 +133,8 @@
 #' - Cohen, J. (1988). Statistical power analysis for the behavioral
 #' sciences (2nd Ed.). New York: Routledge.
 #'
+#' - Cochran, W. G. (1977). Sampling techniques (3rd Ed.). New York: Wiley.
+#'
 #' - Delacre, M., Lakens, D., Ley, C., Liu, L., & Leys, C. (2021, May 7). Why
 #' Hedges’ g*s based on the non-pooled standard deviation should be reported
 #' with Welch's t-test. \doi{10.31234/osf.io/tu6mp}
@@ -148,6 +158,7 @@ cohens_d <- function(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
+  weights = NULL,
   ...
 ) {
   var.equal <- eval.parent(match.call()[["var.equal"]])
@@ -168,6 +179,7 @@ cohens_d <- function(
     ci = ci,
     alternative = alternative,
     verbose = verbose,
+    weights = weights,
     ...
   )
 }
@@ -185,6 +197,7 @@ hedges_g <- function(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
+  weights = NULL,
   ...
 ) {
   cl <- match.call()
@@ -205,6 +218,7 @@ glass_delta <- function(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
+  weights = NULL,
   ...
 ) {
   .effect_size_difference(
@@ -212,6 +226,7 @@ glass_delta <- function(
     y = y,
     data = data,
     type = "delta",
+    weights = weights,
     mu = mu,
     adjust = adjust,
     reference = reference,
@@ -239,6 +254,7 @@ glass_delta <- function(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
+  weights = NULL,
   ...
 ) {
   if (type == "d" && adjust) {
@@ -246,6 +262,10 @@ glass_delta <- function(
   }
 
   # TODO: Check if we can do anything with `reference` for these classes
+  if (!is.null(weights) && (.is_htest_of_type(x, "t-test") || inherits(x, "BFBayesFactor"))) {
+    insight::format_error("`weights` cannot be used with test objects.")
+  }
+
   if (type != "delta") {
     if (.is_htest_of_type(x, "t-test")) {
       return(effectsize(x, type = type, verbose = verbose, data = data, ...))
@@ -264,11 +284,14 @@ glass_delta <- function(
     paired = paired,
     reference = reference,
     verbose = verbose,
+    weights = weights,
     ...
   )
   x <- out[["x"]]
   y <- out[["y"]]
   paired <- out[["paired"]]
+  wx <- out[["wx"]]
+  wy <- out[["wy"]]
 
   if (verbose && paired && !is.null(y)) {
     insight::format_alert(
@@ -296,9 +319,9 @@ glass_delta <- function(
       )
     }
 
-    d <- mean(x - y)
-    n <- length(x)
-    s <- stats::sd(x - y)
+    d <- .wmean(x - y, wx)
+    n <- .wn(x, wx)
+    s <- sqrt(.wvar(x - y, wx))
 
     hn <- 1 / n
     se <- s / sqrt(n)
@@ -306,18 +329,22 @@ glass_delta <- function(
 
     pooled_sd <- NULL
   } else {
-    d <- mean(x) - mean(y)
+    d <- .wmean(x, wx) - .wmean(y, wy)
 
-    s1 <- stats::sd(x)
-    s2 <- stats::sd(y)
+    s1 <- sqrt(.wvar(x, wx))
+    s2 <- sqrt(.wvar(y, wy))
 
-    n1 <- length(x)
-    n2 <- length(y)
+    n1 <- .wn(x, wx)
+    n2 <- .wn(y, wy)
     n <- n1 + n2
 
     if (type %in% c("d", "g")) {
       if (pooled_sd) {
-        s <- suppressWarnings(sd_pooled(x, y))
+        s <- if (is.null(wx)) {
+          suppressWarnings(sd_pooled(x, y))
+        } else {
+          sqrt(((n1 - 1) * s1^2 + (n2 - 1) * s2^2) / (n1 + n2 - 2))
+        }
         hn <- (1 / n1 + 1 / n2)
         se <- s * sqrt(1 / n1 + 1 / n2)
         df1 <- n - 2

@@ -3,6 +3,7 @@
 ## New features
 
 - New `transform()` method for rules, allowing to applied transformed rules.
+- New `weights` argument (frequency weights) for `phi()`, `cramers_v()`, `tschuprows_t()`, `cohens_w()`, `fei()`, `pearsons_c()`, `oddsratio()`, `riskratio()`, `cohens_h()`, `arr()`, `nnt()`, `cohens_d()`, `hedges_g()` and `glass_delta()` (#388).
 
 ## Bug fixes
 

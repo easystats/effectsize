@@ -18,6 +18,7 @@ cohens_d(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
+  weights = NULL,
   ...
 )
 
@@ -32,6 +33,7 @@ hedges_g(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
+  weights = NULL,
   ...
 )
 
@@ -45,6 +47,7 @@ glass_delta(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
+  weights = NULL,
   ...
 )
 }
@@ -81,6 +84,15 @@ Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
 \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs} in \link{effectsize_CIs}.}
 
 \item{verbose}{Toggle warnings and messages on or off.}
+
+\item{weights}{An optional numeric vector of non-negative frequency weights
+(or the name of one in \code{data}), with the same length as \code{x}. The weighted
+means and variances equal the unweighted ones for data in which each row is
+repeated \code{weights} times (the variance uses the divisor \code{sum(weights) - 1};
+see Cochran, 1977; Hedges & Olkin, 1985). The sample sizes in the SEs, CIs
+and small-sample adjustment are the sums of the weights. Not suitable for
+sampling or survey weights. Not available for \code{y} given as a second numeric
+vector, nor for test objects.}
 
 \item{...}{Arguments passed to or from other methods. When \code{x} is a formula,
 these can be \code{subset} and \code{na.action}.}
@@ -223,6 +235,7 @@ for an effect size when variances are not equal. Journal of Modern Applied
 Statistical Methods, 5(1), 2.
 \item Cohen, J. (1988). Statistical power analysis for the behavioral
 sciences (2nd Ed.). New York: Routledge.
+\item Cochran, W. G. (1977). Sampling techniques (3rd Ed.). New York: Wiley.
 \item Delacre, M., Lakens, D., Ley, C., Liu, L., & Leys, C. (2021, May 7). Why
 Hedges’ g*s based on the non-pooled standard deviation should be reported
 with Welch's t-test. \doi{10.31234/osf.io/tu6mp}

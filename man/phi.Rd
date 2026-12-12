@@ -9,9 +9,25 @@
 \alias{pearsons_c}
 \title{\eqn{\phi} and Other Contingency Tables Correlations}
 \usage{
-phi(x, y = NULL, adjust = TRUE, ci = 0.95, alternative = "greater", ...)
+phi(
+  x,
+  y = NULL,
+  adjust = TRUE,
+  ci = 0.95,
+  alternative = "greater",
+  weights = NULL,
+  ...
+)
 
-cramers_v(x, y = NULL, adjust = TRUE, ci = 0.95, alternative = "greater", ...)
+cramers_v(
+  x,
+  y = NULL,
+  adjust = TRUE,
+  ci = 0.95,
+  alternative = "greater",
+  weights = NULL,
+  ...
+)
 
 tschuprows_t(
   x,
@@ -19,6 +35,7 @@ tschuprows_t(
   adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
+  weights = NULL,
   ...
 )
 
@@ -28,10 +45,18 @@ cohens_w(
   p = rep(1, length(x)),
   ci = 0.95,
   alternative = "greater",
+  weights = NULL,
   ...
 )
 
-fei(x, p = rep(1, length(x)), ci = 0.95, alternative = "greater", ...)
+fei(
+  x,
+  p = rep(1, length(x)),
+  ci = 0.95,
+  alternative = "greater",
+  weights = NULL,
+  ...
+)
 
 pearsons_c(
   x,
@@ -39,6 +64,7 @@ pearsons_c(
   p = rep(1, length(x)),
   ci = 0.95,
   alternative = "greater",
+  weights = NULL,
   ...
 )
 }
@@ -59,6 +85,14 @@ Controls the type of CI returned: \code{"greater"} (default) or \code{"less"}
 (one-sided CI), or \code{"two.sided"} (two-sided CI). Partial matching is
 allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs} in
 \link{effectsize_CIs}.}
+
+\item{weights}{An optional numeric vector of non-negative frequency weights
+with the same length as \code{x} (and \code{y}). Requires \code{x} (and \code{y}) to be
+vectors. The weights are cross-tabulated with
+\code{xtabs(weights ~ x + y)} (\code{xtabs(weights ~ x)} if \code{y} is \code{NULL}), so the
+result equals the result for data in which each row is repeated \code{weights}
+times (see Agresti, 2013, Ch. 2). The CIs use the sum of the weights as the
+sample size. Not suitable for sampling or survey weights.}
 
 \item{...}{Ignored.}
 
@@ -167,6 +201,9 @@ Music_preferences
 
 cramers_v(Music_preferences)
 
+# Frequency weights (equal to repeating each row `weights` times)
+cramers_v(mtcars$am, mtcars$cyl, weights = mtcars$gear)
+
 cohens_w(Music_preferences)
 
 pearsons_c(Music_preferences)
@@ -194,6 +231,7 @@ pearsons_c(Smoking_FASD, p = c(0.015, 0.010, 0.975))
 }
 \references{
 \itemize{
+\item Agresti, A. (2013). Categorical data analysis (3rd Ed.). Hoboken, NJ: Wiley.
 \item Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd Ed.). New York: Routledge.
 \item Ben-Shachar, M.S., Patil, I., Thériault, R., Wiernik, B.M., Lüdecke, D.
 (2023). Phi, Fei, Fo, Fum: Effect Sizes for Categorical Data That Use the
