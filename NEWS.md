@@ -6,6 +6,7 @@
 
 ## Bug fixes
 
+- Confidence bounds based on the noncentral *F* and chi-squared distributions are computed exactly. `optim()` left one bound off in rare cases (by up to 0.002 on the partial eta squared scale and 0.03 on the Cramer's V scale with N = 100, in a random scan), so CIs of `F_to_eta2()` and related functions (`eta_squared()`, `omega_squared()`, `epsilon_squared()`, `cohens_f()`), and of `chisq_to_phi()` and related functions (`phi()`, `cramers_v()`, `cohens_w()`) can shift slightly.
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
 - `cohens_f()` respects `generalized` argument (thanks @soodoku)
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
