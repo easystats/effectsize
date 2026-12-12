@@ -5,7 +5,8 @@ test_that("weighted chi-square family equals replicated rows", {
   d <- data.frame(
     a = c("u", "u", "v", "v", "u", "v", "w", "w"),
     b = c("p", "q", "p", "q", "q", "q", "p", "q"),
-    w = c(3, 1, 2, 5, 4, 2, 1, 6)
+    w = c(3, 1, 2, 5, 4, 2, 1, 6),
+    stringsAsFactors = FALSE
   )
   r <- rep_rows(d, d$w)
 
@@ -47,7 +48,8 @@ test_that("weighted Cramer's V worked example", {
   v <- sqrt(chi2 / (sum(tab) * (min(dim(tab)) - 1)))
   expect_equal(
     cramers_v(mtcars$am, mtcars$cyl, weights = mtcars$gear, adjust = FALSE)$Cramers_v,
-    v
+    v,
+    tolerance = 1e-8
   )
   expect_equal(chi2, 26.383, tolerance = 1e-4)
 })
@@ -56,7 +58,7 @@ test_that("weights validation and defaults", {
   expect_error(phi(matrix(1:4, 2), weights = 1:4), "vectors")
   expect_error(phi(mtcars$am, mtcars$vs, weights = -1 * mtcars$gear), "non-negative")
   expect_error(phi(mtcars$am, mtcars$vs, weights = 1:3), "same length")
-  expect_equal(
+  expect_identical(
     cramers_v(mtcars$am, mtcars$cyl, weights = NULL),
     cramers_v(mtcars$am, mtcars$cyl)
   )
@@ -66,7 +68,8 @@ test_that("weighted d, g, delta equal replicated rows", {
   d <- data.frame(
     y = c(1.2, 3.4, 2.2, 5.1, 4.4, 6.3, 2.9, 3.8, 5.5, 4.1),
     g = rep(c("a", "b"), each = 5),
-    w = c(1, 3, 2, 1, 2, 2, 1, 4, 1, 3)
+    w = c(1, 3, 2, 1, 2, 2, 1, 4, 1, 3),
+    stringsAsFactors = FALSE
   )
   r <- rep_rows(d, d$w)
 
@@ -110,6 +113,6 @@ test_that("weighted d, g, delta equal replicated rows", {
   w <- c(2, 1, 1)
   m <- sum(w * x) / sum(w)
   s <- sqrt(sum(w * (x - m)^2) / (sum(w) - 1))
-  expect_equal(cohens_d(x, mu = 0, weights = w)$Cohens_d, m / s)
+  expect_equal(cohens_d(x, mu = 0, weights = w)$Cohens_d, m / s, tolerance = 1e-8)
   expect_error(cohens_d(x, c(1, 2, 3), weights = w), "grouping")
 })
