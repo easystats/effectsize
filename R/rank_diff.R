@@ -39,8 +39,43 @@
 #' reduced magnitude. A correction has been applied for Kendall's *W*.
 #'
 #' # Confidence (Compatibility) Intervals (CIs)
-#' Confidence intervals for the rank-biserial correlation (and Cliff's *delta*)
-#' are estimated using the normal approximation (via Fisher's transformation).
+#' Confidence intervals are computed on Fisher's *z* scale, `atanh(r)`, and back-transformed with `tanh()`.
+#'
+#' **Two independent samples.** The estimand is \eqn{r = 2p - 1}, where \eqn{p
+#' = P(X > Y) + 0.5 P(X = Y)} and `X` is the first sample. The variance of the
+#' estimate \eqn{\hat{p}} is the Brunner-Munzel placement variance,
+#' \eqn{\widehat{Var}(u)/n_1 + \widehat{Var}(v)/n_2}, where \eqn{u} and
+#' \eqn{v} are the placement values of the two samples (Brunner & Munzel,
+#' 2000; Neubert & Brunner, 2007). The interval uses the delta method for
+#' Fisher's *z* and a *t* quantile with the Brunner-Munzel (Satterthwaite)
+#' degrees of freedom. If the variance estimate is zero (complete separation
+#' of the samples, or all values tied), the score interval of Newcombe (2006,
+#' method 5) is returned.
+#'
+#' **One sample and paired samples.** Zero differences are dropped. The
+#' estimand is \eqn{r = 2\theta - 1}, where \eqn{\theta = P(D_i + D_j > 0) +
+#' 0.5 P(D_i + D_j = 0)}, \eqn{i \ne j}, for the non-zero differences \eqn{D}.
+#' The estimator sums over all Walsh averages, including \eqn{i = j}, and is
+#' therefore slightly biased towards `2 P(D > 0) - 1` in small samples. The
+#' variance is the jackknife variance of the U-statistic,
+#' \eqn{4 \widehat{Var}(h) (n - 1)^2 / (n (n - 2)^2)}, where \eqn{h_i} is the
+#' Hajek projection (the Hajek variance times \eqn{((n - 1) / (n - 2))^2};
+#' Hoeffding, 1948; Lee, 1990). The interval uses a *t* quantile with `n - 1`
+#' degrees of freedom. If the variance estimate is zero (or `n = 2`), a Wilson
+#' score interval for \eqn{\theta} is returned.
+#'
+#' These intervals replace the previous normal-approximation intervals, whose
+#' variance was computed under the null hypothesis and which undercovered
+#' (effectsize#500). In a simulation study (`WIP/rb_coverage/` in the package
+#' sources), the new intervals reach nominal coverage for most, but not all,
+#' conditions. Coverage can remain below nominal for very small samples, strongly
+#' unequal variances in unbalanced designs, and large effects with heavy tails or
+#' skew.
+#'
+#' The Common Language Effect Sizes that are transformations of the rank-biserial
+#' correlation (`p_superiority(parametric = FALSE)`, `vd_a()`, `wmw_odds()`, see
+#' [rb_to_p_superiority()]) inherit these intervals. The non-parametric `cohens_u1()`,
+#' `cohens_u2()`, `cohens_u3()` and `p_overlap()` use the bootstrap.
 #'
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`
@@ -112,6 +147,23 @@
 #' - Cliff, N. (1993). Dominance statistics: Ordinal analyses to answer ordinal
 #' questions. Psychological bulletin, 114(3), 494.
 #'
+#' - Brunner, E., & Munzel, U. (2000). The nonparametric Behrens-Fisher problem:
+#' Asymptotic theory and a small-sample approximation. Biometrical Journal,
+#' 42(1), 17-25.
+#'
+#' - Neubert, K., & Brunner, E. (2007). A studentized permutation test for the
+#' non-parametric Behrens-Fisher problem. Computational Statistics & Data
+#' Analysis, 51(10), 5192-5204.
+#'
+#' - Newcombe, R. G. (2006). Confidence intervals for an effect size measure
+#' based on the Mann-Whitney statistic. Part 2: Asymptotic methods and
+#' evaluation. Statistics in Medicine, 25(4), 559-573.
+#'
+#' - Hoeffding, W. (1948). A class of statistics with asymptotically normal
+#' distribution. Annals of Mathematical Statistics, 19(3), 293-325.
+#'
+#' - Lee, A. J. (1990). U-statistics: Theory and practice. Marcel Dekker.
+#'
 #' - Tomczak, M., & Tomczak, E. (2014). The need to report effect size estimates
 #' revisited. An overview of some recommended measures of effect size.
 #'
@@ -172,41 +224,14 @@ rank_biserial <- function(
     out$CI <- ci
     ci.level <- .adjust_ci(ci, alternative)
 
-    alpha <- 1 - ci.level
-
-    rank_f <- atanh(r_rbs)
-    if (is_paired_or_onesample) {
-      nd <- sum((x - y) - mu != 0)
-      maxw <- (nd^2 + nd) / 2
-
-      # From: https://en.wikipedia.org/wiki/Wilcoxon_signed-rank_test#Historical_T_statistic/
-      # wSE <- sqrt((n * (n + 1) * (2 * n + 1)) / 24)
-      # Delta method for f(x) = w * 2 / (maxw) - 1
-      # r_rbsSE <- wSE * sqrt(4 / (maxw)^2)
-      # Delta method for z: z_rbsSE <- r_rbsSE / (1 - r_rbs^2)
-      #   But simulations suggest that z_rbsSE is positively biased
-      #   more than r_rbsSE is negatively biased, especially when r_rbs is large,
-      #   so we use r_rbsSE instead
-      rfSE <- sqrt((2 * nd^3 + 3 * nd^2 + nd) / 6) / maxw
+    conf_int <- if (is_paired_or_onesample) {
+      .rb_ci_paired((x - y) - mu, r_rbs, ci.level)
     } else {
-      n1 <- length(x)
-      n2 <- length(y)
-
-      # From: https://en.wikipedia.org/wiki/Mann%E2%80%93Whitney_U_test#Normal_approximation_and_tie_correction/
-      # wSE <- sqrt((n1 * n2 * (n1 + n2 + 1)) / 12)
-      # Delta method for f(x) = 1 - 2 * w / (n1 * n2) * sign(diff)
-      # r_rbsSE <- wSE * sqrt(4 / (n1 * n2)^2)
-      # Delta method for z: z_rbsSE <- r_rbsSE / (1 - r_rbs^2)
-      #   But simulations suggest that z_rbsSE is positively biased
-      #   more than r_rbsSE is negatively biased, especially when r_rbs is large,
-      #   so we use r_rbsSE instead
-      rfSE <- sqrt((n1 + n2 + 1) / (3 * n1 * n2))
+      .rb_ci_two_samples(x - mu, y, r_rbs, ci.level)
     }
-
-    conf_int <- tanh(rank_f + c(-1, 1) * stats::qnorm(1 - alpha / 2) * rfSE)
     out$CI_low <- conf_int[1]
     out$CI_high <- conf_int[2]
-    ci_method <- list(method = "normal")
+    ci_method <- list(method = "fisher_z", distribution = "t")
     out <- .limit_ci(out, alternative, -1, 1)
   } else {
     ci_method <- alternative <- NULL
@@ -292,4 +317,92 @@ cliffs_delta <- function(
   u_ <- U1 / S
   f_ <- U2 / S
   u_ - f_
+}
+
+
+# CI utils ----------------------------------------------------------------
+
+# Two independent samples. With p = P(X > Y) + 0.5 P(X = Y) and r = 2p - 1,
+# the CI is Fisher's z (atanh(r) = logit(p) / 2) with the Brunner-Munzel
+# variance of p and a t quantile with the Brunner-Munzel (Satterthwaite) df.
+# The variance of p is var(u) / n1 + var(v) / n2, with u and v the placement
+# values of x and y (Brunner & Munzel, 2000; Neubert & Brunner, 2007).
+# When the variance is zero (complete separation, all values tied), the
+# Newcombe (2006) score interval is returned.
+#' @keywords internal
+.rb_ci_two_samples <- function(x, y, r, ci.level) {
+  x <- x[!is.na(x)]
+  y <- y[!is.na(y)]
+  n1 <- length(x)
+  n2 <- length(y)
+
+  R12 <- rank(c(x, y))
+  u <- (R12[seq_len(n1)] - rank(x)) / n2
+  v <- 1 - (R12[n1 + seq_len(n2)] - rank(y)) / n1
+  a <- stats::var(u) / n1
+  b <- stats::var(v) / n2
+  se2 <- a + b
+
+  if (!is.finite(se2) || se2 <= 0) {
+    return(.rb_ci_newcombe(mean(u), n1, n2, ci.level))
+  }
+
+  df_bm <- se2^2 / (a^2 / (n1 - 1) + b^2 / (n2 - 1))
+  crit <- stats::qt(1 - (1 - ci.level) / 2, df_bm)
+  tanh(atanh(r) + c(-1, 1) * crit * 2 * sqrt(se2) / (1 - r^2))
+}
+
+# Newcombe (2006), method 5: score interval for p with the Hanley-McNeil
+# variance, where n1 - 1 and n2 - 1 are replaced by (n1 + n2) / 2 - 1.
+#' @keywords internal
+.rb_ci_newcombe <- function(p, n1, n2, ci.level) {
+  z2 <- stats::qnorm(1 - (1 - ci.level) / 2)^2
+  m <- (n1 + n2) / 2 - 1
+  g <- function(th) {
+    v <- th * (1 - th) / (n1 * n2) * (1 + m * (1 - th) / (2 - th) + m * th / (1 + th))
+    (p - th)^2 - z2 * v
+  }
+  # g() is 0 at th = 0 and 1: keep the search intervals away from them.
+  eps <- 1e-9
+  lo <- if (p <= 0) 0 else stats::uniroot(g, c(0, min(p, 1 - eps)), tol = 1e-12)$root
+  hi <- if (p >= 1) 1 else stats::uniroot(g, c(max(p, eps), 1), tol = 1e-12)$root
+  2 * c(lo, hi) - 1
+}
+
+# One sample / paired. Zero differences are dropped (as in `.r_rbs()`). With
+# d_1, ..., d_n the non-zero differences, theta = P(d_i + d_j > 0) + 0.5 P(d_i +
+# d_j = 0) is estimated by a U-statistic with the Hajek projection
+# h_i = mean_{j != i} [I(d_i + d_j > 0) + 0.5 I(d_i + d_j = 0)]. The Hajek
+# variance is Var(r) = 16 Var(h) / n; it is multiplied by ((n - 1) / (n - 2))^2
+# to give the jackknife variance (WIP/rb_coverage/; Hoeffding, 1948;
+# Lee, 1990). The CI is Fisher's z with a t quantile (n - 1 df). When the
+# variance is zero, a Wilson score interval for theta with n observations is
+# returned.
+#' @keywords internal
+.rb_ci_paired <- function(d, r, ci.level) {
+  d <- d[!is.na(d) & d != 0]
+  n <- length(d)
+  if (n == 0L) {
+    return(c(NA_real_, NA_real_))
+  }
+
+  se2 <- NA_real_
+  if (n > 2L) {
+    S <- sign(outer(d, d, "+"))
+    diag(S) <- NA
+    h <- (rowMeans(S, na.rm = TRUE) + 1) / 2
+    # jackknife variance of the U-statistic = Hajek variance * ((n - 1) / (n - 2))^2
+    se2 <- stats::var(h) / n * ((n - 1) / (n - 2))^2
+  }
+
+  prob <- 1 - (1 - ci.level) / 2
+  if (!is.finite(se2) || se2 <= 0) {
+    z2 <- stats::qnorm(prob)^2
+    p <- (r + 1) / 2
+    ctr <- (p + z2 / (2 * n)) / (1 + z2 / n)
+    hw <- sqrt(z2) * sqrt(p * (1 - p) / n + z2 / (4 * n^2)) / (1 + z2 / n)
+    return(pmin(1, pmax(-1, 2 * (ctr + c(-1, 1) * hw) - 1)))
+  }
+
+  tanh(atanh(r) + c(-1, 1) * stats::qt(prob, n - 1) * 4 * sqrt(se2) / (1 - r^2))
 }

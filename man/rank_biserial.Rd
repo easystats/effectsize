@@ -95,8 +95,43 @@ reduced magnitude. A correction has been applied for Kendall's \emph{W}.
 }
 
 \section{Confidence (Compatibility) Intervals (CIs)}{
-Confidence intervals for the rank-biserial correlation (and Cliff's \emph{delta})
-are estimated using the normal approximation (via Fisher's transformation).
+Confidence intervals are computed on Fisher's \emph{z} scale, \code{atanh(r)}, and back-transformed with \code{tanh()}.
+
+\strong{Two independent samples.} The estimand is \eqn{r = 2p - 1}, where \eqn{p
+= P(X > Y) + 0.5 P(X = Y)} and \code{X} is the first sample. The variance of the
+estimate \eqn{\hat{p}} is the Brunner-Munzel placement variance,
+\eqn{\widehat{Var}(u)/n_1 + \widehat{Var}(v)/n_2}, where \eqn{u} and
+\eqn{v} are the placement values of the two samples (Brunner & Munzel,
+2000; Neubert & Brunner, 2007). The interval uses the delta method for
+Fisher's \emph{z} and a \emph{t} quantile with the Brunner-Munzel (Satterthwaite)
+degrees of freedom. If the variance estimate is zero (complete separation
+of the samples, or all values tied), the score interval of Newcombe (2006,
+method 5) is returned.
+
+\strong{One sample and paired samples.} Zero differences are dropped. The
+estimand is \eqn{r = 2\theta - 1}, where \eqn{\theta = P(D_i + D_j > 0) +
+0.5 P(D_i + D_j = 0)}, \eqn{i \ne j}, for the non-zero differences \eqn{D}.
+The estimator sums over all Walsh averages, including \eqn{i = j}, and is
+therefore slightly biased towards \verb{2 P(D > 0) - 1} in small samples. The
+variance is the jackknife variance of the U-statistic,
+\eqn{4 \widehat{Var}(h) (n - 1)^2 / (n (n - 2)^2)}, where \eqn{h_i} is the
+Hajek projection (the Hajek variance times \eqn{((n - 1) / (n - 2))^2};
+Hoeffding, 1948; Lee, 1990). The interval uses a \emph{t} quantile with \code{n - 1}
+degrees of freedom. If the variance estimate is zero (or \code{n = 2}), a Wilson
+score interval for \eqn{\theta} is returned.
+
+These intervals replace the previous normal-approximation intervals, whose
+variance was computed under the null hypothesis and which undercovered
+(effectsize#500). In a simulation study (\verb{WIP/rb_coverage/} in the package
+sources), the new intervals reach nominal coverage for most, but not all,
+conditions. Coverage can remain below nominal for very small samples, strongly
+unequal variances in unbalanced designs, and large effects with heavy tails or
+skew.
+
+The Common Language Effect Sizes that are transformations of the rank-biserial
+correlation (\code{p_superiority(parametric = FALSE)}, \code{vd_a()}, \code{wmw_odds()}, see
+\code{\link[=rb_to_p_superiority]{rb_to_p_superiority()}}) inherit these intervals. The non-parametric \code{cohens_u1()},
+\code{cohens_u2()}, \code{cohens_u3()} and \code{p_overlap()} use the bootstrap.
 }
 
 \section{CIs and Significance Tests}{
@@ -183,6 +218,18 @@ nonparametric correlation. Comprehensive Psychology, 3, 11-IT.
 behavioral sciences. John Wiley & Sons Inc.
 \item Cliff, N. (1993). Dominance statistics: Ordinal analyses to answer ordinal
 questions. Psychological bulletin, 114(3), 494.
+\item Brunner, E., & Munzel, U. (2000). The nonparametric Behrens-Fisher problem:
+Asymptotic theory and a small-sample approximation. Biometrical Journal,
+42(1), 17-25.
+\item Neubert, K., & Brunner, E. (2007). A studentized permutation test for the
+non-parametric Behrens-Fisher problem. Computational Statistics & Data
+Analysis, 51(10), 5192-5204.
+\item Newcombe, R. G. (2006). Confidence intervals for an effect size measure
+based on the Mann-Whitney statistic. Part 2: Asymptotic methods and
+evaluation. Statistics in Medicine, 25(4), 559-573.
+\item Hoeffding, W. (1948). A class of statistics with asymptotically normal
+distribution. Annals of Mathematical Statistics, 19(3), 293-325.
+\item Lee, A. J. (1990). U-statistics: Theory and practice. Marcel Dekker.
 \item Tomczak, M., & Tomczak, E. (2014). The need to report effect size estimates
 revisited. An overview of some recommended measures of effect size.
 }
