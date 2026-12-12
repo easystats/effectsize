@@ -5,7 +5,9 @@
 #'
 #' @param x vector of values, or an object of class `lavaan`.
 #' @param rules Can be the name of a set of rules (see below) or custom set of
-#'   [rules()].
+#'   [rules()]. For `interpret_cfi()`, `interpret_rmsea()` and `interpret_srmr()`,
+#'   it can also be the output of `performance::dynamic_fit_cutoffs()` (see
+#'   'Dynamic cutoffs').
 #' @inheritParams interpret
 #'
 #' @inherit performance::model_performance.lavaan details
@@ -60,13 +62,29 @@
 #' See the documentation for \code{\link[lavaan:fitmeasures]{fitmeasures()}}.
 #'
 #'
+#' ## Dynamic cutoffs
+#' Fixed cutoffs, such as those of Hu and Bentler (1999), were derived for a few
+#' models. Their sensitivity to misfit differs across models. Dynamic cutoffs
+#' are simulated for the model at hand (McNeish & Wolf, 2024). The function
+#' `performance::dynamic_fit_cutoffs()` computes cutoffs for the CFI, RMSEA,
+#' upper confidence limit of the RMSEA and SRMR for several levels of
+#' misspecification, measured as the mean absolute discrepancy (MAD) between the
+#' population and model-implied correlation matrices. Its output can be passed
+#' to the `rules` argument of `interpret_cfi()`, `interpret_rmsea()` and
+#' `interpret_srmr()`, and `interpret()` interprets the fit indices of the model.
+#' A fit index that meets the cutoff of a MAD level indicates a misfit below
+#' this level. With the default MAD levels (0.038, 0.05 and 0.06), the labels
+#' are `"close"`, `"fair"`, `"mediocre"` and `"poor"`. Otherwise, the labels
+#' name the MAD levels (e.g., `"MAD < 0.03"`).
+#'
 #' ## What to report
 #' For structural equation models (SEM), Kline (2015) suggests that at a minimum
 #' the following indices should be reported: The model **chi-square**, the
 #' **RMSEA**, the **CFI** and the **SRMR**.
 #'
 #' @note When possible, it is recommended to report dynamic cutoffs of fit
-#'   indices. See https://dynamicfit.app/cfa/.
+#'   indices. See `performance::dynamic_fit_cutoffs()` and
+#'   https://dynamicfit.app/cfa/.
 #'
 #'
 #' @examples
@@ -91,8 +109,21 @@
 #'
 #' interpret(model)
 #'
+#' # Dynamic cutoffs
+#' if (require("clusterGeneration") &&
+#'   exists("dynamic_fit_cutoffs", asNamespace("performance"))) {
+#'   set.seed(123)
+#'   cutoffs <- performance::dynamic_fit_cutoffs(model, iterations = 100)
+#'   interpret(cutoffs)
+#'   interpret_rmsea(0.06, rules = cutoffs)
+#' }
+#'
 #' @references
 #' - Awang, Z. (2012). A handbook on SEM. Structural equation modeling.
+#'
+#' - McNeish, D., & Wolf, M. G. (2024). Direct discrepancy dynamic fit index
+#'   cutoffs for arbitrary covariance structure models. Structural Equation
+#'   Modeling, 31(5), 835-862. \doi{10.1080/10705511.2024.2308005}
 #'
 #' - Byrne, B. M. (1994). Structural equation modeling with EQS and EQS/Windows.
 #'   Thousand Oaks, CA: Sage Publications.
@@ -187,6 +218,9 @@ interpret_nnfi <- interpret_nfi
 #' @rdname interpret_gfi
 #' @export
 interpret_cfi <- function(x, rules = "byrne1994") {
+  if (inherits(rules, "performance_dynamic_fit")) {
+    rules <- .dynamic_fit_rules(rules, "CFI")
+  }
   rules <- .match.rules(
     rules,
     list(
@@ -260,6 +294,9 @@ interpret_pnfi <- function(x, rules = "default") {
 #' @rdname interpret_gfi
 #' @export
 interpret_rmsea <- function(x, rules = "byrne1994") {
+  if (inherits(rules, "performance_dynamic_fit")) {
+    rules <- .dynamic_fit_rules(rules, "RMSEA")
+  }
   rules <- .match.rules(
     rules,
     list(
@@ -279,6 +316,9 @@ interpret_rmsea <- function(x, rules = "byrne1994") {
 #' @rdname interpret_gfi
 #' @export
 interpret_srmr <- function(x, rules = "byrne1994") {
+  if (inherits(rules, "performance_dynamic_fit")) {
+    rules <- .dynamic_fit_rules(rules, "SRMR")
+  }
   rules <- .match.rules(
     rules,
     list(
@@ -288,6 +328,60 @@ interpret_srmr <- function(x, rules = "byrne1994") {
 
   interpret(x, rules)
 }
+
+# dynamic cutoffs -----------------------------------------------------------
+
+#' @rdname interpret_gfi
+#' @export
+interpret.performance_dynamic_fit <- function(x, ...) {
+  values <- attr(x, "fit_indices")
+  indices <- intersect(c("CFI", "RMSEA", "RMSEA_CI_high", "SRMR"), x$Index)
+  out <- lapply(indices, function(ind_name) {
+    data.frame(
+      Name = ind_name,
+      Value = unname(values[ind_name]),
+      Interpretation = interpret(
+        unname(values[ind_name]),
+        .dynamic_fit_rules(x, ind_name)
+      ),
+      stringsAsFactors = FALSE
+    )
+  })
+  do.call(rbind, out)
+}
+
+
+# rules from the cutoffs of performance::dynamic_fit_cutoffs() for one index
+.dynamic_fit_rules <- function(x, index) {
+  mad_labels <- attr(x, "labels")
+  x <- as.data.frame(x)
+  x <- x[x$Index == index & x$MAD > 0, , drop = FALSE]
+  if (nrow(x) == 0L) {
+    insight::format_error(sprintf("The dynamic cutoffs contain no %s.", index))
+  }
+  x <- x[order(x$MAD), , drop = FALSE]
+  if (is.null(mad_labels)) {
+    mad_labels <- c(
+      sprintf("MAD < %s", x$MAD),
+      sprintf("MAD >= %s", x$MAD[nrow(x)])
+    )
+  } else {
+    mad_labels <- c(unname(mad_labels[as.character(x$MAD)]), "poor")
+  }
+  # larger misspecifications have less strict cutoffs. Simulation error can
+  # break this order for nearby MAD levels, so the order is enforced.
+  if (index == "CFI") {
+    rules(
+      rev(cummin(x$Cutoff)),
+      rev(mad_labels),
+      name = "dynamic",
+      right = FALSE
+    )
+  } else {
+    rules(cummax(x$Cutoff), mad_labels, name = "dynamic")
+  }
+}
+
 
 # lavaan ------------------------------------------------------------------
 

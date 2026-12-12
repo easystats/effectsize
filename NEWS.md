@@ -3,6 +3,7 @@
 ## New features
 
 - New `transform()` method for rules, allowing to applied transformed rules.
+- `interpret_cfi()`, `interpret_rmsea()` and `interpret_srmr()` accept dynamic fit index cutoffs from `performance::dynamic_fit_cutoffs()` as `rules`, and `interpret()` interprets the fit indices of such an object (#392).
 
 ## Bug fixes
 
