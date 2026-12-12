@@ -15,6 +15,12 @@
 #' @param mu a number indicating the value around which (a-)symmetry (for
 #'   one-sample or paired samples) or shift (for independent samples) is to be
 #'   estimated. See [stats::wilcox.test].
+#' @param zeros How to treat zero differences (`x - y - mu == 0`) in the one
+#'   sample and paired samples cases. `"drop"` (default) discards them before
+#'   ranking, as [stats::wilcox.test()] does (Wilcoxon, 1945). `"pratt"` keeps
+#'   them in the ranking and then gives them no signed rank (Pratt, 1959). This
+#'   lowers the magnitude of the effect size when zero differences occur.
+#'   Ignored for two independent samples.
 #'
 #' @details
 #'
@@ -32,6 +38,11 @@
 #' than *all* the values of the first sample).
 #' \cr\cr
 #' Cliff's *delta* is an alias to the rank-biserial correlation in the two sample case.
+#' \cr\cr
+#' For the one sample and paired samples cases, zero differences are discarded
+#' by default. With `zeros = "pratt"` they are retained in the ranking and
+#' count toward the maximal rank sum (Pratt, 1959), so that, e.g., 9 negative
+#' and 1 zero difference do not give `r = -1`.
 #'
 #' # Ties
 #' When tied values occur, they are each given the average of the ranks that
@@ -112,6 +123,13 @@
 #' - Cliff, N. (1993). Dominance statistics: Ordinal analyses to answer ordinal
 #' questions. Psychological bulletin, 114(3), 494.
 #'
+#' - Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed rank
+#' procedures. Journal of the American Statistical Association, 54(287),
+#' 655-667. \doi{10.1080/01621459.1959.10501526}
+#'
+#' - Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics
+#' Bulletin, 1(6), 80-83.
+#'
 #' - Tomczak, M., & Tomczak, E. (2014). The need to report effect size estimates
 #' revisited. An overview of some recommended measures of effect size.
 #'
@@ -127,9 +145,11 @@ rank_biserial <- function(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
-  ...
+  ...,
+  zeros = c("drop", "pratt")
 ) {
   alternative <- .match.alt(alternative)
+  zeros <- match.arg(zeros)
 
   if (.is_htest_of_type(x, "Wilcoxon", "Wilcoxon-test")) {
     return(effectsize(x, verbose = verbose, type = "rb"))
@@ -163,6 +183,7 @@ rank_biserial <- function(
     y,
     mu = mu,
     paired = is_paired_or_onesample,
+    zeros = zeros,
     verbose = verbose
   )
   out <- data.frame(r_rank_biserial = r_rbs)
@@ -176,7 +197,8 @@ rank_biserial <- function(
 
     rank_f <- atanh(r_rbs)
     if (is_paired_or_onesample) {
-      nd <- sum((x - y) - mu != 0)
+      d_ <- (x - y) - mu
+      nd <- if (zeros == "pratt") sum(!is.na(d_)) else sum(d_ != 0, na.rm = TRUE)
       maxw <- (nd^2 + nd) / 2
 
       # From: https://en.wikipedia.org/wiki/Wilcoxon_signed-rank_test#Historical_T_statistic/
@@ -268,9 +290,14 @@ cliffs_delta <- function(
 # Utils -------------------------------------------------------------------
 
 #' @keywords internal
-.r_rbs <- function(x, y, mu, paired, verbose = FALSE) {
+.r_rbs <- function(x, y, mu, paired, zeros = "drop", verbose = FALSE) {
   if (paired) {
-    Ry <- .safe_ranktransform((x - y) - mu, sign = TRUE, verbose = verbose)
+    if (zeros == "pratt") {
+      d_ <- stats::na.omit((x - y) - mu)
+      Ry <- sign(d_) * rank(abs(d_), ties.method = "average")
+    } else {
+      Ry <- .safe_ranktransform((x - y) - mu, sign = TRUE, verbose = verbose)
+    }
     Ry <- stats::na.omit(Ry)
 
     n <- length(Ry)
