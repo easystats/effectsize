@@ -333,28 +333,31 @@ test_that("rank_biserial(zeros = 'pratt') keeps zero differences (#502)", {
   # default: zeros dropped, as wilcox.test() does
   expect_equal(
     rank_biserial(d, ci = NULL)[[1]],
-    -1
+    -1,
+    tolerance = 1e-12
   )
 
   r <- rank(abs(d))
-  expect_equal(r[d == 0], 1)
+  expect_equal(r[d == 0], 1, tolerance = 1e-12)
   W_neg <- sum(r[d < 0])
   rb <- rank_biserial(d, zeros = "pratt")
-  expect_equal(rb[[1]], -W_neg / (10 * 11 / 2))
-  expect_equal(rb[[1]], -54 / 55)
+  expect_equal(rb[[1]], -W_neg / (10 * 11 / 2), tolerance = 1e-12)
+  expect_equal(rb[[1]], -54 / 55, tolerance = 1e-12)
 
   # 9 zeros and 2 positive differences
   z <- c(rep(0, 9), 1, 1)
   # ranks: zeros 5, ones 10.5; S = 66
   expect_equal(
     rank_biserial(z, zeros = "pratt", ci = NULL)[[1]],
-    21 / 66
+    21 / 66,
+    tolerance = 1e-12
   )
 
   # no zeros: identical
   x <- c(1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30)
   expect_equal(
     rank_biserial(x, zeros = "pratt")[[1]],
-    rank_biserial(x)[[1]]
+    rank_biserial(x)[[1]],
+    tolerance = 1e-12
   )
 })
