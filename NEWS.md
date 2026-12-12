@@ -3,6 +3,7 @@
 ## New features
 
 - New `transform()` method for rules, allowing to applied transformed rules.
+- New function `bootstrap_es()` computes percentile bootstrap CIs for any effect size function that takes a data frame (#578).
 
 ## Bug fixes
 
