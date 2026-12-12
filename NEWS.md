@@ -3,6 +3,7 @@
 ## New features
 
 - New `transform()` method for rules, allowing to applied transformed rules.
+- New `rmsse()` and `F_to_rmsse()` for the root-mean-square standardized effect (Steiger, 2004), with CIs based on the noncentral *F* distribution (#477).
 
 ## Bug fixes
 

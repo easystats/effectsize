@@ -33,6 +33,7 @@ reference:
       Effect sizes for ANOVA
     contents:
       - eta_squared
+      - rmsse
       - rank_epsilon_squared
 
   - subtitle: "Standardized parameters"
