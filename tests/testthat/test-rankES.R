@@ -302,3 +302,25 @@ test_that("kendalls_w", {
   expect_identical(w2[[1]], w1[[1]])
   expect_identical(w3[[1]], w1[[1]])
 })
+
+
+test_that("bootstrap CIs with constant or NA estimates (report#454)", {
+  skip_if_not_installed("boot")
+
+  d <- data.frame(
+    x = c(1, 1, 1, 2, 2, 2, 3, 3, 3),
+    g = factor(rep(c("a", "b", "c"), each = 3))
+  )
+  set.seed(1)
+  E <- rank_epsilon_squared(x ~ g, data = d, ci = 0.95)
+  expect_equal(E$CI_low, 1, tolerance = 1e-10)
+  expect_equal(E$CI_high, 1, tolerance = 1e-10)
+
+  m <- cbind(1:5, 1:5, 1:5)
+  expect_warning(
+    expect_warning(kendalls_w(m, ci = 0.95), regexp = "ties"),
+    regexp = "NA"
+  )
+  W <- suppressWarnings(kendalls_w(m, ci = 0.95))
+  expect_true(is.na(W$CI_low))
+})
