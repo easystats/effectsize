@@ -6,7 +6,7 @@
 
 ## Changes
 
-- The confidence intervals of `rank_biserial()` and `cliffs_delta()` change, and so do the non-parametric CIs of `p_superiority()`, `vd_a()` and `wmw_odds()`, which are transformations of them (#500). The previous intervals used the variance under the null hypothesis and undercovered. Two samples now use Fisher's *z* with the Brunner-Munzel variance and a *t* quantile (Newcombe's score interval if the variance is zero). One sample and paired samples use the U-statistic (Hajek) variance and a *t* quantile. The simulation study is in `WIP/rb_coverage/`. The bootstrap CIs of `cohens_u1()`, `cohens_u2()`, `cohens_u3()` and `p_overlap()` are unchanged.
+- The confidence intervals of `rank_biserial()` and `cliffs_delta()` change, and so do the non-parametric CIs of `p_superiority()`, `vd_a()` and `wmw_odds()`, which are transformations of them (#500). The previous intervals used the variance under the null hypothesis and undercovered. Two samples now use Fisher's *z* with the Brunner-Munzel variance and a *t* quantile (a Newcombe score interval if the variance is zero). One sample and paired samples use the jackknife variance of the U-statistic and a *t* quantile. The simulation study is in `WIP/rb_coverage/`. The bootstrap CIs of `cohens_u1()`, `cohens_u2()`, `cohens_u3()` and `p_overlap()` are unchanged.
 
 ## Bug fixes
 

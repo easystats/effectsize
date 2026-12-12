@@ -7,8 +7,8 @@ test_that("rank_biserial", {
 
   expect_equal(rRB1, rRB2, ignore_attr = TRUE)
   expect_equal(rRB1[[1]], 0.6428571, tolerance = 0.01)
-  expect_equal(rRB1$CI_low, -0.3455366, tolerance = 0.001)
-  expect_equal(rRB1$CI_high, 0.9550599, tolerance = 0.001)
+  expect_equal(rRB1$CI_low, -0.5263227, tolerance = 0.001)
+  expect_equal(rRB1$CI_high, 0.9710914, tolerance = 0.001)
 
   A <- c(48, 48, 77, 86, 85, 85, 16)
   B <- c(14, 34, 34, 77)
@@ -42,15 +42,16 @@ test_that("rank_biserial CI | two samples | variance by hand", {
 
 test_that("rank_biserial CI | paired | variance by hand", {
   # Walsh averages i != j: signs (+, 0, +, +, +, +); h = (5/6, 1, 5/6, 1)
-  # var(h) = 1 / 108; r = 0.7 (includes the i = j averages)
+  # var(h) = 1 / 108, Hajek var(r) = 16 / (108 * 4); r = 0.7 (includes i = j)
   d <- c(1, 2, -1, 3)
   rb <- rank_biserial(d)
   expect_equal(rb[[1]], 0.7)
 
-  se <- 4 * sqrt(1 / (108 * 4))
+  # jackknife variance = Hajek variance * ((n - 1) / (n - 2))^2 = 2.25 / 432
+  se <- 4 * sqrt(2.25 / 432)
   expected <- tanh(atanh(0.7) + c(-1, 1) * qt(0.975, 3) * se / (1 - 0.7^2))
   expect_equal(c(rb$CI_low, rb$CI_high), expected, tolerance = 1e-8)
-  expect_equal(c(rb$CI_low, rb$CI_high), c(-0.3217568, 0.9685426), tolerance = 1e-6)
+  expect_equal(c(rb$CI_low, rb$CI_high), c(-0.7324805, 0.9904285), tolerance = 1e-6)
 })
 
 

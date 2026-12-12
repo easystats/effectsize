@@ -150,7 +150,7 @@ gen_pair <- function(dist, n, mu) {
 run_condition <- function(cond, reps, seed) {
   set.seed(seed)
   two <- cond$design == "two"
-  meths <- if (two) c("A", "B", "C", "D") else c("A", "B", "C")
+  meths <- if (two) c("A", "B", "C", "D") else c("A", "B", "C", "D")
   truth <- 2 * cond$target - 1
   delta <- if (two) solve_two(cond$dist, cond$target) else solve_pair(cond$dist, cond$target)
   res <- array(
@@ -184,6 +184,7 @@ run_condition <- function(cond, reps, seed) {
         res[i, "A", k, ] <- .safe(rb1_ci_A(P, CONFS[k]))
         res[i, "B", k, ] <- .safe(rb1_ci_BC(P, CONFS[k], FALSE))
         res[i, "C", k, ] <- .safe(rb1_ci_BC(P, CONFS[k], TRUE))
+        res[i, "D", k, ] <- .safe(rb1_ci_BC(P, CONFS[k], TRUE, jack = TRUE))
       }
     }
   }

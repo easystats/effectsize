@@ -113,10 +113,12 @@ estimand is \eqn{r = 2\theta - 1}, where \eqn{\theta = P(D_i + D_j > 0) +
 0.5 P(D_i + D_j = 0)}, \eqn{i \ne j}, for the non-zero differences \eqn{D}.
 The estimator sums over all Walsh averages, including \eqn{i = j}, and is
 therefore slightly biased towards \verb{2 P(D > 0) - 1} in small samples. The
-variance is that of a U-statistic, estimated from its Hajek projection
-(Hoeffding, 1948; Lee, 1990), with a \emph{t} quantile with \code{n - 1} degrees of
-freedom. If the variance estimate is zero, a Wilson score interval for
-\eqn{\theta} is returned.
+variance is the jackknife variance of the U-statistic,
+\eqn{4 \widehat{Var}(h) (n - 1)^2 / (n (n - 2)^2)}, where \eqn{h_i} is the
+Hajek projection (the Hajek variance times \eqn{((n - 1) / (n - 2))^2};
+Hoeffding, 1948; Lee, 1990). The interval uses a \emph{t} quantile with \code{n - 1}
+degrees of freedom. If the variance estimate is zero (or \code{n = 2}), a Wilson
+score interval for \eqn{\theta} is returned.
 
 These intervals replace the previous normal-approximation intervals, whose
 variance was computed under the null hypothesis and which undercovered

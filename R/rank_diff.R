@@ -57,10 +57,12 @@
 #' 0.5 P(D_i + D_j = 0)}, \eqn{i \ne j}, for the non-zero differences \eqn{D}.
 #' The estimator sums over all Walsh averages, including \eqn{i = j}, and is
 #' therefore slightly biased towards `2 P(D > 0) - 1` in small samples. The
-#' variance is that of a U-statistic, estimated from its Hajek projection
-#' (Hoeffding, 1948; Lee, 1990), with a *t* quantile with `n - 1` degrees of
-#' freedom. If the variance estimate is zero, a Wilson score interval for
-#' \eqn{\theta} is returned.
+#' variance is the jackknife variance of the U-statistic,
+#' \eqn{4 \widehat{Var}(h) (n - 1)^2 / (n (n - 2)^2)}, where \eqn{h_i} is the
+#' Hajek projection (the Hajek variance times \eqn{((n - 1) / (n - 2))^2};
+#' Hoeffding, 1948; Lee, 1990). The interval uses a *t* quantile with `n - 1`
+#' degrees of freedom. If the variance estimate is zero (or `n = 2`), a Wilson
+#' score interval for \eqn{\theta} is returned.
 #'
 #' These intervals replace the previous normal-approximation intervals, whose
 #' variance was computed under the null hypothesis and which undercovered
@@ -370,8 +372,9 @@ cliffs_delta <- function(
 # One sample / paired. Zero differences are dropped (as in `.r_rbs()`). With
 # d_1, ..., d_n the non-zero differences, theta = P(d_i + d_j > 0) + 0.5 P(d_i +
 # d_j = 0) is estimated by a U-statistic with the Hajek projection
-# h_i = mean_{j != i} [I(d_i + d_j > 0) + 0.5 I(d_i + d_j = 0)], so that
-# Var(theta) = 4 Var(h) / n and Var(r) = 16 Var(h) / n (Hoeffding, 1948;
+# h_i = mean_{j != i} [I(d_i + d_j > 0) + 0.5 I(d_i + d_j = 0)]. The Hajek
+# variance is Var(r) = 16 Var(h) / n; it is multiplied by ((n - 1) / (n - 2))^2
+# to give the jackknife variance (WIP/rb_coverage/; Hoeffding, 1948;
 # Lee, 1990). The CI is Fisher's z with a t quantile (n - 1 df). When the
 # variance is zero, a Wilson score interval for theta with n observations is
 # returned.
@@ -384,11 +387,12 @@ cliffs_delta <- function(
   }
 
   se2 <- NA_real_
-  if (n > 1L) {
+  if (n > 2L) {
     S <- sign(outer(d, d, "+"))
     diag(S) <- NA
     h <- (rowMeans(S, na.rm = TRUE) + 1) / 2
-    se2 <- stats::var(h) / n
+    # jackknife variance of the U-statistic = Hajek variance * ((n - 1) / (n - 2))^2
+    se2 <- stats::var(h) / n * ((n - 1) / (n - 2))^2
   }
 
   prob <- 1 - (1 - ci.level) / 2

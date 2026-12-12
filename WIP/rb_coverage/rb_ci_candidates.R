@@ -21,6 +21,7 @@
 #   B  Fisher z with the Hajek-projection variance of the U-statistic
 #      (Hoeffding, 1948; Lee, 1990): Var(theta) = 4 Var(h) / n.
 #   C  B with a t quantile (n - 1 df).
+#   D  C with the jackknife variance, Hajek variance * ((n - 1) / (n - 2))^2.
 # B and C fall back to a Wilson score interval for theta with n observations
 # when the variance estimate is zero.
 
@@ -114,9 +115,11 @@ wilson_ci <- function(p, n, conf) {
   c(ctr - hw, ctr + hw)
 }
 
-rb1_ci_BC <- function(P, conf, t = FALSE) {
+rb1_ci_BC <- function(P, conf, t = FALSE, jack = FALSE) {
   n <- P$n
   s2 <- if (n > 1) stats::var(P$h) / n else NA_real_
+  # jackknife variance of the U-statistic = Hajek variance * ((n - 1) / (n - 2))^2
+  if (jack) s2 <- if (n > 2) s2 * ((n - 1) / (n - 2))^2 else NA_real_
   if (!is.finite(s2) || s2 <= 0) {
     return(pmin(1, pmax(-1, 2 * wilson_ci((P$r + 1) / 2, n, conf) - 1)))
   }
