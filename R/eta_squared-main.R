@@ -641,7 +641,9 @@ cohens_f_squared <- function(
     }
     ci <- NULL
     alternative <- NULL
-  } else if (!is.null(ci)) {
+  } else if (is.null(ci)) {
+    alternative <- NULL
+  } else {
     # based on MBESS::ci.R2
     ES <- pmax(0, out[[ncol(out)]])
     f <- (ES / out$df) / ((1 - ES) / df_error)
@@ -657,8 +659,6 @@ cohens_f_squared <- function(
       )[-1]
 
     out[c("CI", "CI_low", "CI_high")] <- CI_tab[c("CI", "CI_low", "CI_high")]
-  } else {
-    alternative <- NULL
   }
 
   # Clean up output ---
