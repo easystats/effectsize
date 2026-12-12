@@ -52,20 +52,20 @@ percentile interval of the bootstrap estimates, computed by
 \code{\link[boot:boot.ci]{boot::boot.ci()}}. The point estimate is \code{fun(data)}. Set the \code{ci} argument
 of the effect size function to \code{NULL} inside \code{fun} to avoid computing its
 own CIs for each resample.
+Use \code{strata} when \code{fun} requires observations from every group in each
+resample.
 }
 \examples{
 \donttest{
-data(mtcars)
-mtcars$am <- factor(mtcars$am)
-
 set.seed(1)
 bootstrap_es(
   mtcars,
-  function(d) cohens_d(mpg ~ am, data = d, ci = NULL),
+  function(d) cor(d$mpg, d$wt),
   iterations = 500
 )
 
-# resample within groups
+# Keep both groups in each resample for Cohen's d.
+mtcars$am <- factor(mtcars$am)
 bootstrap_es(
   mtcars,
   function(d) cohens_d(mpg ~ am, data = d, ci = NULL),

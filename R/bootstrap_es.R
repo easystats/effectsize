@@ -20,6 +20,8 @@
 #' [boot::boot.ci()]. The point estimate is `fun(data)`. Set the `ci` argument
 #' of the effect size function to `NULL` inside `fun` to avoid computing its
 #' own CIs for each resample.
+#' Use `strata` when `fun` requires observations from every group in each
+#' resample.
 #'
 #' @return A data frame with the effect size and its bootstrap CI (`CI_low` and
 #'   `CI_high`), of class `effectsize_table`.
@@ -28,17 +30,15 @@
 #'
 #' @examples
 #' \donttest{
-#' data(mtcars)
-#' mtcars$am <- factor(mtcars$am)
-#'
 #' set.seed(1)
 #' bootstrap_es(
 #'   mtcars,
-#'   function(d) cohens_d(mpg ~ am, data = d, ci = NULL),
+#'   function(d) cor(d$mpg, d$wt),
 #'   iterations = 500
 #' )
 #'
-#' # resample within groups
+#' # Keep both groups in each resample for Cohen's d.
+#' mtcars$am <- factor(mtcars$am)
 #' bootstrap_es(
 #'   mtcars,
 #'   function(d) cohens_d(mpg ~ am, data = d, ci = NULL),
