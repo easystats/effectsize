@@ -91,11 +91,11 @@ rmsse <- function(
 #' @export
 rmsse.formula <- function(
   model,
-  data = NULL,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
-  ...
+  ...,
+  data = NULL
 ) {
   if (is.null(data)) {
     insight::format_error("`data` must be provided when `model` is a formula.")
@@ -196,8 +196,8 @@ F_to_rmsse <- function(
   alternative <- .match.alt(alternative, FALSE)
 
   # n_psi: sample size per level of the effect (Steiger, 2004, Eq. 18)
-  scale <- (n / cells) * df
-  res <- data.frame(RMSSE = sqrt(pmax(0, f) * df / scale))
+  n_psi <- (n / cells) * df
+  res <- data.frame(RMSSE = sqrt(pmax(0, f) * df / n_psi))
 
   if (.test_ci(ci)) {
     res$CI <- ci
@@ -206,17 +206,21 @@ F_to_rmsse <- function(
     f <- rep_len(f, nrow(res))
     df <- rep_len(df, nrow(res))
     df_error <- rep_len(df_error, nrow(res))
-    ncp <- t(mapply(.get_ncp_F, pmax(0, f), df, df_error, ci.level))
+    ncp <- t(vapply(
+      seq_along(f),
+      function(i) .get_ncp_F(pmax(0, f[i]), df[i], df_error[i], ci.level),
+      numeric(2)
+    ))
     ncp <- matrix(ncp, ncol = 2)
 
-    if (isTRUE(verbose) && anyNA(ncp[!is.na(scale), , drop = FALSE])) {
+    if (isTRUE(verbose) && anyNA(ncp[!is.na(n_psi), , drop = FALSE])) {
       insight::format_warning(
         "Some CIs could not be estimated due to non-finite F, df, or df_error values."
       )
     }
 
-    res$CI_low <- sqrt(ncp[, 1] / scale)
-    res$CI_high <- sqrt(ncp[, 2] / scale)
+    res$CI_low <- sqrt(ncp[, 1] / n_psi)
+    res$CI_high <- sqrt(ncp[, 2] / n_psi)
 
     ci_method <- list(method = "ncp", distribution = "F")
     res <- .limit_ci(res, alternative, 0, Inf)

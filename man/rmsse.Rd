@@ -11,11 +11,11 @@ rmsse(model, ci = 0.95, alternative = "greater", verbose = TRUE, ...)
 
 \method{rmsse}{formula}(
   model,
-  data = NULL,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
-  ...
+  ...,
+  data = NULL
 )
 
 \method{rmsse}{lm}(model, ci = 0.95, alternative = "greater", verbose = TRUE, ...)
