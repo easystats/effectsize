@@ -446,3 +446,19 @@ test_that("rank_epsilon_squared / rank_eta_squared | ci_method = 'ncp'", {
   b2 <- rank_epsilon_squared(mpg ~ cyl, data = mtcars, ci_method = "bootstrap")
   expect_equal(b1, b2)
 })
+
+test_that(".get_ncp_F() / .get_ncp_chi() bounds satisfy their definition", {
+  # optim() alone left the lower bound at tail probability 0.931 instead of 0.95
+  f <- 4.066534
+  df1 <- 3.875
+  df2 <- 58.125
+  for (lvl in c(0.9, 0.95)) {
+    probs <- c((1 - lvl) / 2, 1 - (1 - lvl) / 2)
+    lambda <- .get_ncp_F(f, df1, df2, lvl)
+    expect_equal(stats::pf(f, df1, df2, ncp = lambda[1]), probs[2], tolerance = 1e-5)
+    expect_equal(stats::pf(f, df1, df2, ncp = lambda[2]), probs[1], tolerance = 1e-5)
+    lambda <- .get_ncp_chi(11.5, 2, lvl)
+    expect_equal(stats::pchisq(11.5, 2, ncp = lambda[1]), probs[2], tolerance = 1e-5)
+    expect_equal(stats::pchisq(11.5, 2, ncp = lambda[2]), probs[1], tolerance = 1e-5)
+  }
+})
