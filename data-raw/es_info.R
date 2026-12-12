@@ -47,6 +47,7 @@ es_info <- tibble::tribble(
   "Epsilon2_partial", "Epsilon2 (partial)", "\u03B5\u00b2 (partial)", "onetail", 0, 1, 0,
   "Omega2", "Omega2", "\u03C9\u00b2", "onetail", 0, 1, 0,
   "Omega2_partial", "Omega2 (partial)", "\u03C9\u00b2 (partial)", "onetail", 0, 1, 0,
+  "Omega2_generalized", "Omega2 (generalized)", "\u03C9\u00b2 (generalized)", "onetail", 0, 1, 0,
   "Cohens_f", "Cohen's f", NA, "onetail", 0, Inf, 0,
   "Cohens_f_partial", "Cohen's f (partial)", NA, "onetail", 0, Inf, 0,
   "Cohens_f2", "Cohen's f2", "Cohen's f\u00b2", "onetail", 0, Inf, 0,

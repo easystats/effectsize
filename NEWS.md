@@ -2,6 +2,7 @@
 
 ## New features
 
+- `omega_squared()` gains a `generalized` argument for generalized Omega squared (Olejnik & Algina, 2003) in fixed-effects between-subjects designs (#42). No CIs are returned for it.
 - New `transform()` method for rules, allowing to applied transformed rules.
 
 ## Bug fixes
