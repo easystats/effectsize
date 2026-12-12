@@ -116,15 +116,20 @@ test_that("cohens_d() and hedges_g() store standard errors (#425)", {
 
   d <- cohens_d(x, y)
   g <- hedges_g(x, y)
-  expect_equal(d[[1]], as.numeric(ref_d$yi))
-  expect_equal(parameters::standard_error(d)$SE, sqrt(as.numeric(ref_d$vi)))
-  expect_equal(g[[1]], as.numeric(ref_g$yi))
+  expect_equal(d[[1]], as.numeric(ref_d$yi), tolerance = 1e-8)
+  expect_equal(
+    parameters::standard_error(d)$SE,
+    sqrt(as.numeric(ref_d$vi)),
+    tolerance = 1e-8
+  )
+  expect_equal(g[[1]], as.numeric(ref_g$yi), tolerance = 1e-8)
   # Borenstein et al. (2009, eq. 4.24): Var(g) = J^2 * Var(d), with
   # J = g / d. (metafor evaluates the variance at g instead.)
   J <- g[[1]] / d[[1]]
   expect_equal(
     parameters::standard_error(g)$SE,
-    J * sqrt(as.numeric(ref_d$vi))
+    J * sqrt(as.numeric(ref_d$vi)),
+    tolerance = 1e-8
   )
   expect_identical(parameters::standard_error(d)$Parameter, "Cohens_d")
 
@@ -133,7 +138,8 @@ test_that("cohens_d() and hedges_g() store standard errors (#425)", {
   n <- nrow(mtcars)
   expect_equal(
     attr(d1, "SE"),
-    sqrt(1 / n + d1[[1]]^2 / (2 * n))
+    sqrt(1 / n + d1[[1]]^2 / (2 * n)),
+    tolerance = 1e-8
   )
 
   # not available
