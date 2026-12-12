@@ -3,6 +3,7 @@
 ## New features
 
 - New `transform()` method for rules, allowing to applied transformed rules.
+- `t_to_d()` gains `n1` and `n2` arguments (group sizes) to compute Cohen's *d* as `t * sqrt(1 / n1 + 1 / n2)`, with matching CIs, for unequal groups and for pairwise contrasts in models with more than two groups (#212).
 
 ## Bug fixes
 

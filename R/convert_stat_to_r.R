@@ -16,6 +16,11 @@
 #' @param n The number of observations (the sample size).
 #' @param paired Should the estimate account for the t-value being testing the
 #'   difference between dependent means?
+#' @param n1,n2 Optional sample sizes of the two groups compared by `t`
+#'   (`t_to_d()` only, not with `paired = TRUE`). When both are given,
+#'   `d = t * sqrt(1 / n1 + 1 / n2)`, which is Cohen's *d* (standardized by the
+#'   pooled residual SD) for a pairwise contrast of two independent groups of
+#'   any size, also in models with more than two groups.
 #' @inheritParams cohens_d
 #' @param ... Arguments passed to or from other methods.
 #'
@@ -34,11 +39,16 @@
 #' \cr\cr
 #' \deqn{d_z = t / \sqrt{df_{error}}}
 #' \cr\cr
+#' \deqn{d = t * \sqrt{1 / n_1 + 1 / n_2}}
+#' \cr\cr
 #' \deqn{d = 2 * z / \sqrt{N}}
 #'
 #' The resulting `d` effect size is an *approximation* to Cohen's *d*, and
-#' assumes two equal group sizes. When possible, it is advised to directly
-#' estimate Cohen's *d*, with [cohens_d()], `emmeans::eff_size()`, or similar
+#' assumes two equal group sizes and a single two-level factor. Supply `n1` and
+#' `n2` (the sizes of the two compared groups) to obtain Cohen's *d* for
+#' unequal groups, or for pairwise contrasts in models with more than two
+#' groups. Covariates in the model are not accounted for. When possible, it is
+#' advised to directly estimate Cohen's *d*, with [cohens_d()], `emmeans::eff_size()`, or similar
 #' functions.
 #'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
@@ -52,6 +62,7 @@
 #' ## t Tests
 #' res <- t.test(1:10, y = c(7:20), var.equal = TRUE)
 #' t_to_d(t = res$statistic, res$parameter)
+#' t_to_d(t = res$statistic, res$parameter, n1 = 10, n2 = 14)
 #' t_to_r(t = res$statistic, res$parameter)
 #' t_to_r(t = res$statistic, res$parameter, alternative = "less")
 #'

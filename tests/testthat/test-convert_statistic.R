@@ -128,3 +128,40 @@ test_that("eta2", {
   expect_equal(res$CI_low, 0)
   expect_equal(res$CI_high, 1)
 })
+
+test_that("t_to_d() with group sizes (#212)", {
+  # unequal groups: matches cohens_d() on raw data
+  x <- c(1:10, 3, 5)
+  y <- c(7:20)
+  tt <- t.test(x, y, var.equal = TRUE)
+  d_raw <- cohens_d(x, y, pooled_sd = TRUE)
+  d_t <- t_to_d(tt$statistic, tt$parameter, n1 = length(x), n2 = length(y))
+  expect_equal(d_t$d, d_raw$Cohens_d, tolerance = 1e-8)
+  expect_equal(d_t$CI_low, d_raw$CI_low, tolerance = 1e-4)
+  expect_equal(d_t$CI_high, d_raw$CI_high, tolerance = 1e-4)
+
+  # three groups, pairwise contrast (lm), cf. emmeans::eff_size()
+  fit <- lm(breaks ~ tension, data = warpbreaks)
+  tab <- summary(fit)$coefficients
+  n <- table(warpbreaks$tension)
+  # coefficient for M vs. L: SE uses the residual SD of the 3 group model
+  d <- t_to_d(tab[2, 3], fit$df.residual, n1 = n[["L"]], n2 = n[["M"]])
+  expect_equal(d$d, tab[2, 1] / sigma(fit), tolerance = 1e-8)
+  expect_equal(abs(d$d), 0.842, tolerance = 1e-3)
+  expect_equal(
+    abs(t_to_d(tab[3, 3], fit$df.residual, n1 = n[["L"]], n2 = n[["H"]])$d),
+    1.239,
+    tolerance = 1e-3
+  )
+
+  # default is unchanged
+  expect_equal(
+    t_to_d(2, 20),
+    t_to_d(2, 20, n1 = NULL, n2 = NULL)
+  )
+
+  # errors
+  expect_error(t_to_d(2, 20, n1 = 10), "Both")
+  expect_error(t_to_d(2, 20, paired = TRUE, n1 = 10, n2 = 10), "paired")
+  expect_error(t_to_d(2, 20, n1 = 0, n2 = 10), "positive")
+})
