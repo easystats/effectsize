@@ -98,3 +98,51 @@ test_that("fixed values", {
   expect_equal(cohens_d(x1, x2)[[1]], -sqrt(0.9), tolerance = 1e-2)
   expect_equal(glass_delta(x2, x1, ci = NULL)[[1]], 1.5, tolerance = 1e-2)
 })
+
+test_that("cohens_d() and hedges_g() store standard errors (#425)", {
+  skip_if_not_installed("metafor")
+  skip_if_not_installed("parameters")
+
+  x <- mtcars$mpg[mtcars$am == 0]
+  y <- mtcars$mpg[mtcars$am == 1]
+  args <- list(
+    m1i = mean(x), sd1i = sd(x), n1i = length(x),
+    m2i = mean(y), sd2i = sd(y), n2i = length(y)
+  )
+
+  # Reference: metafor::escalc(), measure "SMD" (Hedges & Olkin, 1985)
+  ref_d <- do.call(metafor::escalc, c(list(measure = "SMD", correct = FALSE), args))
+  ref_g <- do.call(metafor::escalc, c(list(measure = "SMD"), args))
+
+  d <- cohens_d(x, y)
+  g <- hedges_g(x, y)
+  expect_equal(d[[1]], as.numeric(ref_d$yi), tolerance = 1e-8)
+  expect_equal(
+    parameters::standard_error(d)$SE,
+    sqrt(as.numeric(ref_d$vi)),
+    tolerance = 1e-8
+  )
+  expect_equal(g[[1]], as.numeric(ref_g$yi), tolerance = 1e-8)
+  # Borenstein et al. (2009, eq. 4.24): Var(g) = J^2 * Var(d), with
+  # J = g / d. (metafor evaluates the variance at g instead.)
+  J <- g[[1]] / d[[1]]
+  expect_equal(
+    parameters::standard_error(g)$SE,
+    J * sqrt(as.numeric(ref_d$vi)),
+    tolerance = 1e-8
+  )
+  expect_identical(parameters::standard_error(d)$Parameter, "Cohens_d")
+
+  # one sample: 1 / n + d^2 / (2 n) (Borenstein et al., 2009, eq. 4.28)
+  d1 <- cohens_d(mtcars$wt)
+  n <- nrow(mtcars)
+  expect_equal(
+    attr(d1, "SE"),
+    sqrt(1 / n + d1[[1]]^2 / (2 * n)),
+    tolerance = 1e-8
+  )
+
+  # not available
+  expect_error(parameters::standard_error(cohens_d(x, y, pooled_sd = FALSE)))
+  expect_error(parameters::standard_error(glass_delta(x, y)))
+})

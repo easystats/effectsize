@@ -4,6 +4,7 @@
 \alias{cohens_d}
 \alias{hedges_g}
 \alias{glass_delta}
+\alias{standard_error.effectsize_difference}
 \title{Cohen's \emph{d} and Other Standardized Differences}
 \usage{
 cohens_d(
@@ -47,6 +48,8 @@ glass_delta(
   verbose = TRUE,
   ...
 )
+
+\method{standard_error}{effectsize_difference}(model, ...)
 }
 \arguments{
 \item{x, y}{A numeric vector, or a character name of one in \code{data}.
@@ -84,6 +87,8 @@ Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
 
 \item{...}{Arguments passed to or from other methods. When \code{x} is a formula,
 these can be \code{subset} and \code{na.action}.}
+
+\item{model}{An object returned by \code{\link[=cohens_d]{cohens_d()}} or \code{\link[=hedges_g]{hedges_g()}}.}
 }
 \value{
 A data frame with the effect size ( \code{Cohens_d}, \code{Hedges_g},
@@ -111,6 +116,19 @@ The indices here give the population estimated standardized difference.
 Some statistical packages give the sample estimate instead (without
 applying Bessel's correction).
 }
+\section{Standard errors}{
+
+For \code{cohens_d()} and \code{hedges_g()} with one sample, paired samples, or
+independent samples with \code{pooled_sd = TRUE}, the standard error of the
+effect size is stored in the \code{"SE"} attribute and returned by
+\code{parameters::standard_error()}, e.g., for meta-analysis. The sampling
+variance of \emph{d} is \eqn{(n_1 + n_2)/(n_1 n_2) + d^2 / (2 (n_1 + n_2))} for
+two independent samples, and \eqn{1/n + d^2/(2n)} for one sample or paired
+samples (Hedges & Olkin, 1985; Borenstein et al., 2009). For \emph{g}, the
+variance is multiplied by the squared small-sample correction. No standard
+error is stored for Glass' delta or \code{pooled_sd = FALSE}.
+}
+
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
 estimated using the noncentrality parameter method (also called the "pivot
@@ -226,6 +244,8 @@ sciences (2nd Ed.). New York: Routledge.
 \item Delacre, M., Lakens, D., Ley, C., Liu, L., & Leys, C. (2021, May 7). Why
 Hedges’ g*s based on the non-pooled standard deviation should be reported
 with Welch's t-test. \doi{10.31234/osf.io/tu6mp}
+\item Borenstein, M., Hedges, L. V., Higgins, J. P. T., & Rothstein, H. R.
+(2009). Introduction to meta-analysis. Wiley. \doi{10.1002/9780470743386}
 \item Hedges, L. V. & Olkin, I. (1985). Statistical methods for
 meta-analysis. Orlando, FL: Academic Press.
 \item Hunter, J. E., & Schmidt, F. L. (2004). Methods of meta-analysis:
