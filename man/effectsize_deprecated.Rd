@@ -4,9 +4,8 @@
 \alias{effectsize_deprecated}
 \alias{probs_to_odds.data.frame}
 \alias{odds_to_probs.data.frame}
+\alias{print_html.rules}
 \title{Deprecated / Defunct Functions}
 \description{
-The data frame methods of \code{\link[=odds_to_probs]{odds_to_probs()}} and \code{\link[=probs_to_odds]{probs_to_odds()}} were
-removed in July 2025. Use \code{datawizard::data_modify()} or \code{dplyr::mutate()}
-to convert columns of a data frame.
+Deprecated / Defunct Functions
 }

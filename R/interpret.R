@@ -86,7 +86,8 @@ is.rules <- function(x) inherits(x, "rules")
 
 #' @rdname rules
 #' @param `_data` A set of `rules`.
-#' @param ... Arguments passed to the `transform` function in `transform()`. Otherwise ignored.
+#' @param ... For `transform()`, arguments passed to the `transform` function in `transform()`.
+#'   For `c(...)`, rules are combined. Otherwise ignored.
 #' @param new_name Name to give to the new rule. Defaults to `transform(old_name)`
 #' @param transform Transformation to apply to the rules' values.
 #' @export
@@ -105,6 +106,41 @@ transform.rules <- function(
   `_data`$values <- transform(`_data`$values, ...)
   attr(`_data`, "rule_name") <- new_name
   `_data`
+}
+
+#' @export
+transform.rules_list <- function(x, ...) {
+  lapply(x, transform.rules, ...)
+}
+
+#' @rdname rules
+#' @export
+c.rules <- function(...) {
+  out <- list(...)
+  if (!all(vapply(out, is.rules, logical(1)))) {
+    insight::format_error("All `...` must be valid rule objects.")
+  }
+
+  # Fix names
+  if (is.null(names(out))) {
+    names(out) <- rep("", length(out))
+  }
+  rule_names <- vapply(out, function(x) attr(x, "rule_name"), character(1))
+  rule_names[names(out) != ""] <- names(out)[names(out) != ""]
+  rule_names <- make.names(rule_names)
+  names(out) <- rule_names
+  out <- mapply(
+    out,
+    rule_names,
+    FUN = function(r, nm) {
+      attr(r, "rule_name") <- nm
+      r
+    },
+    SIMPLIFY = FALSE
+  )
+
+  class(out) <- c("rules_list", "list")
+  out
 }
 
 # Interpret ---------------------------------------------------------------
@@ -214,7 +250,10 @@ interpret.logical <- function(x, ...) {
     insight::format_error("Cannot interpret logical values.")
   }
   x[] <- NA_real_
-  interpret.numeric(structure(as.numeric(x), dim = dim(x), dimnames = dimnames(x)), ...)
+  interpret.numeric(
+    structure(as.numeric(x), dim = dim(x), dimnames = dimnames(x)),
+    ...
+  )
 }
 
 #' @rdname interpret

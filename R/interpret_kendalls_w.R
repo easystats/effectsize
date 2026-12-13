@@ -21,7 +21,7 @@
 interpret_kendalls_w <- function(w, rules = "landis1977") {
   rules <- .match.rules(
     rules,
-    list(
+    c(
       landis1977 = rules(
         c(0.2, 0.4, 0.6, 0.8),
         c(
@@ -31,7 +31,6 @@ interpret_kendalls_w <- function(w, rules = "landis1977") {
           "substantial agreement",
           "almost perfect agreement"
         ),
-        name = "landis1977",
         right = FALSE
       )
     )

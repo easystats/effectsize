@@ -36,28 +36,30 @@ Interpret ANOVA Effect Sizes
 \section{Rules}{
 
 \itemize{
-\item Field (2013) (\code{"field2013"}; default)
+\item field2013:
 \itemize{
-\item \strong{ES < 0.01} - Very small
-\item \strong{0.01 <= ES < 0.06} - Small
-\item \strong{0.06 <= ES < 0.14} - Medium
-\item **ES >= 0.14 ** - Large
+\item ES < 0.01 -> very small
+\item 0.01 <= ES < 0.06 -> small
+\item 0.06 <= ES < 0.14 -> medium
+\item ES >= 0.14 -> large
 }
-\item Cohen (1992) table 1 row 8 (\code{"cohen1992r8"} or \code{"cohen1992"}; multiple and multiple partial correlation)
+\item cohen1992r8:
 \itemize{
-\item \strong{ES < 0.02} - Very small
-\item \strong{0.02 <= ES < 0.13} - Small
-\item \strong{0.13 <= ES < 0.26} - Medium
-\item \strong{ES >= 0.26} - Large
+\item ES < 0.02 -> very small
+\item 0.02 <= ES < 0.13 -> small
+\item 0.13 <= ES < 0.26 -> medium
+\item ES >= 0.26 -> large
 }
-\item Cohen (1992) row 7 (\code{"cohen1992r7"}; one-way ANOVA)
+\item cohen1992r7:
 \itemize{
-\item \strong{ES < 0.01} - Very small
-\item \strong{0.01 <= ES < 0.06} - Small
-\item \strong{0.06 <= ES < 0.14} - Medium
-\item \strong{ES >= 0.14} - Large
+\item ES < 0.0099 -> very small
+\item 0.0099 <= ES < 0.059 -> small
+\item 0.059 <= ES < 0.14 -> medium
+\item ES >= 0.14 -> large
 }
 }
+
+(\code{"cohen1992"} is an alias for \code{"cohen1992r8"}.)
 
 The same rules can be applied to Cohen's \eqn{f^2} (and \eqn{f}) by transforming those values:
 

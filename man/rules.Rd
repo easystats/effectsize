@@ -4,6 +4,7 @@
 \alias{rules}
 \alias{is.rules}
 \alias{transform.rules}
+\alias{c.rules}
 \title{Create an Interpretation Grid}
 \usage{
 rules(values, labels = NULL, name = NULL, right = TRUE)
@@ -11,6 +12,8 @@ rules(values, labels = NULL, name = NULL, right = TRUE)
 is.rules(x)
 
 \method{transform}{rules}(`_data`, transform = "identity", new_name = NULL, ...)
+
+\method{c}{rules}(...)
 }
 \arguments{
 \item{values}{Vector of reference values (edges defining categories or
@@ -34,7 +37,8 @@ or in the interval to the left (higher values).}
 
 \item{new_name}{Name to give to the new rule. Defaults to \code{transform(old_name)}}
 
-\item{...}{Arguments passed to the \code{transform} function in \code{transform()}. Otherwise ignored.}
+\item{...}{For \code{transform()}, arguments passed to the \code{transform} function in \code{transform()}.
+For \code{c(...)}, rules are combined. Otherwise ignored.}
 }
 \description{
 Create a container for interpretation rules of thumb. Usually used in conjunction with \link{interpret}.

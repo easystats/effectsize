@@ -1,103 +1,119 @@
-#' @export
-print.rules <- function(x, digits = "signif2", ...) {
-  x_fmt <- format(x, digits = digits, ...)
+# rules --------------------------------------
 
-  if (length(x$values) == length(x$labels)) {
-    cat(insight::export_table(
-      x_fmt,
-      align = "rl",
-      format = NULL,
-      sep = " ~ ",
-      ...
-    ))
-  } else {
-    cat(insight::export_table(
-      x_fmt,
-      align = "rcl",
-      format = NULL,
-      sep = " ",
-      ...
-    ))
-  }
+#' @export
+print.rules <- function(x, ...) {
+  x_fmt <- format(x, ...)
+
+  insight::print_color(
+    sprintf("# %s for %s\n", x_fmt[1], x_fmt[2]),
+    .pcl["interpret"]
+  )
+  cat(x_fmt[-(1:2)], sep = "\n")
+
   invisible(x)
 }
 
 
 #' @export
-print_md.rules <- function(x, digits = "signif2", ...) {
-  x_fmt <- format(x, digits = digits, output = "markdown", ...)
+print_md.rules <- function(x, ...) {
+  x_fmt <- format(x, ...)
 
-  if (length(x$values) == length(x$labels)) {
-    insight::export_table(x_fmt, align = "rl", format = "markdown", ...)
-  } else {
-    insight::export_table(x_fmt, align = "rcl", format = "markdown", ...)
-  }
+  cat(sprintf("%s for _%s_\n", x_fmt[1], x_fmt[2]))
+  cat(x_fmt[-(1:2)], sep = "\n")
 }
 
-
 #' @export
-print_html.rules <- function(x, digits = "signif2", ...) {
-  x_fmt <- format(x, digits = digits, output = "html", ...)
-
-  if (length(x$values) == length(x$labels)) {
-    insight::export_table(x_fmt, align = "rl", format = "html", ...)
-  } else {
-    insight::export_table(x_fmt, align = "rcl", format = "html", ...)
-  }
-}
-
-
-#' @export
-format.rules <- function(x, digits = "signif2", output = "text", ...) {
+format.rules <- function(
+  x,
+  digits = "signif2",
+  value_name = "x",
+  ...
+) {
   name <- attr(x, "rule_name")
 
   V <- insight::format_value(x$values, digits = digits, ...)
-  V <- insight::format_value(V, width = max(nchar(V)), ...)
+  # V <- insight::format_value(V, width = max(nchar(V)), ...)
   L <- x$labels
 
   if (length(V) == length(L)) {
-    title_type <- "Values"
-
-    out <- data.frame(
-      Labels = L,
-      Values = V
-    )
+    title_type <- "Reference Values"
+    out <- sprintf("- %s -> %s", V, L)
   } else {
-    title_type <- "Thresholds"
+    title_type <- "Reference Thresholds"
 
     if (isTRUE(attr(x, "right"))) {
       gLeft <- " <"
       gRight <- "<= "
+      last <- "> "
     } else {
       gLeft <- " <="
       gRight <- "< "
+      last <- ">= "
     }
 
-    out <- data.frame(
-      Lower = paste0(c("", V), c("", rep(gLeft, length(V)))),
-      Label = L,
-      Upper = paste0(c(rep(gRight, length(V)), ""), c(V, "")),
-      check.names = FALSE
+    out <- sprintf(
+      "- %s %s %s -> %s",
+      paste0(
+        c("", utils::head(V, -1), ""),
+        c("", rep(gLeft, length(V) - 1), "")
+      ),
+      value_name,
+      paste0(
+        c(rep(gRight, length(V)), last),
+        c(V, utils::tail(V, 1))
+      ),
+      L
     )
   }
 
-  if (output == "text") {
-    if (length(L) != length(V)) {
-      colnames(out)[c(1, 3)] <- " "
-    }
-    caption <- c(
-      sprintf("# Reference %s (%s)", title_type, name),
-      .pcl["interpret"]
-    )
-  } else {
-    caption <- sprintf("Reference %s (%s)", title_type, name)
-  }
-
-  attr(out, "table_caption") <- caption
-
-  out
+  c(
+    title_type,
+    sprintf("%s:", name),
+    gsub("\\s+", " ", out, useBytes = TRUE)
+  )
 }
 
+
+# rules_list ---------------------------------------------------
+
+#' @export
+print.rules_list <- function(x, ...) {
+  x_fmt <- format(x, ...)
+
+  cat(insight::print_color(
+    sprintf("# %s:\n", x_fmt[[1]][1]),
+    .pcl["interpret"]
+  ))
+
+  x_fmt <- lapply(x_fmt, function(x) {
+    x <- utils::tail(x, -1)
+    x[1] <- sprintf("- %s", x[1])
+    x[-1] <- sprintf("   %s", x[-1])
+    x
+  })
+  cat(unlist(x_fmt), sep = "\n")
+  invisible(x)
+}
+
+#' @export
+print_md.rules_list <- function(x, ...) {
+  x_fmt <- format(x, ...)
+  x_fmt <- lapply(x_fmt, function(x) {
+    x <- utils::tail(x, -1)
+    x[1] <- sprintf("- %s", x[1])
+    x[-1] <- sprintf("   %s", x[-1])
+    x
+  })
+  cat(unlist(x_fmt), sep = "\n")
+  invisible(x)
+}
+
+#' @export
+format.rules_list <- function(x, ...) {
+  lapply(x, format, ...)
+}
+
+# effectsize_interpret -----------------------------------------
 
 #' @export
 print.effectsize_interpret <- function(x, ...) {
