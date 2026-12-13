@@ -1,3 +1,5 @@
+citation(auto = meta)
+
 bibentry(
   mheader = "To cite effectsize in publications use:",
   textVersion =
