@@ -51,6 +51,37 @@
 #' advised to directly estimate Cohen's *d*, with [cohens_d()], `emmeans::eff_size()`, or similar
 #' functions.
 #'
+#' @section Assumptions and limits of `t_to_d()`:
+#' `t_to_d()` returns Cohen's *d* only when all of the following hold:
+#' - The *t* statistic compares the means of two independent groups.
+#' - The groups have equal sizes, or `n1` and `n2` are given.
+#' - The standard error of the difference is the pooled residual SD times
+#'   `sqrt(1 / n1 + 1 / n2)`. This means the model has no covariates.
+#'
+#' Under these conditions *d* is the mean difference divided by the pooled SD.
+#' The conversion has no access to the data or the model. It can therefore not
+#' check the conditions.
+#'
+#' In other cases the result is an approximation:
+#' - Models with covariates: the residual SD of the model is smaller than the
+#'   SD of the outcome within a group, and the standard error of the contrast
+#'   depends on the covariates. The result is *d* in units of the residual SD
+#'   of the model. Its size changes with the covariates that are included.
+#' - Contrasts of more than two groups, or contrasts with weights other than
+#'   1 and -1: the standard error is not proportional to
+#'   `sqrt(1 / n1 + 1 / n2)`. Neither the point estimate nor the CI is correct.
+#' - Mixed models and other models with more than one variance component: the
+#'   residual SD is not the only SD in the model, and a standardized effect
+#'   depends on which SD is chosen.
+#'
+#' To compute *d* with an explicit choice of the SD, use [cohens_d()] for two
+#' groups, or `emmeans::eff_size()` for contrasts of a fitted model. In
+#' `emmeans::eff_size()`, the user supplies the SD (`sigma`) and its degrees of
+#' freedom (`edf`). The CI takes the error in estimating `sigma` into account,
+#' and `method = "identity"` handles contrasts that are not pairwise. See the
+#' ["Comparisons and contrasts in emmeans"](https://cran.r-project.org/web/packages/emmeans/vignettes/comparisons.html)
+#' vignette.
+#'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`
@@ -100,6 +131,9 @@
 #' - Steiger, J. H. (2004). Beyond the F test: Effect size confidence intervals
 #' and tests of close fit in the analysis of variance and contrast analysis.
 #' Psychological Methods, 9, 164-182.
+#'
+#' - Lenth, R. V. emmeans: Estimated marginal means, aka least-squares means.
+#' R package. <https://CRAN.R-project.org/package=emmeans>
 #'
 #' - Cumming, G., & Finch, S. (2001). A primer on the understanding, use, and
 #' calculation of confidence intervals that are based on central and noncentral
