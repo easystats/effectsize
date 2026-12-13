@@ -45,7 +45,6 @@ glass_delta(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
-  paired = FALSE,
   ...
 )
 }

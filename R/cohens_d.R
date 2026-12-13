@@ -205,16 +205,8 @@ glass_delta <- function(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
-  paired = FALSE,
   ...
 ) {
-  if (isTRUE(paired)) {
-    insight::format_error(
-      "Glass' Delta is only applicable for two independent samples (`paired = TRUE` is not supported).",
-      "See `repeated_measures_d()` for paired samples."
-    )
-  }
-
   .effect_size_difference(
     x,
     y = y,
@@ -227,7 +219,6 @@ glass_delta <- function(
     alternative = alternative,
     verbose = verbose,
     pooled_sd = NULL,
-    paired = FALSE,
     ...
   )
 }
@@ -257,9 +248,7 @@ glass_delta <- function(
   if (type != "delta") {
     if (.is_htest_of_type(x, "t-test")) {
       return(effectsize(x, type = type, verbose = verbose, data = data, ...))
-    } else if (
-      .is_BF_of_type(x, c("BFoneSample", "BFindepSample"), "t-squared")
-    ) {
+    } else if (.is_BF_of_type(x, c("BFoneSample", "BFindepSample"), "t-test")) {
       return(effectsize(x, ci = ci, verbose = verbose, ...))
     }
   }
@@ -287,7 +276,7 @@ glass_delta <- function(
   if (is.null(y)) {
     if (type == "delta") {
       insight::format_error(
-        "For Glass' Delta, please provide data from two samples."
+        "Glass' Delta is only applicable for two independent samples.",
       )
     }
     y <- 0
