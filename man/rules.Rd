@@ -3,6 +3,7 @@
 \name{rules}
 \alias{rules}
 \alias{is.rules}
+\alias{is.rules_list}
 \alias{transform.rules}
 \alias{c.rules}
 \title{Create an Interpretation Grid}
@@ -10,6 +11,8 @@
 rules(values, labels = NULL, name = NULL, right = TRUE)
 
 is.rules(x)
+
+is.rules_list(x)
 
 \method{transform}{rules}(`_data`, transform = "identity", new_name = NULL, ...)
 

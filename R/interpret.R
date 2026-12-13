@@ -85,6 +85,10 @@ rules <- function(values, labels = NULL, name = NULL, right = TRUE) {
 is.rules <- function(x) inherits(x, "rules")
 
 #' @rdname rules
+#' @export
+is.rules_list <- function(x) inherits(x, "rules_list")
+
+#' @rdname rules
 #' @param `_data` A set of `rules`.
 #' @param ... For `transform()`, arguments passed to the `transform` function in `transform()`.
 #'   For `c(...)`, rules are combined. Otherwise ignored.
@@ -127,7 +131,7 @@ c.rules <- function(...) {
   }
   rule_names <- vapply(out, function(x) attr(x, "rule_name"), character(1))
   rule_names[names(out) != ""] <- names(out)[names(out) != ""]
-  rule_names <- make.names(rule_names)
+  rule_names <- make.names(rule_names, unique = TRUE)
   names(out) <- rule_names
   out <- mapply(
     out,
@@ -141,6 +145,16 @@ c.rules <- function(...) {
 
   class(out) <- c("rules_list", "list")
   out
+}
+
+#' @export
+c.rules_list <- function(...) {
+  out <- list(...)
+  if (!all(vapply(out, is.rules_list, logical(1)))) {
+    insight::format_error("All `...` must be valid rule objects.")
+  }
+  out <- unlist(out, recursive = FALSE)
+  do.call(c.rules, out)
 }
 
 # Interpret ---------------------------------------------------------------
