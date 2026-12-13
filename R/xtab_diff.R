@@ -144,6 +144,7 @@ oddsratio <- function(
 #' @rdname oddsratio
 #' @export
 riskratio <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
+  # Since 2026-03-11
   .Deprecated_arg(match.call(), "log", msg = "Returning RR instead of log(RR).")
 
   alternative <- .match.alt(alternative)
