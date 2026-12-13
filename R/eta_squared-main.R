@@ -924,30 +924,6 @@ cohens_f_squared <- function(
   out
 }
 
-# Type I (sequential) sums of squares depend on the order of the terms. The
-# type does not matter with a single term, so we only warn for 2+ terms.
-#' @keywords internal
-.warn_type1 <- function(out, verbose = TRUE) {
-  anova_type <- attr(out, "anova_type", exact = TRUE)
-  if (
-    isTRUE(verbose) &&
-      isTRUE(anova_type == 1) &&
-      sum(out[["Parameter"]] != "(Intercept)") > 1L
-  ) {
-    insight::format_warning(
-      paste(
-        "Effect sizes are based on Type I (sequential) sums of squares,",
-        "which depend on the order of the terms in the model."
-      ),
-      paste(
-        "Consider Type II or III sums of squares,",
-        "e.g., with `car::Anova()` or `afex::aov_car()`.",
-        "See the section 'Type of Sums of Squares' in `?eta_squared`."
-      )
-    )
-  }
-  invisible(out)
-}
 
 # Default wrappers -------------------------------------------------------
 # see eta_squared-methods.R for more
@@ -1196,4 +1172,29 @@ cohens_f_squared <- function(
     n = N,
     df_residuals = df_residuals
   )
+}
+
+#' @keywords internal
+.warn_type1 <- function(out, verbose = TRUE) {
+  anova_type <- attr(out, "anova_type", exact = TRUE)
+  if (
+    isTRUE(verbose) &&
+      isTRUE(anova_type == 1) &&
+      # Type does not matter with a single term, so we only warn for 2+ terms.
+      sum(!out[["Parameter"]] %in% "(Intercept)") > 1L
+  ) {
+    insight::format_warning(
+      paste(
+        "Effect sizes are based on Type I (sequential) sums of squares,",
+        "which depend on the order of the terms in the model."
+      ),
+      paste(
+        "Consider Type II or III sums of squares,",
+        "e.g., with `car::Anova()` or `afex::aov_car()`.",
+        "See the section 'Type of Sums of Squares' in `?eta_squared`."
+      )
+    )
+  }
+
+  return(invisible())
 }
