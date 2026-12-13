@@ -3,11 +3,10 @@
 \name{effectsize_deprecated}
 \alias{effectsize_deprecated}
 \alias{probs_to_odds.data.frame}
-\alias{oods_to_probs.data.frame}
+\alias{odds_to_probs.data.frame}
 \title{Deprecated / Defunct Functions}
-\arguments{
-\item{...}{Arguments to the deprecated function.}
-}
 \description{
-Deprecated / Defunct Functions
+The data frame methods of \code{\link[=odds_to_probs]{odds_to_probs()}} and \code{\link[=probs_to_odds]{probs_to_odds()}} were
+removed in July 2025. Use \code{datawizard::data_modify()} or \code{dplyr::mutate()}
+to convert columns of a data frame.
 }
