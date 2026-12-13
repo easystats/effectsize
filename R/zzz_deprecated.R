@@ -25,3 +25,17 @@ NULL
     "Instead."
   )
 }
+
+#' @keywords internal
+.Deprecated_arg <- function(call, old, new = NULL, msg = NULL) {
+  if (!old %in% names(call)) {
+    return(invisible())
+  }
+
+  msg_ <- sprintf("'%s' argument has been deprecated.", old)
+  if (!is.null(new)) {
+    msg_ <- c(msg_, sprintf("Use '%s' argument instead.", new))
+  }
+  insight::format_warning(c(msg_, msg))
+  return(call[[old]])
+}
