@@ -7,6 +7,7 @@
 
 ## Bug fixes
 
+- Improved compatibility with R 4.0 (#739)
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
 - `cohens_f()` respects `generalized` argument (thanks @soodoku)
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
