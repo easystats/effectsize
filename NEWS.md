@@ -4,15 +4,20 @@
 
 - New `transform()` method for rules, allowing to applied transformed rules.
 - `rank_biserial()` gains a `zeros` for one sample and paired samples cases. Set `zeros = "pratt"` to keep zero differences (Pratt, 1959) instead of dropping them (#502).
+- `eta_squared()` and related ANOVA effect sizes warn when effect sizes are based on Type I (sequential) sums of squares for models with more than one term (#526). Use `verbose = FALSE` to silence the warning.
 
 ## Bug fixes
 
+- Improved compatibility with R 4.0 (#739)
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
 - `cohens_f()` respects `generalized` argument (thanks @soodoku)
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
 - `means_ratio()` correctly computes SEs and one sided CIs (thanks @soodoku & @chenyangsu)
+- `glass_delta(paired = TRUE)` gives an informative error instead of failing with a duplicated-argument error (#740).
+- `interpret()` and `interpret_*()` functions return `NA` for `NA` input (#740).
 - `rank_biserial(x, y, paired = TRUE)` gives the same CIs as `rank_biserial(x - y)` (#716)
 - Effect sizes that rely on bootstrap for confidence intervals (e.g., `rank_epsilon_squared()`, and the non-parametric CLESs) no longer error or drop the CI columns when all bootstrap estimates are equal or all are `NA` (easystats/report#454).
+- `effectsize()` for `kruskal.test(x, g)` no longer fails with a numeric `g`.
 - `cohens_u2()`, `cohens_u3()` and `p_overlap()` with `parametric = FALSE` compute one sided CIs with the adjusted confidence level and store `alternative` and `mu` in the output.
 
 
