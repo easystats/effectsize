@@ -8,6 +8,7 @@ bootstrap_es(
   data,
   fun,
   ...,
+  group = NULL,
   strata = NULL,
   ci = 0.95,
   alternative = "two.sided",
@@ -15,17 +16,24 @@ bootstrap_es(
 )
 }
 \arguments{
-\item{data}{A data frame. Rows (cases) are resampled with replacement.}
+\item{data}{A data frame.}
 
-\item{fun}{A function that takes a data frame as its only required argument
-and returns a single effect size, either as a number or as an
-\code{effectsize_table} (the first column is used). Any extra arguments are
-passed through \code{...}.}
+\item{fun}{An effect size function that has a \code{data} argument, such as
+\code{\link[=cohens_d]{cohens_d()}}, \code{\link[=rank_biserial]{rank_biserial()}} or \code{\link[=repeated_measures_d]{repeated_measures_d()}}. It must return
+a single effect size, either as an \code{effectsize_table} or as a number.}
 
-\item{...}{Further arguments passed to \code{fun}.}
+\item{...}{Arguments passed to \code{fun}, such as a formula. \code{ci} and
+\code{alternative} set the bootstrap CI and are not passed to \code{fun}.}
 
-\item{strata}{Optional name of a column in \code{data}. If given, rows are
-resampled within the levels of this column, which keeps group sizes fixed.}
+\item{group}{Optional names of columns in \code{data} that define random grouping
+variables, such as a participant ID. The levels of \code{group} are resampled
+with replacement, and each sampled level keeps all its rows. Each sampled
+level is relabeled, so \code{fun} treats a level sampled twice as two units.}
+
+\item{strata}{Optional names of columns in \code{data} that define fixed grouping
+variables, such as the groups of a between-subjects design. Rows, or levels
+of \code{group}, are resampled within each stratum, which keeps the size of each
+stratum fixed.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -42,35 +50,39 @@ A data frame with the effect size and its bootstrap CI (\code{CI_low} and
 \code{CI_high}), of class \code{effectsize_table}.
 }
 \description{
-Compute a percentile bootstrap confidence interval for any effect size
-function that takes a data frame, by resampling its rows (Efron &
-Tibshirani, 1993; Davison & Hinkley, 1997).
+Compute a percentile bootstrap confidence interval for an effect size by
+resampling the rows of the data, or the levels of random grouping variables,
+with replacement (Efron & Tibshirani, 1993; Davison & Hinkley, 1997).
 }
 \details{
-\code{fun} is evaluated on \code{iterations} resampled data sets. The CI is the
-percentile interval of the bootstrap estimates, computed by
-\code{\link[boot:boot.ci]{boot::boot.ci()}}. The point estimate is \code{fun(data)}. Set the \code{ci} argument
-of the effect size function to \code{NULL} inside \code{fun} to avoid computing its
-own CIs for each resample.
-Use \code{strata} when \code{fun} requires observations from every group in each
-resample.
+On each of the \code{iterations} resamples, \code{fun} is called as
+\verb{fun(..., data = <resample>, ci = NULL)}. \code{ci = NULL} is passed only if \code{fun}
+has a \code{ci} argument. The point estimate is \code{fun()} on the full \code{data}. The CI
+is the percentile interval of the bootstrap estimates, computed with
+\code{\link[boot:boot.ci]{boot::boot.ci()}}. Messages of \code{fun} are shown once, for the point estimate.
+
+Use \code{strata} when \code{fun} needs observations from every group in each
+resample, such as the two groups of \code{\link[=cohens_d]{cohens_d()}}. Use \code{group} for repeated
+measures or clustered data, so that the observations of a participant or a
+cluster stay together. With both, each level of \code{group} must belong to a
+single stratum.
 }
 \examples{
 \donttest{
+# Resample within the levels of `am`, so each resample has both groups
+mtcars$am <- factor(mtcars$am)
+set.seed(1)
+bootstrap_es(mtcars, cohens_d, mpg ~ am, strata = "am", iterations = 500)
+
+# Resample participants with all their trials
+data("rouder2016")
 set.seed(1)
 bootstrap_es(
-  mtcars,
-  function(d) cor(d$mpg, d$wt),
-  iterations = 500
-)
-
-# Keep both groups in each resample for Cohen's d.
-mtcars$am <- factor(mtcars$am)
-bootstrap_es(
-  mtcars,
-  function(d) cohens_d(mpg ~ am, data = d, ci = NULL),
-  strata = "am",
-  iterations = 500
+  rouder2016,
+  repeated_measures_d,
+  rt ~ cond | id,
+  group = "id",
+  iterations = 200
 )
 }
 
@@ -84,5 +96,5 @@ Chapman & Hall.
 }
 }
 \seealso{
-\code{\link[=cohens_d]{cohens_d()}}, \code{\link[=rank_biserial]{rank_biserial()}}, \code{\link[=eta_squared]{eta_squared()}}
+\code{\link[=cohens_d]{cohens_d()}}, \code{\link[=rank_biserial]{rank_biserial()}}, \code{\link[=repeated_measures_d]{repeated_measures_d()}}
 }
