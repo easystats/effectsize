@@ -15,12 +15,11 @@
 #' @param mu a number indicating the value around which (a-)symmetry (for
 #'   one-sample or paired samples) or shift (for independent samples) is to be
 #'   estimated. See [stats::wilcox.test].
-#' @param zeros How to treat zero differences (`x - y - mu == 0`) in the one
+#' @param zeros How to treat zero differences (`(x - y) - mu == 0`) in the one
 #'   sample and paired samples cases. `"drop"` (default) discards them before
 #'   ranking, as [stats::wilcox.test()] does (Wilcoxon, 1945). `"pratt"` keeps
 #'   them in the ranking and then gives them no signed rank (Pratt, 1959). This
 #'   lowers the magnitude of the effect size when zero differences occur.
-#'   Ignored for two independent samples.
 #'
 #' @details
 #'
@@ -41,8 +40,7 @@
 #' \cr\cr
 #' For the one sample and paired samples cases, zero differences are discarded
 #' by default. With `zeros = "pratt"` they are retained in the ranking and
-#' count toward the maximal rank sum (Pratt, 1959), so that, e.g., 9 negative
-#' and 1 zero difference do not give `r = -1`.
+#' count toward the maximal rank sum (Pratt, 1959). See examples.
 #'
 #' # Ties
 #' When tied values occur, they are each given the average of the ranks that
@@ -81,19 +79,20 @@
 #'
 #'
 #' # One Sample ----------
-#' # from help("wilcox.test")
-#' x <- c(1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30)
-#' y <- c(0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29)
+#' # Adapted from help("wilcox.test")
+#' x <- c(1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 1.30, 3.06)
+#' y <- c(0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 1.29, 3.06) # last observation didn't change
 #' depression <- data.frame(first = x, second = y, change = y - x)
 #'
 #' rank_biserial(change ~ 1, data = depression)
 #'
 #' # same as:
 #' # rank_biserial("change", data = depression)
-#' # rank_biserial(mtcars$wt)
+#' # rank_biserial(depression$change)
 #'
 #' # More options:
 #' rank_biserial(change ~ 1, data = depression, mu = -0.5)
+#' rank_biserial(change ~ 1, data = depression, zeros = "pratt") # keeps zeros
 #'
 #'
 #' # Paired Samples ----------
@@ -186,7 +185,7 @@ rank_biserial <- function(
     zeros = zeros,
     verbose = verbose
   )
-  out <- data.frame(r_rank_biserial = r_rbs)
+  out <- data.frame(r_rank_biserial = as.vector(r_rbs))
 
   ## CI
   if (.test_ci(ci)) {
@@ -197,8 +196,7 @@ rank_biserial <- function(
 
     rank_f <- atanh(r_rbs)
     if (is_paired_or_onesample) {
-      d_ <- (x - y) - mu
-      nd <- if (zeros == "pratt") sum(!is.na(d_)) else sum(d_ != 0, na.rm = TRUE)
+      nd <- attr(r_rbs, "n", exact = TRUE)
       maxw <- (nd^2 + nd) / 2
 
       # From: https://en.wikipedia.org/wiki/Wilcoxon_signed-rank_test#Historical_T_statistic/
@@ -292,14 +290,13 @@ cliffs_delta <- function(
 #' @keywords internal
 .r_rbs <- function(x, y, mu, paired, zeros = "drop", verbose = FALSE) {
   if (paired) {
-    if (zeros == "pratt") {
-      d_ <- stats::na.omit((x - y) - mu)
-      Ry <- sign(d_) * rank(abs(d_), ties.method = "average")
-    } else {
-      Ry <- .safe_ranktransform((x - y) - mu, sign = TRUE, verbose = verbose)
-    }
+    Ry <- .safe_ranktransform(
+      (x - y) - mu,
+      sign = TRUE,
+      zero = c("pratt" = "signrank", "drop" = "na")[zeros],
+      verbose = verbose
+    )
     Ry <- stats::na.omit(Ry)
-
     n <- length(Ry)
     S <- (n * (n + 1) / 2)
 
@@ -308,8 +305,10 @@ cliffs_delta <- function(
   } else {
     Ry <- .safe_ranktransform(c(x - mu, y), verbose = verbose)
 
-    n1 <- as.double(length(x)) # see https://github.com/easystats/effectsize/issues/476
-    n2 <- length(y)
+    # see https://github.com/easystats/effectsize/issues/476
+    n1 <- as.double(length(x))
+    n2 <- as.double(length(y))
+    n <- c(n1, n2)
     S <- (n1 * n2)
 
     U1 <- sum(Ry[seq_along(x)]) - n1 * (n1 + 1) / 2
@@ -318,5 +317,7 @@ cliffs_delta <- function(
 
   u_ <- U1 / S
   f_ <- U2 / S
-  u_ - f_
+  r <- u_ - f_
+  attr(r, "n") <- n
+  r
 }

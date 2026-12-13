@@ -3,7 +3,7 @@
 ## New features
 
 - New `transform()` method for rules, allowing to applied transformed rules.
-- `rank_biserial()` gains a `zeros` argument. `zeros = "pratt"` keeps zero differences in the one sample and paired samples cases (Pratt, 1959) instead of dropping them (#502).
+- `rank_biserial()` gains a `zeros` for one sample and paired samples cases. Set `zeros = "pratt"` to keep zero differences (Pratt, 1959) instead of dropping them (#502).
 
 ## Bug fixes
 
