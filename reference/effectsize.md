@@ -252,6 +252,11 @@ effectsize(fit, method = "basic")
 
 anova_table <- anova(fit)
 effectsize(anova_table)
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter      | Eta2 (partial) |       95% CI
@@ -263,6 +268,11 @@ effectsize(anova_table)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 effectsize(anova_table, type = "epsilon")
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter      | Epsilon2 (partial) |       95% CI

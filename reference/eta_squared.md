@@ -320,6 +320,11 @@ mtcars$cyl_f <- factor(mtcars$cyl)
 model <- aov(mpg ~ am_f * cyl_f, data = mtcars)
 
 (eta2 <- eta_squared(model))
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Eta2 (partial) |       95% CI
@@ -332,6 +337,11 @@ model <- aov(mpg ~ am_f * cyl_f, data = mtcars)
 
 # More types:
 eta_squared(model, partial = FALSE)
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Eta2 |       95% CI
@@ -342,6 +352,11 @@ eta_squared(model, partial = FALSE)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 eta_squared(model, generalized = "cyl_f")
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Eta2 (generalized) |       95% CI
@@ -353,6 +368,11 @@ eta_squared(model, generalized = "cyl_f")
 #> - Observed variables: cyl_f
 #> - One-sided CIs: upper bound fixed at [1.00].
 omega_squared(model)
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Omega2 (partial) |       95% CI
@@ -363,6 +383,11 @@ omega_squared(model)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 epsilon_squared(model)
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Epsilon2 (partial) |       95% CI
@@ -373,6 +398,11 @@ epsilon_squared(model)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 cohens_f(model)
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Cohen's f (partial) |      95% CI

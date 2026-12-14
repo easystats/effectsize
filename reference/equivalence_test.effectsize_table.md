@@ -116,6 +116,11 @@ For more details, see
 data("hardlyworking")
 model <- aov(salary ~ age + factor(n_comps) * cut(seniority, 3), data = hardlyworking)
 es <- eta_squared(model, ci = 0.9, alternative = "two.sided")
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 equivalence_test(es, range = c(0, 0.15)) # TOST
 #> # Test for Practical Equivalence 
 #> ROPE: [0.00, 0.15]

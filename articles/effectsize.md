@@ -191,6 +191,11 @@ partial version (\eta^2_p), as well as the generalized \eta^2_G (Cohen
 `)`\
 \
 [`eta_squared`](https://easystats.github.io/effectsize/reference/eta_squared.md)`(``model``, partial ``=`` ``TRUE``)`\
+`#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which`\
+`#>   depend on the order of the terms in the model.`\
+`` #>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or ``\
+`` #>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in ``\
+`` #>   `?eta_squared`. ``\
 `#> # Effect Size for ANOVA (Type I)`\
 `#> `\
 `#> Group      | Parameter | η² (partial) |       95% CI`\
@@ -202,6 +207,11 @@ partial version (\eta^2_p), as well as the generalized \eta^2_G (Cohen
 `#> - One-sided CIs: upper bound fixed at [1.00].`\
 \
 [`eta_squared`](https://easystats.github.io/effectsize/reference/eta_squared.md)`(``model``, generalized ``=`` ``"Time"``)`\
+`#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which`\
+`#>   depend on the order of the terms in the model.`\
+`` #>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or ``\
+`` #>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in ``\
+`` #>   `?eta_squared`. ``\
 `#> # Effect Size for ANOVA (Type I)`\
 `#> `\
 `#> Group      | Parameter | η² (generalized) |       95% CI`\

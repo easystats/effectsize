@@ -21,7 +21,8 @@ rank_biserial(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
-  ...
+  ...,
+  zeros = c("drop", "pratt")
 )
 
 cliffs_delta(
@@ -90,6 +91,16 @@ cliffs_delta(
   Arguments passed to or from other methods. When `x` is a formula,
   these can be `subset` and `na.action`.
 
+- zeros:
+
+  How to treat zero differences (`(x - y) - mu == 0`) in the one sample
+  and paired samples cases. `"drop"` (default) discards them before
+  ranking, as
+  [`stats::wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html)
+  does (Wilcoxon, 1945). `"pratt"` keeps them in the ranking and then
+  gives them no signed rank (Pratt, 1959). This lowers the magnitude of
+  the effect size when zero differences occur.
+
 ## Value
 
 A data frame with the effect size `r_rank_biserial` and its CI (`CI_low`
@@ -112,7 +123,12 @@ to `+1` complete dominance of the fist sample (*all* values of the
 second sample are smaller than *all* the values of the first sample).\
 \
 Cliff's *delta* is an alias to the rank-biserial correlation in the two
-sample case.
+sample case.\
+\
+For the one sample and paired samples cases, zero differences are
+discarded by default. With `zeros = "pratt"` they are retained in the
+ranking and count toward the maximal rank sum (Pratt, 1959). See
+examples.
 
 ## Ties
 
@@ -174,6 +190,14 @@ package](https://easystats.github.io/see/articles/effectsize.html).
 - Cliff, N. (1993). Dominance statistics: Ordinal analyses to answer
   ordinal questions. Psychological bulletin, 114(3), 494.
 
+- Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed
+  rank procedures. Journal of the American Statistical Association,
+  54(287), 655-667.
+  [doi:10.1080/01621459.1959.10501526](https://doi.org/10.1080/01621459.1959.10501526)
+
+- Wilcoxon, F. (1945). Individual comparisons by ranking methods.
+  Biometrics Bulletin, 1(6), 80-83.
+
 - Tomczak, M., & Tomczak, E. (2014). The need to report effect size
   estimates revisited. An overview of some recommended measures of
   effect size.
@@ -231,34 +255,38 @@ print(rb, append_CLES = TRUE)
 
 
 # One Sample ----------
-# from help("wilcox.test")
-x <- c(1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30)
-y <- c(0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29)
+# Adapted from help("wilcox.test")
+x <- c(1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 1.30, 3.06)
+y <- c(0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 1.29, 3.06) # last observation didn't change
 depression <- data.frame(first = x, second = y, change = y - x)
 
 rank_biserial(change ~ 1, data = depression)
 #> r (rank biserial) |         95% CI
 #> ----------------------------------
-#> -0.78             | [-0.94, -0.30]
+#> -0.89             | [-0.98, -0.56]
 
 # same as:
 # rank_biserial("change", data = depression)
-# rank_biserial(mtcars$wt)
+# rank_biserial(depression$change)
 
 # More options:
 rank_biserial(change ~ 1, data = depression, mu = -0.5)
 #> r (rank biserial) |        95% CI
 #> ---------------------------------
-#> 0.16              | [-0.52, 0.71]
+#> 0.11              | [-0.55, 0.69]
 #> 
 #> - Deviation from a difference of -0.5.
+rank_biserial(change ~ 1, data = depression, zeros = "pratt") # keeps zeros
+#> r (rank biserial) |         95% CI
+#> ----------------------------------
+#> -0.84             | [-0.96, -0.46]
 
 
 # Paired Samples ----------
 (rb <- rank_biserial(Pair(first, second) ~ 1, data = depression))
 #> r (rank biserial) |       95% CI
 #> --------------------------------
-#> 0.78              | [0.30, 0.94]
+#> 0.89              | [0.56, 0.98]
 
 # same as:
 # rank_biserial(depression$first, depression$second, paired = TRUE)
@@ -270,7 +298,7 @@ interpret_rank_biserial(0.78)
 interpret(rb, rules = "funder2019")
 #> r (rank biserial) |       95% CI | Interpretation
 #> -------------------------------------------------
-#> 0.78              | [0.30, 0.94] |     very large
+#> 0.89              | [0.56, 0.98] |     very large
 #> 
 #> - Interpretation rule: funder2019
 # }

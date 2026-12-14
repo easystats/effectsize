@@ -178,6 +178,11 @@ performance::check_collinearity(npk.aov)
 #>     K   1 [1.00, 1.00]        1         1     [1.00, 1.00]
 
 eta_squared(npk.aov, partial = FALSE)
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter |     Eta2 |       95% CI
