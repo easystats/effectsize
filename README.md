@@ -277,11 +277,11 @@ Corresponding BibTeX entry:
 
 # Contributing and Support
 
-If you have any questions regarding the the functionality of the
+If you have any questions regarding the functionality of the
 package, you may either contact us via email or also [file an
 issue](https://github.com/easystats/effectsize/issues/). Anyone wishing
 to contribute to the package by adding functions, features, or in
 another way, please follow [this
-guide](https://github.com/easystats/effectsize/blob/main/.github/CONTRIBUTING.md/)
+guide](https://github.com/easystats/effectsize/blob/main/.github/CONTRIBUTING.md)
 and our [code of
-conduct](https://github.com/easystats/effectsize/blob/main/.github/CODE_OF_CONDUCT.md/).
+conduct](https://github.com/easystats/effectsize/blob/main/.github/CODE_OF_CONDUCT.md).

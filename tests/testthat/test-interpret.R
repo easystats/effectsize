@@ -435,3 +435,10 @@ test_that("interpret effectsize_table", {
   expect_identical(d1_[[1]], d1[[1]])
   expect_identical(d2_[[1]], d2[[1]])
 })
+
+test_that("interpret NA", {
+  expect_identical(as.vector(interpret_cohens_d(NA)), NA_character_)
+  expect_identical(as.vector(interpret(NA, rules(c(0.2, 0.5), c("a", "b", "c")))), NA_character_)
+  expect_identical(as.vector(interpret_r(NA_real_)), NA_character_)
+  expect_error(interpret(TRUE, rules(c(0.2, 0.5), c("a", "b", "c"))), "logical")
+})
