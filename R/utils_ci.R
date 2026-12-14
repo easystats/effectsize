@@ -29,14 +29,12 @@
     f_ncp[1] <- 0
   }
 
-  f_ncp <- .polish_ncp(
+  .polish_ncp(
     function(x, ncp) stats::pf(x, df, df_error, ncp = ncp),
     f,
     f_ncp,
     probs
   )
-
-  return(f_ncp)
 }
 
 
@@ -58,9 +56,7 @@
     control = list(abstol = 1e-09)
   ))
 
-  t_ncp <- unname(sort(ncp$par))
-
-  return(t_ncp)
+  unname(sort(ncp$par))
 }
 
 #' @keywords internals
