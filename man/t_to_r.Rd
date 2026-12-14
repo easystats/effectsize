@@ -13,10 +13,11 @@ t_to_d(
   t,
   df_error,
   paired = FALSE,
-  ci = 0.95,
-  alternative = "two.sided",
   n1 = NULL,
   n2 = NULL,
+  ci = 0.95,
+  alternative = "two.sided",
+  verbose = TRUE,
   ...
 )
 
@@ -44,6 +45,12 @@ F_to_r(f, df, df_error, ci = 0.95, alternative = "two.sided", ...)
 \item{paired}{Should the estimate account for the t-value being testing the
 difference between dependent means?}
 
+\item{n1, n2}{Optional sample sizes of the two groups compared by \code{t}
+(\code{t_to_d()} only, not with \code{paired = TRUE}). When both are given,
+\code{d = t * sqrt(1 / n1 + 1 / n2)}, which is Cohen's \emph{d} (standardized by the
+pooled residual SD) for a pairwise contrast of two independent groups of
+any size, also in models with more than two groups.}
+
 \item{ci}{Confidence Interval (CI) level}
 
 \item{alternative}{a character string specifying the alternative hypothesis;
@@ -51,11 +58,7 @@ Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
 \code{"greater"} or \code{"less"} (one-sided CI). Partial matching is allowed (e.g.,
 \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs} in \link{effectsize_CIs}.}
 
-\item{n1, n2}{Optional sample sizes of the two groups compared by \code{t}
-(\code{t_to_d()} only, not with \code{paired = TRUE}). When both are given,
-\code{d = t * sqrt(1 / n1 + 1 / n2)}, which is Cohen's \emph{d} (standardized by the
-pooled residual SD) for a pairwise contrast of two independent groups of
-any size, also in models with more than two groups.}
+\item{verbose}{Toggle warnings and messages on or off.}
 
 \item{...}{Arguments passed to or from other methods.}
 
@@ -102,39 +105,27 @@ functions.
 }
 \section{Assumptions and limits of \code{t_to_d()}}{
 
-\code{t_to_d()} returns Cohen's \emph{d} only when all of the following hold:
+\code{t_to_d()} returns exact Cohen's \emph{d} only when all of the following hold:
 \itemize{
-\item The \emph{t} statistic compares the means of two independent groups.
-\item The groups have equal sizes, or \code{n1} and \code{n2} are given.
-\item The standard error of the difference is the pooled residual SD times
-\code{sqrt(1 / n1 + 1 / n2)}. This means the model has no covariates.
+\item The \emph{t} statistic compares the means of two \emph{independent} groups.
+\item The groups have equal sizes, \emph{or} \code{n1} and \code{n2} are given.
+\item The standard error of the difference is based on the pooled SD.
+\item The model has no covariates.
 }
-
-Under these conditions \emph{d} is the mean difference divided by the pooled SD.
-The conversion has no access to the data or the model. It can therefore not
-check the conditions.
 
 In other cases the result is an approximation:
 \itemize{
-\item Models with covariates: the residual SD of the model is smaller than the
-SD of the outcome within a group, and the standard error of the contrast
-depends on the covariates. The result is \emph{d} in units of the residual SD
-of the model. Its size changes with the covariates that are included.
-\item Contrasts of more than two groups, or contrasts with weights other than
-1 and -1: the standard error is not proportional to
-\code{sqrt(1 / n1 + 1 / n2)}. Neither the point estimate nor the CI is correct.
+\item Models with covariates: the result is \emph{d} in units of the residual SD
+of the model. Its size changes with the covariates that are included, as is
+typically smaller than the unadjusted \emph{d}.
 \item Mixed models and other models with more than one variance component: the
 residual SD is not the only SD in the model, and a standardized effect
 depends on which SD is chosen.
 }
 
 To compute \emph{d} with an explicit choice of the SD, use \code{\link[=cohens_d]{cohens_d()}} for two
-groups, or \code{emmeans::eff_size()} for contrasts of a fitted model. In
-\code{emmeans::eff_size()}, the user supplies the SD (\code{sigma}) and its degrees of
-freedom (\code{edf}). The CI takes the error in estimating \code{sigma} into account,
-and \code{method = "identity"} handles contrasts that are not pairwise. See the
-\href{https://cran.r-project.org/web/packages/emmeans/vignettes/comparisons.html}{"Comparisons and contrasts in emmeans"}
-vignette.
+groups, or \code{modelbased::eff_size()} or \code{{modelbased}} for contrasts of a
+fitted model.
 }
 
 \section{Confidence (Compatibility) Intervals (CIs)}{

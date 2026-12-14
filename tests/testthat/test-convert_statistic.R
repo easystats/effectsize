@@ -143,15 +143,18 @@ test_that("t_to_d() with group sizes (#212)", {
   # three groups, pairwise contrast (lm), cf. emmeans::eff_size()
   fit <- lm(breaks ~ tension, data = warpbreaks)
   tab <- summary(fit)$coefficients
-  n <- table(warpbreaks$tension)
-  # coefficient for M vs. L: SE uses the residual SD of the 3 group model
-  d <- t_to_d(tab[2, 3], fit$df.residual, n1 = n[["L"]], n2 = n[["M"]])
-  expect_equal(d$d, tab[2, 1] / sigma(fit), tolerance = 1e-8)
-  expect_equal(abs(d$d), 0.842, tolerance = 1e-3)
+  ns <- table(warpbreaks$tension)
+  # coefficient for M/H vs. L: SE uses the residual SD of the 3 group model
+  d <- t_to_d(
+    t = tab[-1, "t value"],
+    df_error = fit$df.residual,
+    n1 = ns[1],
+    n2 = ns[-1]
+  )
   expect_equal(
-    abs(t_to_d(tab[3, 3], fit$df.residual, n1 = n[["L"]], n2 = n[["H"]])$d),
-    1.239,
-    tolerance = 1e-3
+    d[[1]],
+    as.vector(tab[-1, "Estimate"] / sigma(fit)),
+    tolerance = 1e-8
   )
 
   # default is unchanged
@@ -159,6 +162,9 @@ test_that("t_to_d() with group sizes (#212)", {
     t_to_d(2, 20),
     t_to_d(2, 20, n1 = NULL, n2 = NULL)
   )
+
+  # warning if only n1/n2 is provided
+  expect_warning(t_to_d(2, n1 = 10, n2 = 3), "df_error")
 
   # errors
   expect_error(t_to_d(2, 20, n1 = 10), "Both")

@@ -52,35 +52,23 @@
 #' functions.
 #'
 #' @section Assumptions and limits of `t_to_d()`:
-#' `t_to_d()` returns Cohen's *d* only when all of the following hold:
-#' - The *t* statistic compares the means of two independent groups.
-#' - The groups have equal sizes, or `n1` and `n2` are given.
-#' - The standard error of the difference is the pooled residual SD times
-#'   `sqrt(1 / n1 + 1 / n2)`. This means the model has no covariates.
-#'
-#' Under these conditions *d* is the mean difference divided by the pooled SD.
-#' The conversion has no access to the data or the model. It can therefore not
-#' check the conditions.
+#' `t_to_d()` returns exact Cohen's *d* only when all of the following hold:
+#' - The *t* statistic compares the means of two _independent_ groups.
+#' - The groups have equal sizes, _or_ `n1` and `n2` are given.
+#' - The standard error of the difference is based on the pooled SD.
+#' - The model has no covariates.
 #'
 #' In other cases the result is an approximation:
-#' - Models with covariates: the residual SD of the model is smaller than the
-#'   SD of the outcome within a group, and the standard error of the contrast
-#'   depends on the covariates. The result is *d* in units of the residual SD
-#'   of the model. Its size changes with the covariates that are included.
-#' - Contrasts of more than two groups, or contrasts with weights other than
-#'   1 and -1: the standard error is not proportional to
-#'   `sqrt(1 / n1 + 1 / n2)`. Neither the point estimate nor the CI is correct.
+#' - Models with covariates: the result is *d* in units of the residual SD
+#'   of the model. Its size changes with the covariates that are included, as is
+#'   typically smaller than the unadjusted *d*.
 #' - Mixed models and other models with more than one variance component: the
 #'   residual SD is not the only SD in the model, and a standardized effect
 #'   depends on which SD is chosen.
 #'
 #' To compute *d* with an explicit choice of the SD, use [cohens_d()] for two
-#' groups, or `emmeans::eff_size()` for contrasts of a fitted model. In
-#' `emmeans::eff_size()`, the user supplies the SD (`sigma`) and its degrees of
-#' freedom (`edf`). The CI takes the error in estimating `sigma` into account,
-#' and `method = "identity"` handles contrasts that are not pairwise. See the
-#' ["Comparisons and contrasts in emmeans"](https://cran.r-project.org/web/packages/emmeans/vignettes/comparisons.html)
-#' vignette.
+#' groups, or `modelbased::eff_size()` or `{modelbased}` for contrasts of a
+#' fitted model.
 #'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
@@ -143,7 +131,7 @@
 t_to_r <- function(t, df_error, ci = 0.95, alternative = "two.sided", ...) {
   alternative <- .match.alt(alternative)
 
-  res <- data.frame(r = t / sqrt(t^2 + df_error))
+  res <- data.frame(r = as.vector(t / sqrt(t^2 + df_error)))
 
   if (.test_ci(ci)) {
     res$CI <- ci
@@ -156,8 +144,8 @@ t_to_r <- function(t, df_error, ci = 0.95, alternative = "two.sided", ...) {
       ci.level
     ))
 
-    res$CI_low <- ts[, 1] / sqrt(ts[, 1]^2 + df_error)
-    res$CI_high <- ts[, 2] / sqrt(ts[, 2]^2 + df_error)
+    res$CI_low <- as.vector(ts[, 1] / sqrt(ts[, 1]^2 + df_error))
+    res$CI_high <- as.vector(ts[, 2] / sqrt(ts[, 2]^2 + df_error))
 
     ci_method <- list(method = "ncp", distribution = "t")
     res <- .limit_ci(res, alternative, -1, 1)
@@ -179,7 +167,7 @@ t_to_r <- function(t, df_error, ci = 0.95, alternative = "two.sided", ...) {
 z_to_r <- function(z, n, ci = 0.95, alternative = "two.sided", ...) {
   alternative <- .match.alt(alternative)
 
-  res <- data.frame(r = z / sqrt(z^2 + n))
+  res <- data.frame(r = as.vector(z / sqrt(z^2 + n)))
 
   if (.test_ci(ci)) {
     res$CI <- ci
@@ -191,8 +179,8 @@ z_to_r <- function(z, n, ci = 0.95, alternative = "two.sided", ...) {
     qs <- stats::qnorm(probs)
     zs <- cbind(qs[1] + z, qs[2] + z)
 
-    res$CI_low <- zs[, 1] / sqrt(zs[, 1]^2 + n)
-    res$CI_high <- zs[, 2] / sqrt(zs[, 2]^2 + n)
+    res$CI_low <- as.vector(zs[, 1] / sqrt(zs[, 1]^2 + n))
+    res$CI_high <- as.vector(zs[, 2] / sqrt(zs[, 2]^2 + n))
 
     ci_method <- list(method = "normal")
     res <- .limit_ci(res, alternative, -1, 1)
