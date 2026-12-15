@@ -276,7 +276,7 @@ glass_delta <- function(
   if (is.null(y)) {
     if (type == "delta") {
       insight::format_error(
-        "Glass' Delta is only applicable for two independent samples.",
+        "Glass' Delta is only applicable for two independent samples."
       )
     }
     y <- 0
