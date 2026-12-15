@@ -43,12 +43,12 @@ Source:
 
 Ben-Shachar M, Makowski D, Lüdecke D, Patil I, Wiernik B, Thériault R,
 Waggoner P (????). *effectsize: Indices of Effect Size*. R package
-version 1.0.3.2, <https://easystats.github.io/effectsize/>.
+version 1.0.3.3, <https://easystats.github.io/effectsize/>.
 
 @Manual{,\
   title = {effectsize: Indices of Effect Size},\
   author = {Mattan S. Ben-Shachar and Dominique Makowski and Daniel Lüdecke and Indrajeet Patil and Brenton M. Wiernik and Rémi Thériault and Philip Waggoner},\
-  note = {R package version 1.0.3.2},\
+  note = {R package version 1.0.3.3},\
   url = {https://easystats.github.io/effectsize/},\
 }
 
