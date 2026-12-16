@@ -29,7 +29,10 @@ NULL
 #' @keywords internal
 .Deprecated_arg <- function(call, old, new = NULL, msg = NULL) {
   if (!old %in% names(call)) {
-    return(invisible())
+    if (is.null(new)) {
+      return(invisible())
+    }
+    return(call[[new]])
   }
 
   msg_ <- sprintf("'%s' argument has been deprecated.", old)
