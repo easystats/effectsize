@@ -42,6 +42,16 @@ test_that("basic examples", {
   expect_no_warning(effectsize(x, data = airquality2))
 })
 
+test_that("kruskal.test with numeric groups", {
+  # kruskal.test() treats a numeric grouping vector as a factor
+  x <- kruskal.test(mtcars$mpg, mtcars$cyl)
+  expect_equal(
+    effectsize(x, ci = NULL)[[1]],
+    rank_epsilon_squared(mpg ~ factor(cyl), data = mtcars, ci = NULL)[[1]],
+    tolerance = 1e-10
+  )
+})
+
 test_that("edge cases", {
   skip_if_not_installed("boot")
 
