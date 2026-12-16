@@ -19,8 +19,8 @@ test_that("cohens_q", {
 test_that("cohens_q: arguments", {
   # sign and vectorization
   q <- cohens_q(c(0.3, 0.5), c(0.5, 0.3), n1 = 50, n2 = 50)
-  expect_equal(q$Cohens_q[1], -q$Cohens_q[2])
-  expect_equal(nrow(q), 2L)
+  expect_identical(q$Cohens_q[1], -q$Cohens_q[2])
+  expect_shape(q, nrow = 2L)
 
   # no CI without sample sizes or with ci = NULL
   expect_false("CI_low" %in% colnames(cohens_q(0.5, 0.3)))
