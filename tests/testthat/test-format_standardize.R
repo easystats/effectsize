@@ -1,7 +1,7 @@
 test_that("format_standardize", {
   expect_equal(
     format_standardize(c(-1, 0, 1), digits = 0),
-    structure(3:1, .Label = c("+1 SD", "Mean", "-1 SD"), class = "factor")
+    structure(3:1, levels = c("+1 SD", "Mean", "-1 SD"), class = "factor")
   )
 
   skip_if_not_installed("bayestestR")
@@ -11,7 +11,7 @@ test_that("format_standardize", {
     format_standardize(c(-1, 0, 1, 2), reference = ref, digits = 0),
     structure(
       4:1,
-      .Label = c("+2 SD", "+1 SD", "Mean", "-1 SD"),
+      levels = c("+2 SD", "+1 SD", "Mean", "-1 SD"),
       class = "factor"
     )
   )
@@ -25,7 +25,7 @@ test_that("format_standardize", {
     ),
     structure(
       4:1,
-      .Label = c("+2 MAD", "+1 MAD", "Median", "-1 MAD"),
+      levels = c("+2 MAD", "+1 MAD", "Median", "-1 MAD"),
       class = "factor"
     )
   )
@@ -40,7 +40,7 @@ test_that("format_standardize", {
     ),
     structure(
       4:1,
-      .Label = c("+2.00 MAD", "+1.00 MAD", "Median", "-1.00 MAD"),
+      levels = c("+2.00 MAD", "+1.00 MAD", "Median", "-1.00 MAD"),
       class = "factor"
     )
   )
