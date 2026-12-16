@@ -132,7 +132,7 @@ test_that("eta2", {
 test_that("t_to_d() with group sizes (#212)", {
   # unequal groups: matches cohens_d() on raw data
   x <- c(1:10, 3, 5)
-  y <- c(7:20)
+  y <- 7:20
   tt <- t.test(x, y, var.equal = TRUE)
   d_raw <- cohens_d(x, y, pooled_sd = TRUE)
   d_t <- t_to_d(tt$statistic, tt$parameter, n1 = length(x), n2 = length(y))
@@ -158,7 +158,7 @@ test_that("t_to_d() with group sizes (#212)", {
   )
 
   # default is unchanged
-  expect_equal(
+  expect_identical(
     t_to_d(2, 20),
     t_to_d(2, 20, n1 = NULL, n2 = NULL)
   )
