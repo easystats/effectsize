@@ -989,15 +989,128 @@ test_that("generalized omega | all measured equals omega in between designs", {
   expect_equal(g$Omega2_generalized, o$Omega2, tolerance = 1e-8)
 })
 
-test_that("generalized omega | unsupported designs", {
+test_that("generalized omega | repeated measures (Olejnik & Algina, 2003)", {
   skip_if_not_installed("afex")
   data(obk.long, package = "afex")
-  m <- suppressMessages(suppressWarnings(afex::aov_car(
-    value ~ treatment * gender + Error(id / (phase)),
-    data = obk.long,
-    include_aov = TRUE
-  )))
-  expect_error(omega_squared(m$aov, generalized = TRUE), "between-subjects")
+  d <- aggregate(value ~ id + treatment + phase, data = obk.long, FUN = mean)
+  N <- nrow(d)
+  strata <- function(model) {
+    s <- summary(model)
+    out <- lapply(s, function(x) {
+      x <- as.data.frame(x[[1]])
+      x$term <- trimws(rownames(x))
+      x
+    })
+    stats::setNames(out, sub("Error: ", "", names(s), fixed = TRUE))
+  }
+
+  # one-way: (SS_A - df_A MS_AxS) / (SS_T + MS_S)
+  m1 <- aov(value ~ phase + Error(id / phase), data = d)
+  s1 <- strata(m1)
+  SS_S <- s1$id[["Sum Sq"]]
+  MS_S <- s1$id[["Mean Sq"]]
+  SS_A <- s1$`id:phase`[["Sum Sq"]][1]
+  df_A <- s1$`id:phase`$Df[1]
+  SS_AS <- s1$`id:phase`[["Sum Sq"]][2]
+  MS_AS <- s1$`id:phase`[["Mean Sq"]][2]
+  ref1 <- (SS_A - df_A * MS_AS) / (SS_S + SS_A + SS_AS + MS_S)
+  g1 <- omega_squared(m1, generalized = TRUE, verbose = FALSE)
+  expect_equal(g1$Omega2_generalized, ref1, tolerance = 1e-10)
+  expect_true(all(is.na(c(g1$CI_low, g1$CI_high))))
+  g1 <- omega_squared(m1, generalized = "phase", verbose = FALSE)
+  expect_equal(g1$Omega2_generalized, ref1, tolerance = 1e-10)
+
+  # mixed: treatment (between) x phase (within)
+  m2 <- aov(value ~ treatment * phase + Error(id / phase), data = d)
+  s2 <- strata(m2)
+  MS_SA <- s2$id[["Mean Sq"]][2]
+  MS_BSA <- s2$`id:phase`[["Mean Sq"]][3]
+  SS_t <- s2$id[["Sum Sq"]][1]
+  SS_p <- s2$`id:phase`[["Sum Sq"]][1]
+  SS_tp <- s2$`id:phase`[["Sum Sq"]][2]
+  SSv_t <- SS_t - s2$id$Df[1] * MS_SA
+  SSv_p <- SS_p - s2$`id:phase`$Df[1] * MS_BSA
+  SSv_tp <- SS_tp - s2$`id:phase`$Df[2] * MS_BSA
+  MS_cells <- (s2$id[["Sum Sq"]][2] + s2$`id:phase`[["Sum Sq"]][3]) /
+    (s2$id$Df[2] + s2$`id:phase`$Df[3])
+
+  # Eq. 7, treatment observed
+  ref2 <- c(
+    SSv_t / (SSv_t + SSv_tp + N * MS_cells),
+    SSv_p / (SSv_p + SSv_t + SSv_tp + N * MS_cells),
+    SSv_tp / (SSv_t + SSv_tp + N * MS_cells)
+  )
+  g2 <- omega_squared(m2, generalized = "treatment", verbose = FALSE)
+  expect_equal(g2$Omega2_generalized, ref2, tolerance = 1e-10)
+
+  # Eq. 7, phase observed
+  ref3 <- c(
+    SSv_t / (SSv_t + SSv_p + SSv_tp + N * MS_cells),
+    SSv_p / (SSv_p + SSv_tp + N * MS_cells),
+    SSv_tp / (SSv_p + SSv_tp + N * MS_cells)
+  )
+  g3 <- omega_squared(m2, generalized = "phase", verbose = FALSE)
+  expect_equal(g3$Omega2_generalized, ref3, tolerance = 1e-10)
+
+  # all manipulated, within factor B with K levels and N_s subjects:
+  # (SS_B - df_B MS_BxS/A) / (SS_B + N_s MS_S/A + (N_s - 1)(K - 1) MS_BxS/A)
+  Ns <- nlevels(d$id)
+  K <- nlevels(d$phase)
+  g4 <- omega_squared(m2, generalized = TRUE, verbose = FALSE)
+  expect_equal(
+    g4$Omega2_generalized[2],
+    SSv_p / (SS_p + Ns * MS_SA + (Ns - 1) * (K - 1) * MS_BSA),
+    tolerance = 1e-10
+  )
+
+  # all observed equals (non-partial) Omega squared
+  m3 <- aov(
+    value ~ treatment * gender * phase * hour + Error(id / (phase * hour)),
+    data = obk.long
+  )
+  expect_equal(
+    omega_squared(
+      m3,
+      generalized = c("treatment", "gender", "phase", "hour"),
+      verbose = FALSE
+    )$Omega2_generalized,
+    omega_squared(m3, partial = FALSE, verbose = FALSE)$Omega2,
+    tolerance = 1e-10
+  )
+
+  # between-subjects designs: aovlist gives the same values as aov
+  d_b <- aggregate(value ~ id + treatment + gender, data = obk.long, FUN = mean)
+  m_aov <- aov(value ~ treatment * gender, data = d_b)
+  m_strata <- aov(value ~ treatment * gender + Error(id), data = d_b)
+  g_aov <- omega_squared(m_aov, generalized = "gender", verbose = FALSE)
+  g_strata <- omega_squared(m_strata, generalized = "gender", verbose = FALSE)
+  expect_equal(
+    g_strata$Omega2_generalized,
+    g_aov$Omega2_generalized,
+    tolerance = 1e-10
+  )
+})
+
+test_that("generalized omega | afex", {
+  skip_if_not_installed("afex")
+  set.seed(42)
+  d <- expand.grid(id = factor(1:12), time = factor(1:3))
+  d$group <- factor(as.integer(d$id) > 6)
+  d$y <- rnorm(36) + as.integer(d$time) + as.integer(d$group) +
+    rnorm(12)[d$id]
+
+  a <- suppressMessages(afex::aov_car(
+    y ~ group * time + Error(id / time),
+    data = d,
+    observed = "group"
+  ))
+  m <- aov(y ~ group * time + Error(id / time), data = d)
+  # observed variables are taken from the afex model
+  expect_equal(
+    omega_squared(a, generalized = TRUE, verbose = FALSE)$Omega2_generalized,
+    omega_squared(m, generalized = "group", verbose = FALSE)$Omega2_generalized,
+    tolerance = 1e-10
+  )
 })
 
 test_that("generalized | CIs are NA with one warning", {

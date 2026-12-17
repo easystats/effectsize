@@ -2,7 +2,7 @@
 
 ## New features
 
-- `omega_squared()` gains a `generalized` argument for generalized Omega squared (Olejnik & Algina, 2003) in fixed-effects between-subjects designs (#42).
+- `omega_squared()` gains a `generalized` argument for generalized Omega squared (Olejnik & Algina, 2003) in between-subjects and repeated-measures designs (`aov`, `lm`, `aovlist`, `afex_aov`, and ANOVA tables with sums of squares) (#42).
 - New functions for working with `rules`:
   - `transform()` method for rules (and lists of rules), allowing to applied transformed rules.
   - New `rules_list` class for lists of rules `c(rule1, rules2, ...)`.

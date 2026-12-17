@@ -13,11 +13,7 @@
   ...
 ) {
   type <- match.arg(type)
-  if (
-    type == "eta" &&
-      isTRUE(generalized) &&
-      length(attr(model$anova_table, "observed"))
-  ) {
+  if (isTRUE(generalized) && length(attr(model$anova_table, "observed"))) {
     generalized <- attr(model$anova_table, "observed")
   }
 

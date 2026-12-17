@@ -20,9 +20,7 @@
 #'   index is estimated assuming *none* of the variables are observed (all are
 #'   manipulated). (For `afex_aov` models, when `TRUE`, the observed variables
 #'   are extracted automatically from the fitted model, if they were provided
-#'   during fitting.) Generalized Omega Squared is only available for
-#'   fixed-effects between-subjects designs (`aov`/`lm` models and ANOVA tables
-#'   with sums of squares). CIs are not available for generalized indices. See
+#'   during fitting.) CIs are not available for generalized indices. See
 #'   details.
 #' @param verbose Toggle warnings and messages on or off.
 #' @inheritParams chisq_to_phi
@@ -77,24 +75,30 @@
 #'
 #' ## Generalized Eta and Omega Squared
 #' Generalized indices (Olejnik & Algina, 2003) keep the variance of observed
-#' (measured, non-manipulated) factors in the denominator, so that values are
-#' comparable across designs. Generalized Eta Squared is
-#' \eqn{SS_{effect} / (\delta SS_{effect} + SS_{error} + \sum SS_{observed})},
-#' where \eqn{\delta = 0} if the effect involves an observed variable and 1
-#' otherwise, and the sum runs over all effects that involve an observed
-#' variable.
+#' (measured, non-manipulated) factors and of subjects in the denominator, so
+#' that values are comparable across between-subjects and repeated-measures
+#' designs. Let \eqn{M} be the set of effects that involve an observed
+#' variable, and let \eqn{\delta = 0} if the effect involves an observed
+#' variable and 1 otherwise. Generalized Eta Squared is
+#' \eqn{SS_{effect} / (\delta SS_{effect} + \sum_{M} SS_{M} + \sum
+#' SS_{error})}, where the last sum runs over all error terms (the residuals,
+#' or the subject and subject-by-effect terms of repeated-measures designs).
 #' \cr\cr
-#' Generalized Omega Squared (`omega_squared(generalized = )`) is
-#' \eqn{(SS_{effect} - df_{effect} MS_{error}) / (\delta (SS_{effect} -
-#' df_{effect} MS_{error}) + \sum_{M} (SS_{M} - df_{M} MS_{error}) + N
-#' MS_{error})}, where \eqn{M} are all effects that involve an observed
-#' variable, \eqn{\delta} is as above, and \eqn{N} is the number of
-#' observations (Olejnik & Algina, 2003, Equation 7). Negative estimates are
-#' truncated at 0. It is implemented for fixed-effects between-subjects
-#' designs (`aov`/`lm` models and ANOVA tables with sums of squares). For
-#' repeated-measures (`aovlist`) designs, an error is raised. For ANOVA tables
-#' without sums of squares, a warning is given and the non-generalized
-#' estimate is returned.
+#' Generalized Omega Squared (Olejnik & Algina, 2003, Equation 7) is
+#' \eqn{SS^*_{effect} / (\delta SS^*_{effect} + \sum_{M} SS^*_{M} + N
+#' MS_{cells})}, where \eqn{SS^*_{x} = SS_{x} - df_{x} MS_{error(x)}},
+#' \eqn{MS_{error(x)}} is the mean square of the error term used to test
+#' \eqn{x}, \eqn{N} is the number of observations, and \eqn{MS_{cells}} is the
+#' pooled mean square of all error terms (their summed sums of squares divided
+#' by their summed degrees of freedom). In between-subjects designs, both
+#' \eqn{MS_{error(x)}} and \eqn{MS_{cells}} are the residual mean square. In
+#' repeated-measures designs, \eqn{MS_{cells}} estimates the variance due to
+#' subjects, subject-by-effect interactions, and error, which assumes one
+#' observation per subject in each cell of the design (aggregate trial-level
+#' data before fitting the model). Negative estimates are truncated at 0. When
+#' all factors are observed, generalized Omega Squared equals (non-partial)
+#' Omega Squared. For ANOVA tables without sums of squares, a warning is given
+#' and the non-generalized estimate is returned.
 #' \cr\cr
 #' CIs are computed by inverting the non-central *F* distribution of the
 #' effect's *F* test. Its noncentrality parameter determines the partial
@@ -608,13 +612,13 @@ cohens_f_squared <- function(
     }
   } else if (type == "omega") {
     if (isTRUE(generalized) || is.character(generalized)) {
-      # Olejnik & Algina (2003), Eq. 7, between-subjects: MS_cells = MS_error
-      obs <- .observed_terms(aov_table$Parameter, generalized)
-      MSE <- values$Mean_Square_residuals
-      SS_var <- aov_table$Sum_Squares - aov_table$df * MSE
-      aov_table$Omega2_generalized <- pmax(
-        0,
-        SS_var / (SS_var * (!obs) + sum(SS_var * obs) + values$n * MSE)
+      # between-subjects: every effect is tested against MS_error = MS_cells
+      aov_table$Omega2_generalized <- .omega2_generalized(
+        aov_table,
+        MS_error = values$Mean_Square_residuals,
+        obs = .observed_terms(aov_table$Parameter, generalized),
+        N = values$n,
+        MS_cells = values$Mean_Square_residuals
       )
     } else if (isTRUE(partial)) {
       aov_table$Omega2_partial <-
@@ -785,18 +789,26 @@ cohens_f_squared <- function(
       aov_table$Eta2 <- aov_table$Sum_Squares / Sum_Squares_total
     }
   } else if (type == "omega") {
-    if (isTRUE(generalized) || is.character(generalized)) {
-      insight::format_error(
-        "Generalized Omega squared is only available for between-subjects designs."
-      )
-    }
     SSS_values <- values[[which(names(values) %in% DV_names)]]
     is_within <- !aov_table$Group %in% DV_names
     Sum_Squares_Subjects <- SSS_values$Sum_Squares_residuals
     Mean_Squares_Subjects <- SSS_values$Mean_Square_residuals
 
-    # implemented from https://www.jasonfinley.com/tools/OmegaSquaredQuickRef_JRF_3-31-13.pdf/
-    if (isTRUE(partial)) {
+    if (isTRUE(generalized) || is.character(generalized)) {
+      # Each effect is tested against the error term of its stratum. MS_cells
+      # pools all error terms (subjects and subject-by-effect interactions).
+      n_strata <- vapply(values, "[[", numeric(1), "n")
+      SS_cells <- vapply(values, "[[", numeric(1), "Sum_Squares_residuals")
+      df_cells <- vapply(values, "[[", numeric(1), "df_residuals")
+      aov_table$Omega2_generalized <- .omega2_generalized(
+        aov_table,
+        MS_error = Mean_Square_residuals,
+        obs = .observed_terms(aov_table$Parameter, generalized),
+        N = sum(n_strata - 1) + 1,
+        MS_cells = sum(SS_cells) / sum(df_cells)
+      )
+    } else if (isTRUE(partial)) {
+      # implemented from https://www.jasonfinley.com/tools/OmegaSquaredQuickRef_JRF_3-31-13.pdf/
       aov_table$Omega2_partial <-
         (aov_table$Sum_Squares - aov_table$df * Mean_Square_residuals) /
         (aov_table$Sum_Squares +
@@ -1178,6 +1190,14 @@ cohens_f_squared <- function(
 
 
 # Utils -------------------------------------------------------------------
+
+#' @keywords internal
+.omega2_generalized <- function(aov_table, MS_error, obs, N, MS_cells) {
+  # Olejnik & Algina (2003), Eq. 7. SS_var / N estimates the variance of an
+  # effect, and MS_cells estimates the variance of subjects and error.
+  SS_var <- aov_table$Sum_Squares - aov_table$df * MS_error
+  pmax(0, SS_var / (SS_var * (!obs) + sum(SS_var * obs) + N * MS_cells))
+}
 
 #' @keywords internal
 .warn_generalized_ci <- function(out, verbose = TRUE) {
