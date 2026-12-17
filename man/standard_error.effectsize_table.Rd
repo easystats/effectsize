@@ -7,10 +7,10 @@
 \usage{
 \method{standard_error}{effectsize_table}(model, verbose = TRUE, ...)
 
-\method{ci}{effectsize_table}(model, verbose = TRUE, ...)
+\method{ci}{effectsize_table}(x, verbose = TRUE, ...)
 }
 \arguments{
-\item{model}{An object returned by one of the effect size functions in this package.}
+\item{model, x}{An object returned by one of the effect size functions in this package.}
 
 \item{verbose}{Toggle warnings and messages.}
 

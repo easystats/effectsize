@@ -2,8 +2,9 @@
 #'
 #' See [parameters::standard_error()] and [parameters::ci()] for details.
 #'
-#' @param model An object returned by one of the effect size functions in this package.
+#' @param model,x An object returned by one of the effect size functions in this package.
 #' @inheritParams parameters::standard_error
+#' @inheritParams bayestestR::ci
 #'
 #' @importFrom parameters standard_error
 #' @importFrom bayestestR ci
@@ -38,8 +39,8 @@ standard_error.effectsize_table <- function(model, verbose = TRUE, ...) {
 
 #' @export
 #' @rdname standard_error.effectsize_table
-ci.effectsize_table <- function(model, verbose = TRUE, ...) {
-  if (!"CI_low" %in% colnames(model)) {
+ci.effectsize_table <- function(x, verbose = TRUE, ...) {
+  if (!"CI_low" %in% colnames(x)) {
     if (verbose) {
       insight::format_warning(
         "Could not extract confidence intervals from model object."
@@ -49,12 +50,12 @@ ci.effectsize_table <- function(model, verbose = TRUE, ...) {
     return(NULL)
   }
 
-  if ("Term" %in% colnames(model)) {
-    colnames(model)[colnames(model) == "Term"] <- "Parameter"
+  if ("Term" %in% colnames(x)) {
+    colnames(x)[colnames(x) == "Term"] <- "Parameter"
   }
-  if (!"Parameter" %in% colnames(model)) {
-    model <- cbind(Parameter = colnames(model)[1], model)
+  if (!"Parameter" %in% colnames(x)) {
+    x <- cbind(Parameter = colnames(x)[1], x)
   }
-  model <- model[, !is_effectsize_name(colnames(model)), drop = FALSE]
-  as.data.frame(model)
+  x <- x[, !is_effectsize_name(colnames(x)), drop = FALSE]
+  as.data.frame(x)
 }
