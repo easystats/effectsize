@@ -49,7 +49,7 @@ glass_delta(
   ...
 )
 
-\method{standard_error}{effectsize_difference}(model, ...)
+\method{standard_error}{effectsize_difference}(model, verbose = TRUE, ...)
 }
 \arguments{
 \item{x, y}{A numeric vector, or a character name of one in \code{data}.

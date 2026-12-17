@@ -99,7 +99,15 @@ test_that("fixed values", {
   expect_equal(glass_delta(x2, x1, ci = NULL)[[1]], 1.5, tolerance = 1e-2)
 })
 
+test_that("glass_delta paired", {
+  x <- c(1, 3, 2, 5, 4)
+  y <- c(2, 5, 3, 7, 6)
+  expect_error(glass_delta(x, y, paired = TRUE), "independent")
+  expect_identical(glass_delta(x, y, paired = FALSE), glass_delta(x, y))
+})
+
 test_that("cohens_d() and hedges_g() store standard errors (#425)", {
+  skip_on_cran()
   skip_if_not_installed("metafor")
   skip_if_not_installed("parameters")
 
@@ -152,11 +160,4 @@ test_that("cohens_d() and hedges_g() store standard errors (#425)", {
   # not available
   expect_error(parameters::standard_error(cohens_d(x, y, pooled_sd = FALSE)))
   expect_error(parameters::standard_error(glass_delta(x, y)))
-})
-
-test_that("glass_delta paired", {
-  x <- c(1, 3, 2, 5, 4)
-  y <- c(2, 5, 3, 7, 6)
-  expect_error(glass_delta(x, y, paired = TRUE), "independent")
-  expect_identical(glass_delta(x, y, paired = FALSE), glass_delta(x, y))
 })

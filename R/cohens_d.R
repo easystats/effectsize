@@ -47,14 +47,9 @@
 #'
 #' @section Standard errors:
 #' For `cohens_d()` and `hedges_g()` with one sample, paired samples, or
-#' independent samples with `pooled_sd = TRUE`, the standard error of the
-#' effect size is stored in the `"SE"` attribute and returned by
-#' `parameters::standard_error()`, e.g., for meta-analysis. The sampling
-#' variance of *d* is \eqn{(n_1 + n_2)/(n_1 n_2) + d^2 / (2 (n_1 + n_2))} for
-#' two independent samples, and \eqn{1/n + d^2/(2n)} for one sample or paired
-#' samples (Hedges & Olkin, 1985; Borenstein et al., 2009). For *g*, the
-#' variance is multiplied by the squared small-sample correction. No standard
-#' error is stored for Glass' delta or `pooled_sd = FALSE`.
+#' independent samples with `pooled_sd = TRUE`, the standard error of the effect
+#' size can be extracted with `parameters::standard_error()` (Hedges & Olkin,
+#' 1985; Borenstein et al., 2009).
 #'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
@@ -422,14 +417,24 @@ glass_delta <- function(
 #' @param model An object returned by [cohens_d()] or [hedges_g()].
 #' @importFrom parameters standard_error
 #' @export
-standard_error.effectsize_difference <- function(model, ...) {
+standard_error.effectsize_difference <- function(model, verbose = TRUE, ...) {
   se <- attr(model, "SE", exact = TRUE)
-  if (is.null(se)) {
-    insight::format_error(
-      "No standard error is available for this effect size (Glass' delta, or `pooled_sd = FALSE`)."
+
+  if (!is.null(se)) {
+    out <- data.frame(Parameter = colnames(model)[1], SE = se)
+    return(out)
+  }
+
+  if (verbose) {
+    insight::format_alert(
+      insight::color_text(
+        "Could not extract standard errors from model object.",
+        "red"
+      )
     )
   }
-  data.frame(Parameter = colnames(model)[1], SE = se)
+
+  return(NULL)
 }
 
 #' @keywords internal
