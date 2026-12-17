@@ -1,8 +1,5 @@
 #' Deprecated / Defunct Functions
 #'
-#' The data frame methods of [odds_to_probs()] and [probs_to_odds()] were
-#' removed in July 2025. Use `datawizard::data_modify()` or `dplyr::mutate()`
-#' to convert columns of a data frame.
 #'
 #' @aliases probs_to_odds.data.frame
 #' @aliases odds_to_probs.data.frame
