@@ -50,11 +50,10 @@
 interpret_cohens_q <- function(q, rules = "cohen1988", ...) {
   rules <- .match.rules(
     rules,
-    list(
+    c(
       cohen1988 = rules(
         c(0.1, 0.3, 0.5),
         c("very small", "small", "medium", "large"),
-        name = "cohen1988",
         right = FALSE
       )
     )
