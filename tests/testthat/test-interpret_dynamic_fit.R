@@ -12,7 +12,8 @@
       0.03, 0.045, 0.055, 0.065
     ),
     Sensitivity = rep(c(NA, 0.95, 0.95, 0.95), 4),
-    Specificity = 0.95
+    Specificity = 0.95,
+    stringsAsFactors = FALSE
   )
   attr(x, "fit_indices") <- c(CFI = 0.95, RMSEA = 0.07, RMSEA_CI_high = 0.12, SRMR = 0.04)
   if (labels) {
