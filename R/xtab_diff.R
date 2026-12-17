@@ -140,15 +140,12 @@ oddsratio <- function(
   return(res)
 }
 
+
 #' @rdname oddsratio
 #' @export
 riskratio <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
-  if ("log" %in% ...names() && isTRUE(list(...)$log)) {
-    insight::format_warning(
-      "'log' argument has been deprecated.",
-      "Returning RR instead of log(RR)"
-    )
-  }
+  # Since 2026-03-11
+  .Deprecated_arg(match.call(), "log", msg = "Returning RR instead of log(RR).")
 
   alternative <- .match.alt(alternative)
 

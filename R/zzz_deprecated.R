@@ -1,9 +1,8 @@
 #' Deprecated / Defunct Functions
 #'
-#' @param ... Arguments to the deprecated function.
-
+#'
 #' @aliases probs_to_odds.data.frame
-#' @aliases oods_to_probs.data.frame
+#' @aliases odds_to_probs.data.frame
 #'
 #' @rdname effectsize_deprecated
 #' @name effectsize_deprecated
@@ -22,4 +21,21 @@ NULL
     sprintf("dplyr::mutate(data, dplyr::across(..., %s))", funname),
     "Instead."
   )
+}
+
+#' @keywords internal
+.Deprecated_arg <- function(call, old, new = NULL, msg = NULL) {
+  if (!old %in% names(call)) {
+    if (is.null(new)) {
+      return(invisible())
+    }
+    return(call[[new]])
+  }
+
+  msg_ <- sprintf("'%s' argument has been deprecated.", old)
+  if (!is.null(new)) {
+    msg_ <- c(msg_, sprintf("Use '%s' argument instead.", new))
+  }
+  insight::format_warning(c(msg_, msg))
+  return(call[[old]])
 }

@@ -1,5 +1,5 @@
-# Compares the noncentrality bounds used by kendalls_w(ci_method = "ncp") and
-# rank_epsilon_squared() / rank_eta_squared(ci_method = "ncp") with the
+# Compares the noncentrality bounds used by kendalls_w() and
+# rank_epsilon_squared() / rank_eta_squared() with the
 # independent solvers MBESS::conf.limits.ncf() and
 # MBESS::conf.limits.nc.chisq(). MBESS is not a dependency of effectsize.
 # Run from the package root: Rscript WIP/ncp_coverage/validate_mbess.R

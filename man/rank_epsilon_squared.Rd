@@ -12,8 +12,7 @@ rank_epsilon_squared(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
-  ci_method = c("bootstrap", "ncp"),
+  iterations = NULL,
   verbose = TRUE,
   ...
 )
@@ -24,8 +23,7 @@ rank_eta_squared(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
-  ci_method = c("bootstrap", "ncp"),
+  iterations = NULL,
   verbose = TRUE,
   ...
 )
@@ -38,8 +36,7 @@ kendalls_w(
   blocks_on_rows = TRUE,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
-  ci_method = c("bootstrap", "ncp"),
+  iterations = NULL,
   verbose = TRUE,
   ...
 )
@@ -68,17 +65,12 @@ Ignored if \code{x} is not a vector.}
 
 \item{ci}{Confidence Interval (CI) level}
 
-\item{alternative}{a character string specifying the alternative hypothesis;
-Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
-\code{"greater"} or \code{"less"} (one-sided CI). Partial matching is allowed (e.g.,
-\code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs} in \link{effectsize_CIs}.}
+\item{alternative}{Confidence interval type. \code{"greater"} (the default)
+computes a one-sided lower bound, \code{"less"} computes a one-sided upper
+bound, and \code{"two.sided"} computes both bounds.}
 
-\item{iterations}{The number of bootstrap replicates for computing confidence
-intervals. Only applies when \code{ci} is not \code{NULL} and \code{ci_method = "bootstrap"}.}
-
-\item{ci_method}{Method for the confidence intervals: \code{"bootstrap"}
-(percentile bootstrap, default) or \code{"ncp"} (noncentrality interval
-inversion). Only applies when \code{ci} is not \code{NULL}. See details.}
+\item{iterations}{Deprecated. This argument is ignored. Confidence intervals
+use noncentral distributions.}
 
 \item{verbose}{Toggle warnings and messages on or off.}
 
@@ -111,11 +103,7 @@ from 0 to 1, with larger values indicating larger differences between groups
 / higher agreement between raters.
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
-By default, confidence intervals for \eqn{E^2_R}, \eqn{\eta^2_H}, and Kendall's \emph{W} are
-estimated using the bootstrap method (using the \code{{boot}} package).
-
-With \code{ci_method = "ncp"}, the intervals are obtained by inverting a noncentral
-distribution, as for the other effect sizes in this package.
+Confidence intervals use noncentral distributions.
 \itemize{
 \item For \eqn{E^2_R} and \eqn{\eta^2_H}, the Kruskal-Wallis statistic \eqn{H}
 is treated as noncentral chi-squared with \eqn{k - 1} degrees of freedom
@@ -129,14 +117,15 @@ and the bounds are mapped to \eqn{\lambda / (\lambda + n m)}. With ties, the
 tie-corrected \emph{W} is used.
 }
 
-The coverage of these intervals was compared with the bootstrap in a
-simulation (\code{WIP/ncp_coverage/} in the package source). For \eqn{E^2_R} and
+A \href{https://github.com/easystats/effectsize/pull/754}{simulation} compared
+the coverage of these intervals with the bootstrap. For \eqn{E^2_R} and
 \eqn{\eta^2_H}, the one- and two-sided intervals were at or above the nominal
 level in all simulated conditions. For Kendall's \emph{W} they fall below it in
 some conditions (heavy-tailed errors, large \emph{W}, few blocks). Its upper
-limit is too low, so the two-sided interval and \code{alternative = "less"}
-undercover often (minimum simulated coverage 0.53), and \code{kendalls_w()}
-warns about them when \code{verbose = TRUE}.
+limit is too low. The two-sided interval and \code{alternative = "less"}
+often cover less than the nominal level. The minimum two-sided coverage
+in the simulated conditions with at least 10 blocks was 0.53.
+\code{kendalls_w()} warns about intervals with an upper limit when \code{verbose = TRUE}.
 }
 
 \section{Ties}{
@@ -166,20 +155,6 @@ to 0 to be negligible are needed ("equivalence testing"; Bauer & Kiesser,
 1996).
 }
 
-\section{Bootstrapped CIs}{
-Some effect sizes are directionless--they do have a minimum value that would
-be interpreted as "no effect", but they cannot cross it. For example, a null
-value of \link[=kendalls_w]{Kendall's W} is 0, indicating no difference between
-groups, but it can never have a negative value. Same goes for
-\link[=cohens_u2]{U2} and \link[=p_overlap]{Overlap}: the null value of \eqn{U_2} is
-0.5, but it can never be smaller than 0.5; am \emph{Overlap} of 1 means "full
-overlap" (no difference), but it cannot be larger than 1.
-\cr\cr
-When bootstrapping CIs for such effect sizes, the bounds of the CIs will
-never cross (and often will never cover) the null. Therefore, these CIs
-should not be used for statistical inference.
-}
-
 \section{Plotting with \code{see}}{
 
 The \code{see} package contains relevant plotting functions. See the \href{https://easystats.github.io/see/articles/effectsize.html}{plotting vignette in the \code{see} package}.
@@ -193,7 +168,6 @@ The \code{see} package contains relevant plotting functions. See the \href{https
 rank_eta_squared(mpg ~ cyl, data = mtcars)
 
 rank_epsilon_squared(mpg ~ cyl, data = mtcars)
-
 
 
 # Kendall's W
