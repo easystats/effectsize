@@ -39,49 +39,39 @@ test_that("rank_biserial | ordered", {
 
 
 test_that("rank_epsilon_squared", {
-  skip_if_not_installed("boot")
-  skip_if_not_installed("base", minimum_version = "3.6.1")
   x1 <- c(2.9, 3.0, 2.5, 2.6, 3.2) # normal subjects
   x2 <- c(3.8, 2.7, 4.0, 2.4) # with obstructive airway disease
   x3 <- c(2.8, 3.4, 3.7, 2.2, 2.0) # with asbestosis
   x <- c(x1, x2, x3)
   g <- factor(rep(1:3, c(5, 4, 5)))
 
-  set.seed(1)
   E <- rank_epsilon_squared(x, g)
 
   expect_equal(E[[1]], 0.05934066, tolerance = 0.01)
-  expect_equal(E$CI_low, 0.01726463, tolerance = 0.01)
-  expect_equal(E$CI_high, 1)
+  expect_identical(E$CI_low, 0)
+  expect_identical(E$CI_high, 1)
 })
 
 
 test_that("rank_eta_squared", {
-  skip_if_not_installed("boot")
-  skip_if_not_installed("base", minimum_version = "3.6.1")
-
-  set.seed(1)
   data("mtcars")
   E <- rank_eta_squared(mpg ~ cyl, data = mtcars)
 
   expect_equal(E[[1]], 0.82, tolerance = 0.01)
-  expect_equal(E$CI_low, 0.78, tolerance = 0.01)
-  expect_equal(E$CI_high, 1)
+  expect_equal(E$CI_low, 0.3770912, tolerance = 1e-6)
+  expect_identical(E$CI_high, 1)
 })
 
 test_that("kendalls_w", {
-  skip_if_not_installed("boot")
-  skip_if_not_installed("base", minimum_version = "3.6.1")
   M1 <- cbind(
     "Round Out" = c(5.4, 5.85, 5.2),
     "Narrow Angle" = c(5.5, 5.7, 5.6),
     "Wide Angle" = c(5.55, 5.75, 5.5)
   )
 
-  set.seed(1)
   W1 <- kendalls_w(M1)
   expect_equal(W1[[1]], 0.11111111, tolerance = 0.01)
-  expect_equal(W1$CI_low, 0.11111111, tolerance = 0.01)
+  expect_identical(W1$CI_low, 0)
   expect_equal(W1$CI_high, 1, tolerance = 0.01)
 
   # Ties
@@ -304,23 +294,208 @@ test_that("kendalls_w", {
 })
 
 
-test_that("bootstrap CIs with constant or NA estimates (report#454)", {
-  skip_if_not_installed("boot")
-
-  d <- data.frame(
-    x = c(1, 1, 1, 2, 2, 2, 3, 3, 3),
-    g = factor(rep(c("a", "b", "c"), each = 3))
-  )
-  set.seed(1)
-  E <- rank_epsilon_squared(x ~ g, data = d, ci = 0.95)
-  expect_equal(E$CI_low, 1, tolerance = 1e-10)
-  expect_equal(E$CI_high, 1, tolerance = 1e-10)
+test_that("rank CIs preserve the columns when the pivot is undefined", {
+  d <- data.frame(x = 1:3, g = factor(1:3))
+  E <- rank_eta_squared(x ~ g, data = d)
+  expect_true(is.nan(E[[1]]))
+  expect_true(is.na(E$CI_low))
+  expect_identical(E$CI_high, 1)
 
   m <- cbind(1:5, 1:5, 1:5)
-  expect_warning(
-    expect_warning(kendalls_w(m, ci = 0.95), regexp = "ties"),
-    regexp = "NA"
-  )
-  W <- suppressWarnings(kendalls_w(m, ci = 0.95))
+  expect_warning(kendalls_w(m), "contain ties")
+  W <- kendalls_w(m, verbose = FALSE)
   expect_true(is.na(W$CI_low))
+  expect_identical(W$CI_high, 1)
+
+  reversal <- rbind(1:2, 2:1)
+  W <- expect_no_warning(kendalls_w(reversal))
+  expect_identical(W[[1]], 0)
+  expect_true(is.na(W$CI_low))
+  expect_identical(W$CI_high, 1)
+})
+
+
+test_that("rank_biserial(zeros = 'pratt') keeps zero differences (#502)", {
+  # Pratt (1959): zeros are ranked, then get no signed rank.
+  d <- subset(sleep, group == 1)$extra - subset(sleep, group == 2)$extra
+  expect_identical(sum(d == 0), 1L)
+
+  # default: zeros dropped, as wilcox.test() does
+  expect_equal(
+    rank_biserial(d, ci = NULL)[[1]],
+    -1,
+    tolerance = 1e-12
+  )
+
+  r <- rank(abs(d))
+  expect_equal(r[d == 0], 1, tolerance = 1e-12)
+  W_neg <- sum(r[d < 0])
+  rb <- rank_biserial(d, zeros = "pratt")
+  expect_equal(rb[[1]], -W_neg / (10 * 11 / 2), tolerance = 1e-12)
+  expect_equal(rb[[1]], -54 / 55, tolerance = 1e-12)
+
+  # 9 zeros and 2 positive differences
+  z <- c(rep(0, 9), 1, 1)
+  # ranks: zeros 5, ones 10.5; S = 66
+  expect_equal(
+    rank_biserial(z, zeros = "pratt", ci = NULL)[[1]],
+    21 / 66,
+    tolerance = 1e-12
+  )
+
+  # no zeros: identical
+  x <- c(1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30)
+  expect_equal(
+    rank_biserial(x, zeros = "pratt")[[1]],
+    rank_biserial(x)[[1]],
+    tolerance = 1e-12
+  )
+})
+
+
+# ncp CIs -----------------------------------------------------------------
+
+test_that("kendalls_w uses the noncentral F pivot", {
+  set.seed(2)
+  n <- 4
+  m <- 8
+  x <- matrix(rnorm(m * n), m, n) + rep(c(0, 0.5, 1, 1.5), each = m)
+
+  W <- kendalls_w(x, ci = NULL)[[1]]
+
+  # identity: W = F / (F + m - 1) with F = (m - 1) W / (1 - W), and the
+  # Friedman statistic is m (n - 1) W
+  f <- (m - 1) * W / (1 - W)
+  expect_equal(f / (f + m - 1), W, tolerance = 1e-10)
+  expect_equal(
+    unname(stats::friedman.test(x)$statistic),
+    m * (n - 1) * W,
+    tolerance = 1e-10
+  )
+  expect_equal(
+    F_to_eta2(f, n - 1, (n - 1) * (m - 1), ci = NULL)[[1]],
+    W,
+    tolerance = 1e-10
+  )
+
+  W_ncp <- kendalls_w(x)
+  expect_equal(W_ncp[[1]], W, tolerance = 1e-10)
+  expect_identical(
+    attr(W_ncp, "ci_method"),
+    list(method = "ncp", distribution = "F")
+  )
+  expect_identical(attr(W_ncp, "alternative"), "greater")
+  expect_identical(W_ncp$CI_high, 1)
+
+  # same bounds as the F ncp inversion in the package
+  df1 <- n - 1 - 2 / m
+  df2 <- (m - 1) * df1
+  lambda <- .get_ncp_F(f, df1, df2, 0.9)
+  expect_equal(W_ncp$CI_low, lambda[1] / (lambda[1] + n * m), tolerance = 1e-10)
+
+  W2 <- suppressWarnings(
+    kendalls_w(x, alternative = "two.sided")
+  )
+  lambda2 <- .get_ncp_F(f, df1, df2, 0.95)
+  expect_equal(W2$CI_low, lambda2[1] / (lambda2[1] + n * m), tolerance = 1e-10)
+  expect_equal(W2$CI_high, lambda2[2] / (lambda2[2] + n * m), tolerance = 1e-10)
+  expect_lt(W2$CI_low, W2$CI_high)
+  expect_identical(
+    kendalls_w(x, alternative = "less", verbose = FALSE)$CI_low,
+    0
+  )
+
+  # warning for the interval with the undercovering upper limit
+  expect_warning(
+    kendalls_w(x, alternative = "two.sided"),
+    "upper confidence limit"
+  )
+  expect_warning(
+    kendalls_w(x, alternative = "less"),
+    "upper confidence limit"
+  )
+  expect_no_warning(kendalls_w(x))
+})
+
+test_that("kendalls_w uses the tie-corrected point estimate in its interval", {
+  set.seed(1)
+  m <- matrix(round(rnorm(40) + rep(0:3, each = 10), 0), 10, 4)
+  W <- kendalls_w(m, ci = NULL, verbose = FALSE)[[1]]
+  W_ncp <- kendalls_w(m, verbose = FALSE)
+  # the tie-corrected W is the point estimate
+  expect_equal(W_ncp[[1]], W, tolerance = 1e-10)
+  expect_lte(W_ncp$CI_low, W)
+
+  expect_identical(
+    kendalls_w(matrix(c(1, 2, 3, 1, 2, 3), 2, byrow = TRUE))$CI_low,
+    1
+  )
+})
+
+test_that("rank epsilon and eta squared use the noncentral chi-squared pivot", {
+  H <- unname(stats::kruskal.test(mpg ~ cyl, data = mtcars)$statistic)
+  n <- nrow(mtcars)
+  k <- 3
+
+  E <- rank_epsilon_squared(mpg ~ cyl, data = mtcars)
+  Eta <- rank_eta_squared(mpg ~ cyl, data = mtcars)
+
+  lambda <- .get_ncp_chi(H, k - 1, 0.9)
+  expect_equal(E[[1]], H / (n - 1), tolerance = 1e-10)
+  expect_equal(E$CI_low, lambda[1] / (n - 1), tolerance = 1e-10)
+  expect_identical(E$CI_high, 1)
+  expect_equal(Eta$CI_low, lambda[1] / (n - k), tolerance = 1e-10)
+  expect_identical(
+    attr(E, "ci_method"),
+    list(method = "ncp", distribution = "chisq")
+  )
+
+  E2 <- rank_epsilon_squared(
+    mpg ~ cyl,
+    data = mtcars,
+    alternative = "two.sided"
+  )
+  expect_equal(
+    E2$CI_high,
+    min(1, .get_ncp_chi(H, k - 1, 0.95)[2] / (n - 1)),
+    tolerance = 1e-10
+  )
+})
+
+
+test_that("rank CIs no longer consume randomness or use iterations", {
+  set.seed(42)
+  seed <- .Random.seed
+  W <- kendalls_w(rbind(c(1, 2, 3), c(3, 2, 1), c(1, 2, 3)))
+  E <- rank_epsilon_squared(mpg ~ cyl, data = mtcars)
+  H <- rank_eta_squared(mpg ~ cyl, data = mtcars)
+  expect_identical(.Random.seed, seed)
+
+  expect_warning(
+    expect_identical(
+      rank_epsilon_squared(mpg ~ cyl, data = mtcars, iterations = 10),
+      E
+    ),
+    "iterations.*deprecated"
+  )
+  expect_warning(
+    expect_identical(
+      kendalls_w(rbind(c(1, 2, 3), c(3, 2, 1), c(1, 2, 3)), iterations = 10),
+      W
+    ),
+    "iterations.*deprecated"
+  )
+})
+
+
+test_that("rank intervals use the groups present in the Kruskal-Wallis test", {
+  groups <- split(mtcars$mpg, mtcars$cyl)
+  observed <- factor(mtcars$cyl, levels = c(4, 6, 8, 10))
+
+  epsilon <- rank_epsilon_squared(mpg ~ cyl, data = mtcars)
+  expect_equal(rank_epsilon_squared(groups), epsilon, tolerance = 1e-10)
+
+  eta <- rank_eta_squared(mpg ~ cyl, data = mtcars)
+  expect_equal(rank_eta_squared(groups), eta, tolerance = 1e-10)
+  expect_equal(rank_eta_squared(mtcars$mpg, observed), eta, tolerance = 1e-10)
 })
