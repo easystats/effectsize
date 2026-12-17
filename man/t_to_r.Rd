@@ -9,7 +9,17 @@
 \alias{F_to_r}
 \title{Convert \emph{t}, \emph{z}, and \emph{F} to Cohen's \emph{d} or \strong{partial}-\emph{r}}
 \usage{
-t_to_d(t, df_error, paired = FALSE, ci = 0.95, alternative = "two.sided", ...)
+t_to_d(
+  t,
+  df_error,
+  paired = FALSE,
+  n1 = NULL,
+  n2 = NULL,
+  ci = 0.95,
+  alternative = "two.sided",
+  verbose = TRUE,
+  ...
+)
 
 z_to_d(z, n, paired = FALSE, ci = 0.95, alternative = "two.sided", ...)
 
@@ -35,12 +45,20 @@ F_to_r(f, df, df_error, ci = 0.95, alternative = "two.sided", ...)
 \item{paired}{Should the estimate account for the t-value being testing the
 difference between dependent means?}
 
+\item{n1, n2}{Optional sample sizes of the two groups compared by \code{t}
+(\code{t_to_d()} only, not with \code{paired = TRUE}). When both are given,
+\code{d = t * sqrt(1 / n1 + 1 / n2)}, which is Cohen's \emph{d} (standardized by the
+pooled residual SD) for a pairwise contrast of two independent groups of
+any size, also in models with more than two groups.}
+
 \item{ci}{Confidence Interval (CI) level}
 
 \item{alternative}{a character string specifying the alternative hypothesis;
 Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
 \code{"greater"} or \code{"less"} (one-sided CI). Partial matching is allowed (e.g.,
 \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs} in \link{effectsize_CIs}.}
+
+\item{verbose}{Toggle warnings and messages on or off.}
 
 \item{...}{Arguments passed to or from other methods.}
 
@@ -73,13 +91,43 @@ These functions use the following formulae to approximate \emph{r} and \emph{d}:
 \cr\cr
 \deqn{d_z = t / \sqrt{df_{error}}}
 \cr\cr
+\deqn{d = t * \sqrt{1 / n_1 + 1 / n_2}}
+\cr\cr
 \deqn{d = 2 * z / \sqrt{N}}
 
 The resulting \code{d} effect size is an \emph{approximation} to Cohen's \emph{d}, and
-assumes two equal group sizes. When possible, it is advised to directly
-estimate Cohen's \emph{d}, with \code{\link[=cohens_d]{cohens_d()}}, \code{emmeans::eff_size()}, or similar
+assumes two equal group sizes and a single two-level factor. Supply \code{n1} and
+\code{n2} (the sizes of the two compared groups) to obtain Cohen's \emph{d} for
+unequal groups, or for pairwise contrasts in models with more than two
+groups. Covariates in the model are not accounted for. When possible, it is
+advised to directly estimate Cohen's \emph{d}, with \code{\link[=cohens_d]{cohens_d()}}, \code{emmeans::eff_size()}, or similar
 functions.
 }
+\section{Assumptions and limits of \code{t_to_d()}}{
+
+\code{t_to_d()} returns exact Cohen's \emph{d} only when all of the following hold:
+\itemize{
+\item The \emph{t} statistic compares the means of two \emph{independent} groups.
+\item The groups have equal sizes, \emph{or} \code{n1} and \code{n2} are given.
+\item The standard error of the difference is based on the pooled SD.
+\item The model has no covariates.
+}
+
+In other cases the result is an approximation:
+\itemize{
+\item Models with covariates: the result is \emph{d} in units of the residual SD
+of the model. Its size changes with the covariates that are included, as is
+typically smaller than the unadjusted \emph{d}.
+\item Mixed models and other models with more than one variance component: the
+residual SD is not the only SD in the model, and a standardized effect
+depends on which SD is chosen.
+}
+
+To compute \emph{d} with an explicit choice of the SD, use \code{\link[=cohens_d]{cohens_d()}} for two
+groups, or \code{modelbased::eff_size()} or \code{{modelbased}} for contrasts of a
+fitted model.
+}
+
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
 estimated using the noncentrality parameter method (also called the "pivot
@@ -126,6 +174,7 @@ The \code{see} package contains relevant plotting functions. See the \href{https
 ## t Tests
 res <- t.test(1:10, y = c(7:20), var.equal = TRUE)
 t_to_d(t = res$statistic, res$parameter)
+t_to_d(t = res$statistic, res$parameter, n1 = 10, n2 = 14)
 t_to_r(t = res$statistic, res$parameter)
 t_to_r(t = res$statistic, res$parameter, alternative = "less")
 
@@ -162,6 +211,8 @@ Sage Foundation.
 \item Steiger, J. H. (2004). Beyond the F test: Effect size confidence intervals
 and tests of close fit in the analysis of variance and contrast analysis.
 Psychological Methods, 9, 164-182.
+\item Lenth, R. V. emmeans: Estimated marginal means, aka least-squares means.
+R package. \url{https://CRAN.R-project.org/package=emmeans}
 \item Cumming, G., & Finch, S. (2001). A primer on the understanding, use, and
 calculation of confidence intervals that are based on central and noncentral
 distributions. Educational and Psychological Measurement, 61(4), 532-574.
