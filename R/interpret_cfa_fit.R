@@ -122,11 +122,10 @@
 interpret_gfi <- function(x, rules = "byrne1994") {
   rules <- .match.rules(
     rules,
-    list(
+    c(
       byrne1994 = rules(
         c(0.95),
         c("poor", "satisfactory"),
-        name = "byrne1994",
         right = FALSE
       )
     )
@@ -141,11 +140,10 @@ interpret_gfi <- function(x, rules = "byrne1994") {
 interpret_agfi <- function(x, rules = "byrne1994") {
   rules <- .match.rules(
     rules,
-    list(
+    c(
       byrne1994 = rules(
         c(0.90),
         c("poor", "satisfactory"),
-        name = "byrne1994",
         right = FALSE
       )
     )
@@ -160,17 +158,15 @@ interpret_agfi <- function(x, rules = "byrne1994") {
 interpret_nfi <- function(x, rules = "byrne1994") {
   rules <- .match.rules(
     rules,
-    list(
+    c(
       byrne1994 = rules(
         c(0.90),
         c("poor", "satisfactory"),
-        name = "byrne1994",
         right = FALSE
       ),
       schumacker2004 = rules(
         c(0.95),
         c("poor", "satisfactory"),
-        name = "schumacker2004",
         right = FALSE
       )
     )
@@ -189,17 +185,15 @@ interpret_nnfi <- interpret_nfi
 interpret_cfi <- function(x, rules = "byrne1994") {
   rules <- .match.rules(
     rules,
-    list(
+    c(
       "hu&bentler1999" = rules(
         c(0.96),
         c("poor", "satisfactory"),
-        name = "hu&bentler1999",
         right = FALSE
       ),
       "byrne1994" = rules(
         c(0.90),
         c("poor", "satisfactory"),
-        name = "byrne1994",
         right = FALSE
       )
     )
@@ -213,11 +207,10 @@ interpret_cfi <- function(x, rules = "byrne1994") {
 interpret_rfi <- function(x, rules = "default") {
   rules <- .match.rules(
     rules,
-    list(
+    c(
       default = rules(
         c(0.90),
         c("poor", "satisfactory"),
-        name = "default",
         right = FALSE
       )
     )
@@ -231,11 +224,10 @@ interpret_rfi <- function(x, rules = "default") {
 interpret_ifi <- function(x, rules = "default") {
   rules <- .match.rules(
     rules,
-    list(
+    c(
       default = rules(
         c(0.90),
         c("poor", "satisfactory"),
-        name = "default",
         right = FALSE
       )
     )
@@ -249,9 +241,7 @@ interpret_ifi <- function(x, rules = "default") {
 interpret_pnfi <- function(x, rules = "default") {
   rules <- .match.rules(
     rules,
-    list(
-      default = rules(c(0.50), c("poor", "satisfactory"), name = "default")
-    )
+    c(default = rules(c(0.50), c("poor", "satisfactory")))
   )
 
   interpret(x, rules)
@@ -262,13 +252,9 @@ interpret_pnfi <- function(x, rules = "default") {
 interpret_rmsea <- function(x, rules = "byrne1994") {
   rules <- .match.rules(
     rules,
-    list(
-      byrne1994 = rules(c(0.05), c("satisfactory", "poor"), name = "byrne1994"),
-      awang2012 = rules(
-        c(0.05, 0.08),
-        c("good", "satisfactory", "poor"),
-        name = "awang2012"
-      )
+    c(
+      byrne1994 = rules(c(0.05), c("satisfactory", "poor")),
+      awang2012 = rules(c(0.05, 0.08), c("good", "satisfactory", "poor"))
     )
   )
 
@@ -281,8 +267,8 @@ interpret_rmsea <- function(x, rules = "byrne1994") {
 interpret_srmr <- function(x, rules = "byrne1994") {
   rules <- .match.rules(
     rules,
-    list(
-      byrne1994 = rules(c(0.08), c("satisfactory", "poor"), name = "byrne1994")
+    c(
+      byrne1994 = rules(c(0.08), c("satisfactory", "poor"))
     )
   )
 

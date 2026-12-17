@@ -43,44 +43,45 @@ and interpret Cramer's \emph{V} instead.
 
 
 Rules apply to positive and negative \emph{r} alike.
+Reference Thresholds:
 \itemize{
-\item Funder & Ozer (2019) (\code{"funder2019"}; default)
+\item funder2019:
 \itemize{
-\item \strong{r < 0.05} - Tiny
-\item \strong{0.05 <= r < 0.1} - Very small
-\item \strong{0.1 <= r < 0.2} - Small
-\item \strong{0.2 <= r < 0.3} - Medium
-\item \strong{0.3 <= r < 0.4} - Large
-\item \strong{r >= 0.4} - Very large
+\item r < 0.05 → \strong{tiny}
+\item 0.05 <= r < 0.1 → \strong{very small}
+\item 0.1 <= r < 0.2 → \strong{small}
+\item 0.2 <= r < 0.3 → \strong{medium}
+\item 0.3 <= r < 0.4 → \strong{large}
+\item r >= 0.4 → \strong{very large}
 }
-\item Gignac & Szodorai (2016) (\code{"gignac2016"})
+\item gignac2016:
 \itemize{
-\item \strong{r < 0.1} - Very small
-\item \strong{0.1 <= r < 0.2} - Small
-\item \strong{0.2 <= r < 0.3} - Moderate
-\item \strong{r >= 0.3} - Large
+\item r < 0.1 → \strong{very small}
+\item 0.1 <= r < 0.2 → \strong{small}
+\item 0.2 <= r < 0.3 → \strong{moderate}
+\item r >= 0.3 → \strong{large}
 }
-\item Cohen (1988) (\code{"cohen1988"})
+\item cohen1988:
 \itemize{
-\item \strong{r < 0.1} - Very small
-\item \strong{0.1 <= r < 0.3} - Small
-\item \strong{0.3 <= r < 0.5} - Moderate
-\item \strong{r >= 0.5} - Large
+\item r < 0.1 → \strong{very small}
+\item 0.1 <= r < 0.3 → \strong{small}
+\item 0.3 <= r < 0.5 → \strong{moderate}
+\item r >= 0.5 → \strong{large}
 }
-\item Lovakov & Agadullina (2021) (\code{"lovakov2021"})
+\item evans1996:
 \itemize{
-\item \strong{r < 0.12} - Very small
-\item \strong{0.12 <= r < 0.24} - Small
-\item \strong{0.24 <= r < 0.41} - Moderate
-\item \strong{r >= 0.41} - Large
+\item r < 0.2 → \strong{very weak}
+\item 0.2 <= r < 0.4 → \strong{weak}
+\item 0.4 <= r < 0.6 → \strong{moderate}
+\item 0.6 <= r < 0.8 → \strong{strong}
+\item r >= 0.8 → \strong{very strong}
 }
-\item Evans (1996) (\code{"evans1996"})
+\item lovakov2021:
 \itemize{
-\item \strong{r < 0.2} - Very weak
-\item \strong{0.2 <= r < 0.4} - Weak
-\item \strong{0.4 <= r < 0.6} - Moderate
-\item \strong{0.6 <= r < 0.8} - Strong
-\item \strong{r >= 0.8} - Very strong
+\item r < 0.12 → \strong{very small}
+\item 0.12 <= r < 0.24 → \strong{small}
+\item 0.24 <= r < 0.41 → \strong{medium}
+\item r >= 0.41 → \strong{large}
 }
 }
 }

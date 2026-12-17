@@ -44,13 +44,8 @@
 interpret_ess <- function(ess, rules = "burkner2017") {
   rules <- .match.rules(
     rules,
-    list(
-      burkner2017 = rules(
-        1000,
-        c("insufficient", "sufficient"),
-        name = "burkner2017",
-        right = FALSE
-      )
+    c(
+      burkner2017 = rules(1000, c("insufficient", "sufficient"), right = FALSE)
     )
   )
 
@@ -63,9 +58,9 @@ interpret_ess <- function(ess, rules = "burkner2017") {
 interpret_rhat <- function(rhat, rules = "vehtari2019") {
   rules <- .match.rules(
     rules,
-    list(
-      vehtari2019 = rules(1.01, c("converged", "failed"), name = "vehtari2019"),
-      gelman1992 = rules(1.1, c("converged", "failed"), name = "gelman1992")
+    c(
+      vehtari2019 = rules(1.01, c("converged", "failed")),
+      gelman1992 = rules(1.1, c("converged", "failed"))
     )
   )
 
