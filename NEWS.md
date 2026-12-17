@@ -2,7 +2,8 @@
 
 ## New features
 
-- `cohens_d()` and `hedges_g()` store the standard error of the effect size in the `"SE"` attribute, extractable with `parameters::standard_error()` (#425).
+- Several effectsizes now store the standard error of the effect size in the `"SE"` attribute, extractable with `parameters::standard_error()` (#425).
+- `ci()` now supports `effectsize_table` objects (#425).
 - New functions for working with `rules`:
   - `transform()` method for rules (and lists of rules), allowing to applied transformed rules.
   - New `rules_list` class for lists of rules `c(rule1, rules2, ...)`.

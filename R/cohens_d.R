@@ -413,30 +413,6 @@ glass_delta <- function(
   out
 }
 
-#' @rdname cohens_d
-#' @param model An object returned by [cohens_d()] or [hedges_g()].
-#' @importFrom parameters standard_error
-#' @export
-standard_error.effectsize_difference <- function(model, verbose = TRUE, ...) {
-  se <- attr(model, "SE", exact = TRUE)
-
-  if (!is.null(se)) {
-    out <- data.frame(Parameter = colnames(model)[1], SE = se)
-    return(out)
-  }
-
-  if (verbose) {
-    insight::format_alert(
-      insight::color_text(
-        "Could not extract standard errors from model object.",
-        "red"
-      )
-    )
-  }
-
-  return(NULL)
-}
-
 #' @keywords internal
 .J <- function(df1) {
   exp(lgamma(df1 / 2) - log(sqrt(df1 / 2)) - lgamma((df1 - 1) / 2)) # exact method

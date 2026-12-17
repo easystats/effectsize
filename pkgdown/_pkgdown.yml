@@ -37,7 +37,7 @@ reference:
 
   - subtitle: "Standardized parameters"
     desc: >
-      Functions from other packages relating to parameter standardization and perdictor dominance
+      Functions from other packages relating to parameter standardization and predictor dominance
     contents:
       - parameters::standardize_parameters
       - datawizard::standardize_models
@@ -81,6 +81,7 @@ reference:
 
   - title: "Miscellaneous"
     contents:
+      - standard_error.effectsize_table
       - sd_pooled
       - is_effectsize_name
       - print.effectsize_table

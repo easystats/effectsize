@@ -4,7 +4,6 @@
 \alias{cohens_d}
 \alias{hedges_g}
 \alias{glass_delta}
-\alias{standard_error.effectsize_difference}
 \title{Cohen's \emph{d} and Other Standardized Differences}
 \usage{
 cohens_d(
@@ -48,8 +47,6 @@ glass_delta(
   verbose = TRUE,
   ...
 )
-
-\method{standard_error}{effectsize_difference}(model, verbose = TRUE, ...)
 }
 \arguments{
 \item{x, y}{A numeric vector, or a character name of one in \code{data}.
@@ -87,8 +84,6 @@ Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
 
 \item{...}{Arguments passed to or from other methods. When \code{x} is a formula,
 these can be \code{subset} and \code{na.action}.}
-
-\item{model}{An object returned by \code{\link[=cohens_d]{cohens_d()}} or \code{\link[=hedges_g]{hedges_g()}}.}
 }
 \value{
 A data frame with the effect size ( \code{Cohens_d}, \code{Hedges_g},
@@ -119,14 +114,9 @@ applying Bessel's correction).
 \section{Standard errors}{
 
 For \code{cohens_d()} and \code{hedges_g()} with one sample, paired samples, or
-independent samples with \code{pooled_sd = TRUE}, the standard error of the
-effect size is stored in the \code{"SE"} attribute and returned by
-\code{parameters::standard_error()}, e.g., for meta-analysis. The sampling
-variance of \emph{d} is \eqn{(n_1 + n_2)/(n_1 n_2) + d^2 / (2 (n_1 + n_2))} for
-two independent samples, and \eqn{1/n + d^2/(2n)} for one sample or paired
-samples (Hedges & Olkin, 1985; Borenstein et al., 2009). For \emph{g}, the
-variance is multiplied by the squared small-sample correction. No standard
-error is stored for Glass' delta or \code{pooled_sd = FALSE}.
+independent samples with \code{pooled_sd = TRUE}, the standard error of the effect
+size can be extracted with \code{parameters::standard_error()} (Hedges & Olkin,
+1985; Borenstein et al., 2009).
 }
 
 \section{Confidence (Compatibility) Intervals (CIs)}{

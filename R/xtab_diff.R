@@ -245,13 +245,14 @@ cohens_h <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
   out <- data.frame(Cohens_h = H)
 
+  se_arcsin <- 2 * sqrt(0.25 * (1 / n1 + 1 / n2))
+
   if (.test_ci(ci)) {
     out$CI <- ci
     ci.level <- .adjust_ci(ci, alternative)
 
     alpha <- 1 - ci.level
 
-    se_arcsin <- 2 * sqrt(0.25 * (1 / n1 + 1 / n2))
     Zc <- stats::qnorm(alpha / 2, lower.tail = FALSE)
     out$CI_low <- H - Zc * se_arcsin
     out$CI_high <- H + Zc * se_arcsin
@@ -264,6 +265,7 @@ cohens_h <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
   class(out) <- c("effectsize_table", "see_effectsize_table", class(out))
   attr(out, "ci") <- ci
+  attr(out, "SE") <- se_arcsin
   attr(out, "ci_method") <- ci_method
   attr(out, "approximate") <- FALSE
   attr(out, "alternative") <- alternative
@@ -308,13 +310,14 @@ arr <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
   out <- data.frame(ARR)
 
+  se <- sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
+
   if (.test_ci(ci)) {
     out$CI <- ci
     ci.level <- .adjust_ci(ci, alternative)
 
     alpha <- 1 - ci.level
 
-    se <- sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
     Zc <- stats::qnorm(alpha / 2, lower.tail = FALSE)
     out$CI_low <- ARR - Zc * se
     out$CI_high <- ARR + Zc * se
@@ -327,6 +330,7 @@ arr <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
   class(out) <- c("effectsize_table", "see_effectsize_table", class(out))
   attr(out, "ci") <- ci
+  attr(out, "SE") <- se
   attr(out, "ci_method") <- ci_method
   attr(out, "approximate") <- FALSE
   attr(out, "alternative") <- alternative
