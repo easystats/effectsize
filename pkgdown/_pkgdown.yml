@@ -83,7 +83,6 @@ reference:
     contents:
       - sd_pooled
       - is_effectsize_name
-      - format_standardize
       - print.effectsize_table
       - effectsize_options
 
