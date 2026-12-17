@@ -113,8 +113,8 @@ transform.rules <- function(
 }
 
 #' @export
-transform.rules_list <- function(x, ...) {
-  lapply(x, transform.rules, ...)
+transform.rules_list <- function(`_data`, ...) {
+  lapply(`_data`, transform.rules, ...)
 }
 
 
