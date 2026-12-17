@@ -106,12 +106,19 @@ test_that("cohens_d() and hedges_g() store standard errors (#425)", {
   x <- mtcars$mpg[mtcars$am == 0]
   y <- mtcars$mpg[mtcars$am == 1]
   args <- list(
-    m1i = mean(x), sd1i = sd(x), n1i = length(x),
-    m2i = mean(y), sd2i = sd(y), n2i = length(y)
+    m1i = mean(x),
+    sd1i = sd(x),
+    n1i = length(x),
+    m2i = mean(y),
+    sd2i = sd(y),
+    n2i = length(y)
   )
 
   # Reference: metafor::escalc(), measure "SMD" (Hedges & Olkin, 1985)
-  ref_d <- do.call(metafor::escalc, c(list(measure = "SMD", correct = FALSE), args))
+  ref_d <- do.call(
+    metafor::escalc,
+    c(list(measure = "SMD", correct = FALSE), args)
+  )
   ref_g <- do.call(metafor::escalc, c(list(measure = "SMD"), args))
 
   d <- cohens_d(x, y)
@@ -145,6 +152,7 @@ test_that("cohens_d() and hedges_g() store standard errors (#425)", {
   # not available
   expect_error(parameters::standard_error(cohens_d(x, y, pooled_sd = FALSE)))
   expect_error(parameters::standard_error(glass_delta(x, y)))
+})
 
 test_that("glass_delta paired", {
   x <- c(1, 3, 2, 5, 4)
