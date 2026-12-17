@@ -497,6 +497,101 @@ test_that("rank_biserial(zeros = 'pratt') keeps zero differences (#502)", {
 })
 
 
+test_that("rank_biserial CIs use the same zeros as the estimate", {
+  d_sleep <- subset(sleep, group == 1)$extra - subset(sleep, group == 2)$extra
+  d_mix <- c(1, 0, 2, -1, 0, 3, 0.5, 2.5, -0.3, 0, 1.7)
+  d_small <- c(0, 0, 1, 2)
+  set.seed(1)
+  d_int <- round(rnorm(40, 0.4), 0)
+  expect_true(any(d_int == 0))
+
+  # CI from a leave-one-out recomputation of the U-statistic
+  u_stat <- function(d) {
+    S <- sign(outer(d, d, "+"))
+    diag(S) <- NA
+    mean(S, na.rm = TRUE)
+  }
+  jackknife_ci <- function(d, r, level = 0.95) {
+    n <- length(d)
+    u <- vapply(seq_len(n), function(i) u_stat(d[-i]), numeric(1))
+    se <- sqrt((n - 1) / n * sum((u - mean(u))^2))
+    tanh(atanh(r) + c(-1, 1) * stats::qt((1 + level) / 2, n - 1) * se / (1 - r^2))
+  }
+
+  for (d in list(d_sleep, d_mix, d_small, d_int)) {
+    for (zeros in c("drop", "pratt")) {
+      for (alt in c("two.sided", "greater", "less")) {
+        rb <- rank_biserial(d, zeros = zeros, alternative = alt, verbose = FALSE)
+        expect_lte(rb$CI_low, rb[[1]] + 1e-12)
+        expect_gte(rb$CI_high, rb[[1]] - 1e-12)
+        expect_gte(rb$CI_low, -1)
+        expect_lte(rb$CI_high, 1)
+      }
+    }
+  }
+
+  # CI uses the data of the estimate: dropped zeros are not counted,
+  # kept zeros are.
+  for (d in list(d_mix, d_int)) {
+    nz <- d[d != 0]
+    rb_drop <- rank_biserial(d, zeros = "drop", verbose = FALSE)
+    rb_pratt <- rank_biserial(d, zeros = "pratt", verbose = FALSE)
+    expect_identical(rb_drop, rank_biserial(nz, verbose = FALSE))
+    expect_equal(
+      c(rb_drop$CI_low, rb_drop$CI_high),
+      jackknife_ci(nz, rb_drop[[1]]),
+      tolerance = 1e-8
+    )
+    expect_equal(
+      c(rb_pratt$CI_low, rb_pratt$CI_high),
+      jackknife_ci(d, rb_pratt[[1]]),
+      tolerance = 1e-8
+    )
+    expect_false(isTRUE(all.equal(rb_drop$CI_low, rb_pratt$CI_low)))
+  }
+
+  # paired input gives the same as differences, mu shifts the zeros
+  x <- c(5, 6, 7, 8, 9, 4, 6.5)
+  y <- c(5, 6, 6, 9, 7, 4, 6)
+  for (zeros in c("drop", "pratt")) {
+    expect_equal(
+      rank_biserial(x, y, paired = TRUE, zeros = zeros, verbose = FALSE),
+      rank_biserial(x - y, zeros = zeros, verbose = FALSE),
+      ignore_attr = TRUE
+    )
+    expect_equal(
+      rank_biserial(x, y, paired = TRUE, mu = 1, zeros = zeros, verbose = FALSE),
+      rank_biserial(x - y, mu = 1, zeros = zeros, verbose = FALSE),
+      ignore_attr = TRUE
+    )
+  }
+
+  # no zero differences: all options agree
+  nz <- c(1, -2, 3, 0.5, 2.5, -1.2, 4)
+  expect_identical(
+    rank_biserial(nz, zeros = "pratt"),
+    rank_biserial(nz, zeros = "drop")
+  )
+
+  # Wilson fallback (zero variance, n = 3 or all nonzero differences equal)
+  for (d in list(c(0, 1, 1), c(0, 1))) {
+    for (zeros in c("drop", "pratt")) {
+      rb <- rank_biserial(d, zeros = zeros, verbose = FALSE)
+      expect_gte(rb$CI_low, -1)
+      expect_lte(rb$CI_high, 1)
+      expect_lte(rb$CI_low, rb[[1]])
+      expect_gte(rb$CI_high, rb[[1]])
+    }
+  }
+
+  # independent samples ignore zeros
+  expect_identical(
+    rank_biserial(c(1, 2, 2, 5, 6), c(2, 3, 4, 4), zeros = "pratt"),
+    rank_biserial(c(1, 2, 2, 5, 6), c(2, 3, 4, 4), zeros = "drop")
+  )
+})
+
+
 # ncp CIs -----------------------------------------------------------------
 
 test_that("kendalls_w uses the noncentral F pivot", {

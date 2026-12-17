@@ -119,9 +119,13 @@ degrees of freedom. If the variance estimate is zero (complete separation
 of the samples, or all values tied), the score interval of Newcombe (2006,
 method 5) is returned.
 
-\strong{One sample and paired samples.} Zero differences are dropped. The
+\strong{One sample and paired samples.} The differences \eqn{D} used for the CI
+are the differences used for the estimate: with \code{zeros = "drop"} the zero
+differences are removed, and with \code{zeros = "pratt"} they are kept and count
+in \code{n} (the signed rank sum with ranked zeros equals the signed count of all
+Walsh averages, so zeros enter the U-statistic with their zero sign). The
 estimand is \eqn{r = 2\theta - 1}, where \eqn{\theta = P(D_i + D_j > 0) +
-0.5 P(D_i + D_j = 0)}, \eqn{i \ne j}, for the non-zero differences \eqn{D}.
+0.5 P(D_i + D_j = 0)}, \eqn{i \ne j}, for these differences.
 The estimator sums over all Walsh averages, including \eqn{i = j}, and is
 therefore slightly biased towards \verb{2 P(D > 0) - 1} in small samples. The
 variance is the jackknife variance of the U-statistic,

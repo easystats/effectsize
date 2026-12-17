@@ -61,9 +61,13 @@
 #' of the samples, or all values tied), the score interval of Newcombe (2006,
 #' method 5) is returned.
 #'
-#' **One sample and paired samples.** Zero differences are dropped. The
+#' **One sample and paired samples.** The differences \eqn{D} used for the CI
+#' are the differences used for the estimate: with `zeros = "drop"` the zero
+#' differences are removed, and with `zeros = "pratt"` they are kept and count
+#' in `n` (the signed rank sum with ranked zeros equals the signed count of all
+#' Walsh averages, so zeros enter the U-statistic with their zero sign). The
 #' estimand is \eqn{r = 2\theta - 1}, where \eqn{\theta = P(D_i + D_j > 0) +
-#' 0.5 P(D_i + D_j = 0)}, \eqn{i \ne j}, for the non-zero differences \eqn{D}.
+#' 0.5 P(D_i + D_j = 0)}, \eqn{i \ne j}, for these differences.
 #' The estimator sums over all Walsh averages, including \eqn{i = j}, and is
 #' therefore slightly biased towards `2 P(D > 0) - 1` in small samples. The
 #' variance is the jackknife variance of the U-statistic,
@@ -244,7 +248,7 @@ rank_biserial <- function(
     ci.level <- .adjust_ci(ci, alternative)
 
     conf_int <- if (is_paired_or_onesample) {
-      .rb_ci_paired((x - y) - mu, r_rbs, ci.level)
+      .rb_ci_paired((x - y) - mu, r_rbs, ci.level, zeros = zeros)
     } else {
       .rb_ci_two_samples(x - mu, y, r_rbs, ci.level)
     }
@@ -396,8 +400,13 @@ cliffs_delta <- function(
   2 * c(lo, hi) - 1
 }
 
-# One sample / paired. Zero differences are dropped (as in `.r_rbs()`). With
-# d_1, ..., d_n the non-zero differences, theta = P(d_i + d_j > 0) + 0.5 P(d_i +
+# One sample / paired. Zero differences are treated as in `.r_rbs()`: dropped
+# (`zeros = "drop"`) or kept (`zeros = "pratt"`). The Pratt estimate is the
+# signed rank sum with zeros ranked, which equals the signed count of all
+# Walsh averages (including zeros) over n (n + 1) / 2, with n the number of
+# differences including zeros. The CI therefore uses the same U-statistic
+# on all n differences, where zeros have sign(d_i + d_j) = sign of the other
+# difference. With d_1, ..., d_n the differences used, theta = P(d_i + d_j > 0) + 0.5 P(d_i +
 # d_j = 0) is estimated by a U-statistic with the Hajek projection
 # h_i = mean_{j != i} [I(d_i + d_j > 0) + 0.5 I(d_i + d_j = 0)]. The Hajek
 # variance is Var(r) = 16 Var(h) / n; it is multiplied by ((n - 1) / (n - 2))^2
@@ -406,8 +415,11 @@ cliffs_delta <- function(
 # variance is zero, a Wilson score interval for theta with n observations is
 # returned.
 #' @keywords internal
-.rb_ci_paired <- function(d, r, ci.level) {
-  d <- d[!is.na(d) & d != 0]
+.rb_ci_paired <- function(d, r, ci.level, zeros = "drop") {
+  d <- d[!is.na(d)]
+  if (zeros == "drop") {
+    d <- d[d != 0]
+  }
   n <- length(d)
   if (n == 0L) {
     return(c(NA_real_, NA_real_))
