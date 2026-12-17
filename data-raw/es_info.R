@@ -18,6 +18,7 @@ es_info <- tibble::tribble(
 
   ## xtab cor
   "Cohens_w", "Cohen's w", NA, "onetail", 0, Inf, 0,
+  "Cohens_w_adjusted", "Cohen's w (adj.)", NA, "onetail", 0, Inf, 0,
   "phi", "Phi", "\u03D5", "onetail", 0, 1, 0,
   "phi_adjusted", "Phi (adj.)", "\u03D5 (adj.)", "onetail", 0, 1, 0,
   "Cramers_v", "Cramer's V", NA, "onetail", 0, 1, 0,
@@ -25,6 +26,7 @@ es_info <- tibble::tribble(
   "Tschuprows_t", "Tschuprow's T", NA, "onetail", 0, 1, 0,
   "Tschuprows_t_adjusted", "Tschuprow's T (adj.)", NA, "onetail", 0, 1, 0,
   "Pearsons_c", "Pearson's C", NA, "onetail", 0, 1, 0,
+  "Pearsons_c_adjusted", "Pearson's C (adj.)", NA, "onetail", 0, 1, 0,
   "Fei", "Fei", "\u05E4\u200E", "onetail", 0, 1, 0,
 
   ## xtab 2x2

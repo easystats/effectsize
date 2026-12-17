@@ -3,11 +3,8 @@
 \name{effectsize_deprecated}
 \alias{effectsize_deprecated}
 \alias{probs_to_odds.data.frame}
-\alias{oods_to_probs.data.frame}
+\alias{odds_to_probs.data.frame}
 \title{Deprecated / Defunct Functions}
-\arguments{
-\item{...}{Arguments to the deprecated function.}
-}
 \description{
 Deprecated / Defunct Functions
 }

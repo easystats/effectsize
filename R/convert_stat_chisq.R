@@ -16,9 +16,8 @@
 #'   allowed (e.g., `"g"`, `"l"`, `"two"`...). See *One-Sided CIs* in
 #'   [effectsize_CIs].
 #' @param adjust Should the effect size be corrected for small-sample bias?
-#'   Defaults to `TRUE` for phi, Cramer's *V* and Tschuprow's *T*, and to
-#'   `FALSE` for Cohen's *w* and Pearson's *C*; Advisable for small samples and
-#'   large tables.
+#'   Defaults to `TRUE` where available. This correction is advisable for small
+#'   samples and large tables.
 #' @param ... Arguments passed to or from other methods.
 #'
 #' @return A data frame with the effect size(s), and confidence interval(s). See
@@ -167,7 +166,7 @@ chisq_to_cohens_w <- function(
   p,
   ci = 0.95,
   alternative = "greater",
-  adjust = FALSE,
+  adjust = TRUE,
   ...
 ) {
   res <- .chisq_to_generic_phi(
@@ -376,7 +375,7 @@ chisq_to_pearsons_c <- function(
   ncol,
   ci = 0.95,
   alternative = "greater",
-  adjust = FALSE,
+  adjust = TRUE,
   ...
 ) {
   res <- .chisq_to_generic_phi(
@@ -443,7 +442,7 @@ phi_to_chisq <- function(phi, n, ...) {
     }
   }
 
-  res <- data.frame(phi = sqrt(chisq / n))
+  res <- data.frame(phi = as.vector(sqrt(chisq / n)))
 
   if (ci_numeric) {
     res$CI <- ci
@@ -471,7 +470,7 @@ phi_to_chisq <- function(phi, n, ...) {
     E <- df / (n - 1)
 
     res[to_convert] <- lapply(res[to_convert], function(phi) {
-      sqrt(pmax(0, phi^2 - E))
+      as.vector(sqrt(pmax(0, phi^2 - E)))
     })
 
     colnames(res)[1] <- "phi_adjusted"

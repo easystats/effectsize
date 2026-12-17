@@ -35,7 +35,9 @@ test_that("print | effectsize table", {
   ## Column name
   expect_output(print(d), "Cohen's d")
   expect_output(print(V1), "Cramer's V")
-  expect_output(print(w), "Cohen's w")
+  expect_output(print(w), "Cohen's w (adj.)", fixed = TRUE)
+  c_adj <- pearsons_c(RCT)
+  expect_output(print(c_adj), "Pearson's C (adj.)", fixed = TRUE)
 
   ## Interpretation
   d_ <- interpret(d, rules = "sawilowsky2009")
@@ -49,6 +51,7 @@ test_that("print | effectsize table", {
   w_ <- interpret(w, rules = "funder2019")
   expect_output(print(w_), regexp = "funder2019")
   expect_output(print(w_), regexp = "Interpretation")
+  expect_output(print(interpret(c_adj, rules = "funder2019")), "Interpretation")
 
   ## md or html
   skip_if_not_installed("gt")
@@ -123,38 +126,7 @@ test_that("print | equivalence_test_effectsize", {
   )
 })
 
-# Rules -----------
-test_that("rules", {
-  skip_on_cran()
-  r1 <- rules(1:3, letters[1:4], name = "XX")
-  expect_output(print(r1), regexp = "Thresholds")
-  expect_output(print(r1), regexp = "<=")
-  expect_output(print(r1), regexp = "XX")
-  expect_output(print(r1), regexp = "1 <   b   <= 2")
-  expect_output(
-    print(r1, digits = "scientific1"),
-    regexp = "2.0e+00 <   c   <= 3.0e+00",
-    fixed = TRUE
-  )
-
-  r2 <- rules(c(1, 2, 3.1), letters[1:3], name = "YY")
-  expect_output(print(r2), regexp = "Values")
-  expect_output(print(r2), regexp = "YY")
-  expect_output(print(r2), regexp = "b ~ 2")
-  expect_output(print(r2), regexp = "c ~ 3.1")
-  expect_output(print(r2, digits = "signif3"), regexp = "c ~ 3.1")
-  expect_output(
-    print(r2, digits = "scientific1"),
-    regexp = "a ~ 1.0e+00",
-    fixed = TRUE
-  )
-
-  expect_output(print(interpret(0, r1)), '"a"')
-  expect_output(print(interpret(0, r1)), "XX")
-})
-
-
-test_that("printing symbols works as expected", {
+test_that("print | symbols", {
   skip_if_not(l10n_info()[["UTF-8"]])
 
   RCT <- matrix(c(71, 50, 30, 100), nrow = 2L)

@@ -472,6 +472,10 @@ test_that("BayesFactor", {
   )
   expect_equal(effectsize(bf1)[[1]], 0.143, tolerance = 0.01)
   expect_equal(effectsize(bf1, type = "OR")[[1]], 1 / 0.503, tolerance = 0.03)
+  expect_named(effectsize(bf1, type = "w")[1], "Cohens_w_adjusted")
+  expect_named(effectsize(bf1, type = "c")[1], "Pearsons_c_adjusted")
+  expect_named(effectsize(bf1, type = "w", adjust = FALSE)[1], "Cohens_w")
+  expect_named(effectsize(bf1, type = "c", adjust = FALSE)[1], "Pearsons_c")
 
   bf2 <- BayesFactor::ttestBF(
     mtcars$mpg[mtcars$am == 1],

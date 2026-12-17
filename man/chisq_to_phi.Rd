@@ -29,7 +29,7 @@ chisq_to_cohens_w(
   p,
   ci = 0.95,
   alternative = "greater",
-  adjust = FALSE,
+  adjust = TRUE,
   ...
 )
 
@@ -64,7 +64,7 @@ chisq_to_pearsons_c(
   ncol,
   ci = 0.95,
   alternative = "greater",
-  adjust = FALSE,
+  adjust = TRUE,
   ...
 )
 
@@ -78,9 +78,8 @@ phi_to_chisq(phi, n, ...)
 \item{nrow, ncol}{The number of rows/columns in the contingency table.}
 
 \item{adjust}{Should the effect size be corrected for small-sample bias?
-Defaults to \code{TRUE} for phi, Cramer's \emph{V} and Tschuprow's \emph{T}, and to
-\code{FALSE} for Cohen's \emph{w} and Pearson's \emph{C}; Advisable for small samples and
-large tables.}
+Defaults to \code{TRUE} where available. This correction is advisable for small
+samples and large tables.}
 
 \item{ci}{Confidence Interval (CI) level}
 

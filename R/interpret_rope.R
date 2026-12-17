@@ -36,8 +36,7 @@ interpret_rope <- function(rope, rules = "default", ci = 0.9) {
 
     default_rule <- rules(
       c(0, 0 + e, 1 - e, 1),
-      c("significant", "undecided", "undecided", "negligible"),
-      name = "default"
+      c("significant", "undecided", "undecided", "negligible")
     )
   } else {
     default_rule <- rules(
@@ -48,17 +47,11 @@ interpret_rope <- function(rope, rules = "default", ci = 0.9) {
         "undecided",
         "probably negligible",
         "negligible"
-      ),
-      name = "default"
+      )
     )
   }
 
-  rules <- .match.rules(
-    rules,
-    list(
-      default = default_rule
-    )
-  )
+  rules <- .match.rules(rules, c(default = default_rule))
 
   interpret(rope, rules)
 }

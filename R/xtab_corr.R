@@ -41,10 +41,9 @@
 #' - For larger tables, use `cramers_v()`
 #' - For goodness-of-fit, use `fei()`
 #'
-#' `cohens_w()` and `pearsons_c()` accept `adjust = TRUE` (default `FALSE`) to
-#' correct for small-sample bias, as `phi()`, `cramers_v()` and `tschuprows_t()`
-#' do by default. See [chisq_to_phi()] for the formula. `fei()` has no adjusted
-#' version.
+#' `cohens_w()` and `pearsons_c()` correct for small-sample bias by default, as
+#' do `phi()`, `cramers_v()` and `tschuprows_t()`. Set `adjust = FALSE` to obtain
+#' the unadjusted estimate. See [chisq_to_phi()] for the formula.
 #'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
@@ -216,7 +215,7 @@ cohens_w <- function(
   p = rep(1, length(x)),
   ci = 0.95,
   alternative = "greater",
-  adjust = FALSE,
+  adjust = TRUE,
   ...
 ) {
   alternative <- .match.alt(alternative, FALSE)
@@ -295,7 +294,7 @@ pearsons_c <- function(
   p = rep(1, length(x)),
   ci = 0.95,
   alternative = "greater",
-  adjust = FALSE,
+  adjust = TRUE,
   ...
 ) {
   alternative <- .match.alt(alternative, FALSE)

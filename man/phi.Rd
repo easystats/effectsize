@@ -28,7 +28,7 @@ cohens_w(
   p = rep(1, length(x)),
   ci = 0.95,
   alternative = "greater",
-  adjust = FALSE,
+  adjust = TRUE,
   ...
 )
 
@@ -40,7 +40,7 @@ pearsons_c(
   p = rep(1, length(x)),
   ci = 0.95,
   alternative = "greater",
-  adjust = FALSE,
+  adjust = TRUE,
   ...
 )
 }
@@ -52,9 +52,8 @@ pearsons_c(
     \code{x} is a factor, \code{y} should be a factor of the same length.}
 
 \item{adjust}{Should the effect size be corrected for small-sample bias?
-Defaults to \code{TRUE} for phi, Cramer's \emph{V} and Tschuprow's \emph{T}, and to
-\code{FALSE} for Cohen's \emph{w} and Pearson's \emph{C}; Advisable for small samples and
-large tables.}
+Defaults to \code{TRUE} where available. This correction is advisable for small
+samples and large tables.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -110,10 +109,9 @@ To summarize, for correlation-like effect sizes, we recommend:
 \item For goodness-of-fit, use \code{fei()}
 }
 
-\code{cohens_w()} and \code{pearsons_c()} accept \code{adjust = TRUE} (default \code{FALSE}) to
-correct for small-sample bias, as \code{phi()}, \code{cramers_v()} and \code{tschuprows_t()}
-do by default. See \code{\link[=chisq_to_phi]{chisq_to_phi()}} for the formula. \code{fei()} has no adjusted
-version.
+\code{cohens_w()} and \code{pearsons_c()} correct for small-sample bias by default, as
+do \code{phi()}, \code{cramers_v()} and \code{tschuprows_t()}. Set \code{adjust = FALSE} to obtain
+the unadjusted estimate. See \code{\link[=chisq_to_phi]{chisq_to_phi()}} for the formula.
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
