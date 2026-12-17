@@ -20,9 +20,9 @@
 #'   corresponding elements of `x`, or a character name of one in `data`.
 #'   Ignored if `x` is not a vector.
 #' @param blocks_on_rows Are blocks on rows (`TRUE`) or columns (`FALSE`).
-#' @param iterations The number of bootstrap replicates for computing confidence
-#'   intervals. Only applies when `ci` is not `NULL`.
-#'
+#' @param alternative Confidence interval type. `"greater"` (the default)
+#'   computes a one-sided lower bound, `"less"` computes a one-sided upper
+#'   bound, and `"two.sided"` computes both bounds.
 #'
 #' @details
 #' The rank epsilon squared and rank eta squared are appropriate for
@@ -39,12 +39,26 @@
 #' / higher agreement between raters.
 #'
 #' # Confidence (Compatibility) Intervals (CIs)
-#' Confidence intervals for \eqn{E^2_R}, \eqn{\eta^2_H}, and Kendall's *W* are
-#' estimated using the bootstrap method (using the `{boot}` package).
+#' Confidence intervals use noncentral distributions.
+#'
+#' - For \eqn{E^2_R} and \eqn{\eta^2_H}, the Kruskal-Wallis statistic \eqn{H}
+#' is treated as noncentral chi-squared with \eqn{k - 1} degrees of freedom
+#' (\eqn{k} groups).
+#' - For Kendall's *W* (\eqn{n} groups, \eqn{m} blocks),
+#' \eqn{F = (m - 1) W / (1 - W)} is treated as noncentral *F* with
+#' \eqn{df_1 = n - 1 - 2/m} and \eqn{df_2 = (m - 1) df_1} degrees of freedom
+#' (with ties, the tie-corrected *W* is used).
+#'
+#' A [simulation](https://github.com/easystats/effectsize/pull/754) compared the
+#' coverage of these intervals with the bootstrap which was originally
+#' implamented in this function. They were found to be more accurate and faster,
+#' except for two-sided intervals for Kendall's *W* in some conditions
+#' (heavy-tailed errors, large *W*, few blocks) where the upper limit was often
+#' too low. For these conditions, a warning is issued (set `verbose = FALSE` to suppress).
 #'
 #' @inheritSection rank_biserial Ties
+#' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
-#' @inheritSection effectsize_CIs Bootstrapped CIs
 #' @inheritSection print.effectsize_table Plotting with `see`
 #'
 #'
@@ -61,7 +75,6 @@
 #' rank_eta_squared(mpg ~ cyl, data = mtcars)
 #'
 #' rank_epsilon_squared(mpg ~ cyl, data = mtcars)
-#'
 #'
 #'
 #' # Kendall's W
@@ -91,10 +104,16 @@ rank_epsilon_squared <- function(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
   verbose = TRUE,
   ...
 ) {
+  # Dec 2026
+  .Deprecated_arg(
+    match.call(),
+    old = "iterations",
+    msg = "Confidence intervals use noncentral distributions."
+  )
+
   alternative <- .match.alt(alternative, FALSE)
 
   if (.is_htest_of_type(x, "Kruskal-Wallis", "Kruskal-Wallis-test")) {
@@ -102,7 +121,6 @@ rank_epsilon_squared <- function(
       x,
       type = "epsilon",
       ci = ci,
-      iterations = iterations,
       alternative = alternative
     ))
   }
@@ -121,31 +139,18 @@ rank_epsilon_squared <- function(
   out <- data.frame(rank_epsilon_squared = .repsilon(data))
 
   ## CI
-  if (
-    .test_ci(ci) &&
-      insight::check_if_installed("boot", "for estimating CIs", stop = FALSE)
-  ) {
-    out <- cbind(
-      out,
-      .boot_two_group_es(
-        data,
-        .repsilon,
-        iterations,
-        ci,
-        alternative
-      )
-    )
-    ci_method <- list(method = "percentile bootstrap", iterations = iterations)
-  } else {
-    ci_method <- alternative <- ci <- NULL
-  }
+  ci_info <- .rank_es_ci(out, data, "epsilon", ci, alternative)
+  out <- ci_info$out
+  ci <- ci_info$ci
+  alternative <- ci_info$alternative
+  ci_method <- ci_info$ci_method
 
   class(out) <- c("effectsize_table", "see_effectsize_table", class(out))
   attr(out, "ci") <- ci
   attr(out, "ci_method") <- ci_method
   attr(out, "approximate") <- FALSE
   attr(out, "alternative") <- alternative
-  return(out)
+  out
 }
 
 #' @export
@@ -156,10 +161,16 @@ rank_eta_squared <- function(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
   verbose = TRUE,
   ...
 ) {
+  # Dec 2026
+  .Deprecated_arg(
+    match.call(),
+    old = "iterations",
+    msg = "Confidence intervals use noncentral distributions."
+  )
+
   alternative <- .match.alt(alternative, FALSE)
 
   if (.is_htest_of_type(x, "Kruskal-Wallis", "Kruskal-Wallis-test")) {
@@ -167,7 +178,6 @@ rank_eta_squared <- function(
       x,
       type = "eta",
       ci = ci,
-      iterations = iterations,
       alternative = alternative
     ))
   }
@@ -185,31 +195,18 @@ rank_eta_squared <- function(
   out <- data.frame(rank_eta_squared = .reta(data))
 
   ## CI
-  if (
-    .test_ci(ci) &&
-      insight::check_if_installed("boot", "for estimating CIs", stop = FALSE)
-  ) {
-    out <- cbind(
-      out,
-      .boot_two_group_es(
-        data,
-        .reta,
-        iterations,
-        ci,
-        alternative
-      )
-    )
-    ci_method <- list(method = "percentile bootstrap", iterations = iterations)
-  } else {
-    ci_method <- alternative <- ci <- NULL
-  }
+  ci_info <- .rank_es_ci(out, data, "eta", ci, alternative)
+  out <- ci_info$out
+  ci <- ci_info$ci
+  alternative <- ci_info$alternative
+  ci_method <- ci_info$ci_method
 
   class(out) <- c("effectsize_table", "see_effectsize_table", class(out))
   attr(out, "ci") <- ci
   attr(out, "ci_method") <- ci_method
   attr(out, "approximate") <- FALSE
   attr(out, "alternative") <- alternative
-  return(out)
+  out
 }
 
 
@@ -223,17 +220,22 @@ kendalls_w <- function(
   blocks_on_rows = TRUE,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
   verbose = TRUE,
   ...
 ) {
+  # Dec 2026
+  .Deprecated_arg(
+    match.call(),
+    old = "iterations",
+    msg = "Confidence intervals use noncentral distributions."
+  )
+
   alternative <- .match.alt(alternative, FALSE)
 
   if (.is_htest_of_type(x, "Friedman", "Friedman-test")) {
     return(effectsize(
       x,
       ci = ci,
-      iterations = iterations,
       verbose = verbose,
       alternative = alternative
     ))
@@ -259,12 +261,18 @@ kendalls_w <- function(
   out <- data.frame(Kendalls_W = W)
 
   ## CI
-  if (
-    .test_ci(ci) &&
-      insight::check_if_installed("boot", "for estimating CIs", stop = FALSE)
-  ) {
-    out <- cbind(out, .kendalls_w_ci(data, ci, alternative, iterations))
-    ci_method <- list(method = "percentile bootstrap", iterations = iterations)
+  if (.test_ci(ci)) {
+    if (verbose && alternative != "greater") {
+      insight::format_warning(
+        "The upper confidence limit for Kendall's W might not be accurate (see `?kendalls_w`)."
+      )
+    }
+
+    out <- cbind(
+      out,
+      .kendalls_w_ncp_ci(W, ncol(data), nrow(data), ci, alternative)
+    )
+    ci_method <- list(method = "ncp", distribution = "F")
   } else {
     ci_method <- alternative <- ci <- NULL
   }
@@ -274,7 +282,7 @@ kendalls_w <- function(
   attr(out, "ci_method") <- ci_method
   attr(out, "approximate") <- FALSE
   attr(out, "alternative") <- alternative
-  return(out)
+  out
 }
 
 # Utils -------------------------------------------------------------------
@@ -295,7 +303,7 @@ kendalls_w <- function(
 .reta <- function(data) {
   model <- suppressWarnings(stats::kruskal.test(data$x, data$groups))
 
-  k <- nlevels(data$groups)
+  k <- unname(model$parameter) + 1
   n <- nrow(data)
   E <- model$statistic
 
@@ -310,11 +318,11 @@ kendalls_w <- function(
 
   n <- ncol(rankings) # items
   m <- nrow(rankings) # judges
-  R <- colSums(rankings)
+  rank_sums <- colSums(rankings)
 
   no_ties <- apply(rankings, 1, function(x) length(x) == insight::n_unique(x))
   if (all(no_ties)) {
-    S <- stats::var(R) * (n - 1)
+    S <- stats::var(rank_sums) * (n - 1)
     W <- (12 * S) / (m^2 * (n^3 - n))
   } else {
     if (verbose) {
@@ -343,7 +351,7 @@ kendalls_w <- function(
       sum(TTi^3 - TTi)
     }))
 
-    W <- (12 * sum(R^2) - 3 * (m^2) * n * ((n + 1)^2)) /
+    W <- (12 * sum(rank_sums^2) - 3 * (m^2) * n * ((n + 1)^2)) /
       (m^2 * (n^3 - n) - m * Tj)
   }
   W
@@ -352,59 +360,70 @@ kendalls_w <- function(
 ## CI ----
 
 #' @keywords internal
-.boot_two_group_es <- function(data, foo_es, iterations, ci, alternative, lim) {
-  ci.level <- .adjust_ci(ci, alternative)
+.rank_es_ci <- function(out, data, es, ci, alternative) {
+  if (.test_ci(ci)) {
+    out <- cbind(out, .kruskal_ncp_ci(data, es, ci, alternative))
+    ci_method <- list(method = "ncp", distribution = "chisq")
+  } else {
+    ci_method <- alternative <- ci <- NULL
+  }
+  list(out = out, ci = ci, alternative = alternative, ci_method = ci_method)
+}
 
-  boot_fun <- function(.data, .i) {
-    split(.data$x, .data$groups) <-
-      lapply(
-        split(.data$x, .data$groups),
-        function(v) {
-          if (length(v) < 2L) {
-            return(v)
-          }
-          sample(v, size = length(v), replace = TRUE)
-        }
-      )
-    foo_es(.data)
+# Kendall's W is the partial eta squared of the item effect in a two-way ANOVA
+# on within-block ranks: F = (m - 1) W / (1 - W) with n items and m blocks.
+# The F statistic is inverted with the noncentral F distribution.
+# The shipped variant (Kendall's corrected df, df1 = n - 1 - 2 / m and
+# df2 = (m - 1) df1, with W = lambda / (lambda + n m)) had the best coverage in
+# WIP/ncp_coverage/ncp_coverage.R. It still undercovers in some conditions
+# (heavy tails, high W, few blocks; two-sided intervals more than one-sided
+# ones).
+#' @keywords internal
+.kendalls_w_ncp_ci <- function(
+  W,
+  n,
+  m,
+  ci,
+  alternative
+) {
+  ci.level <- .adjust_ci(ci, alternative)
+  out <- data.frame(CI = ci, CI_low = NA_real_, CI_high = NA_real_)
+
+  if (is.finite(W) && n > 1 && m > 1) {
+    if (W >= 1) {
+      out[c("CI_low", "CI_high")] <- 1
+    } else if (n - 1 > 2 / m) {
+      df1 <- n - 1 - 2 / m
+      df2 <- (m - 1) * df1
+      f <- (m - 1) * W / (1 - W)
+      lambda <- .get_ncp_F(f, df1, df2, ci.level)
+      out[c("CI_low", "CI_high")] <- lambda / (lambda + n * m)
+    }
   }
 
-  R <- boot::boot(
-    data = data,
-    statistic = boot_fun,
-    R = iterations
-  )
-
-  bCI <- .boot_percentile_ci(R, ci.level)
-
-  out <- data.frame(
-    CI = ci,
-    CI_low = bCI[1],
-    CI_high = bCI[2]
-  )
   .limit_ci(out, alternative, 0, 1)
 }
 
+# The Kruskal-Wallis H statistic is asymptotically noncentral chi-square with
+# k - 1 degrees of freedom under local alternatives. The bounds are mapped with
+# the denominator of each point estimate (n - 1 for epsilon squared, n - k for
+# eta squared), which kept coverage at or above nominal in all conditions of
+# WIP/ncp_coverage/ncp_coverage.R.
 #' @keywords internal
-.kendalls_w_ci <- function(data, ci, alternative, iterations) {
+.kruskal_ncp_ci <- function(data, es, ci, alternative) {
   ci.level <- .adjust_ci(ci, alternative)
 
-  boot_w <- function(.data, .i) {
-    .kendalls_w(.data[.i, ], verbose = FALSE) # sample rows
-  }
+  model <- suppressWarnings(stats::kruskal.test(data$x, data$groups))
+  df_test <- unname(model$parameter)
+  n <- nrow(data)
+  lambda <- .get_ncp_chi(unname(model$statistic), df_test, ci.level)
 
-  R <- boot::boot(
-    data = data,
-    statistic = boot_w,
-    R = iterations
-  )
-
-  bCI <- .boot_percentile_ci(R, ci.level)
-
+  denominator <- if (es == "epsilon") n - 1 else n - df_test - 1
+  bounds <- if (denominator > 0) lambda / denominator else c(NA_real_, NA_real_)
   out <- data.frame(
     CI = ci,
-    CI_low = bCI[1],
-    CI_high = bCI[2]
+    CI_low = pmin(1, pmax(0, bounds[1])),
+    CI_high = pmin(1, pmax(0, bounds[2]))
   )
   .limit_ci(out, alternative, 0, 1)
 }

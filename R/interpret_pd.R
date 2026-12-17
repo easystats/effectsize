@@ -29,11 +29,10 @@
 interpret_pd <- function(pd, rules = "default", ...) {
   rules <- .match.rules(
     rules,
-    list(
+    c(
       default = rules(
         0.975,
         c("not significant", "significant"),
-        name = "default",
         right = TRUE
       ),
       makowski2019 = rules(
@@ -45,7 +44,6 @@ interpret_pd <- function(pd, rules = "default", ...) {
           "probably existing",
           "certainly existing"
         ),
-        name = "makowski2019",
         right = TRUE
       )
     )
