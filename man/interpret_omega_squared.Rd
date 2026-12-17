@@ -35,27 +35,28 @@ Interpret ANOVA Effect Sizes
 }
 \section{Rules}{
 
+Reference Thresholds:
 \itemize{
 \item field2013:
 \itemize{
-\item ES < 0.01 -> very small
-\item 0.01 <= ES < 0.06 -> small
-\item 0.06 <= ES < 0.14 -> medium
-\item ES >= 0.14 -> large
+\item ES < 0.01 → \strong{very small}
+\item 0.01 <= ES < 0.06 → \strong{small}
+\item 0.06 <= ES < 0.14 → \strong{medium}
+\item ES >= 0.14 → \strong{large}
 }
 \item cohen1992r8:
 \itemize{
-\item ES < 0.02 -> very small
-\item 0.02 <= ES < 0.13 -> small
-\item 0.13 <= ES < 0.26 -> medium
-\item ES >= 0.26 -> large
+\item ES < 0.02 → \strong{very small}
+\item 0.02 <= ES < 0.13 → \strong{small}
+\item 0.13 <= ES < 0.26 → \strong{medium}
+\item ES >= 0.26 → \strong{large}
 }
 \item cohen1992r7:
 \itemize{
-\item ES < 0.0099 -> very small
-\item 0.0099 <= ES < 0.059 -> small
-\item 0.059 <= ES < 0.14 -> medium
-\item ES >= 0.14 -> large
+\item ES < 0.0099 → \strong{very small}
+\item 0.0099 <= ES < 0.059 → \strong{small}
+\item 0.059 <= ES < 0.14 → \strong{medium}
+\item ES >= 0.14 → \strong{large}
 }
 }
 

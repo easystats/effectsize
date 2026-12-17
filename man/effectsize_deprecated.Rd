@@ -4,7 +4,6 @@
 \alias{effectsize_deprecated}
 \alias{probs_to_odds.data.frame}
 \alias{odds_to_probs.data.frame}
-\alias{print_html.rules}
 \title{Deprecated / Defunct Functions}
 \description{
 Deprecated / Defunct Functions

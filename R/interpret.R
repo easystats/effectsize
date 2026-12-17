@@ -117,6 +117,7 @@ transform.rules_list <- function(x, ...) {
   lapply(x, transform.rules, ...)
 }
 
+
 #' @rdname rules
 #' @export
 c.rules <- function(...) {
@@ -143,7 +144,10 @@ c.rules <- function(...) {
     SIMPLIFY = FALSE
   )
 
+  types <- vapply(out, .rule_type, character(1))
+
   class(out) <- c("rules_list", "list")
+  attr(out, "mixed") <- !all(types == types[1])
   out
 }
 
@@ -153,7 +157,6 @@ c.rules_list <- function(...) {
   if (!all(vapply(out, is.rules_list, logical(1)))) {
     insight::format_error("All `...` must be valid rule objects.")
   }
-  out <- unlist(out, recursive = FALSE)
   do.call(c.rules, out)
 }
 
@@ -358,7 +361,7 @@ interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
     return(NA_character_)
   }
 
-  if (length(rules$values) == length(rules$labels)) {
+  if (.rule_type(rules) == "values") {
     index <- which.min(abs(x - rules$values))
   } else {
     if (isTRUE(attr(rules, "right"))) {
@@ -374,4 +377,42 @@ interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
     }
   }
   rules$labels[index]
+}
+
+# Utils ---------------------------
+
+#' @keywords internal
+.match.rules <- function(rules, choices) {
+  if (is.rules(rules)) {
+    return(rules)
+  }
+
+  rule <- pmatch(rules, names(choices))
+
+  if (!is.character(rules) || length(rules) != 1 || is.na(rule)) {
+    insight::format_error(
+      sprintf(
+        "'rules' must be %s or an object of type 'rules'.",
+        paste0("'", names(choices), "'", collapse = ", ")
+      )
+    )
+  }
+
+  choices[[rule]]
+}
+
+
+#' @keywords internal
+.rule_type <- function(x) {
+  V <- x$values
+  L <- x$labels
+  if (length(V) == length(L)) {
+    "values"
+  } else if (length(V) == length(L) - 1) {
+    "thresholds"
+  } else {
+    insight::format_error(
+      "Invalid rule object: Length of values and labels do not match."
+    )
+  }
 }

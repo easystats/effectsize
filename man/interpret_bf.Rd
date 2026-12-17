@@ -39,21 +39,22 @@ Argument names can be partially matched.
 
 
 Rules apply to BF as ratios, so BF of 10 is as extreme as a BF of 0.1 (1/10).
+Reference Thresholds:
 \itemize{
 \item jeffreys1961:
 \itemize{
-\item BF <= 3 -> anecdotal
-\item 3 < BF <= 10 -> moderate
-\item 10 < BF <= 30 -> strong
-\item 30 < BF <= 100 -> very strong
-\item BF > 100 -> extreme
+\item BF <= 3 → \strong{anecdotal}
+\item 3 < BF <= 10 → \strong{moderate}
+\item 10 < BF <= 30 → \strong{strong}
+\item 30 < BF <= 100 → \strong{very strong}
+\item BF > 100 → \strong{extreme}
 }
 \item raftery1995:
 \itemize{
-\item BF <= 3 -> weak
-\item 3 < BF <= 20 -> positive
-\item 20 < BF <= 150 -> strong
-\item BF > 150 -> very strong
+\item BF <= 3 → \strong{weak}
+\item 3 < BF <= 20 → \strong{positive}
+\item 20 < BF <= 150 → \strong{strong}
+\item BF > 150 → \strong{very strong}
 }
 }
 

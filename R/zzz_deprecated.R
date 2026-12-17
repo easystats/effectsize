@@ -3,18 +3,10 @@
 #'
 #' @aliases probs_to_odds.data.frame
 #' @aliases odds_to_probs.data.frame
-#' @aliases print_html.rules
 #'
 #' @rdname effectsize_deprecated
 #' @name effectsize_deprecated
 NULL
-
-# December 2026 -----------------------------------------------------
-
-#' @export
-print_html.rules <- function(x, ...) {
-  .Deprecated("print_md(<rules>)", old = "print_html(<rules>)")
-}
 
 
 # July 2025 ---------------------------------------------------------------

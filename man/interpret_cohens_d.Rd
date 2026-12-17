@@ -29,37 +29,38 @@ thumb.
 
 Rules apply to equally to positive and negative \emph{d} (i.e., they are given as
 absolute values).
+Reference Thresholds:
 \itemize{
 \item cohen1988:
 \itemize{
-\item d < 0.2 -> very small
-\item 0.2 <= d < 0.5 -> small
-\item 0.5 <= d < 0.8 -> medium
-\item d >= 0.8 -> large
+\item d < 0.2 → \strong{very small}
+\item 0.2 <= d < 0.5 → \strong{small}
+\item 0.5 <= d < 0.8 → \strong{medium}
+\item d >= 0.8 → \strong{large}
 }
 \item sawilowsky2009:
 \itemize{
-\item d < 0.1 -> tiny
-\item 0.1 <= d < 0.2 -> very small
-\item 0.2 <= d < 0.5 -> small
-\item 0.5 <= d < 0.8 -> medium
-\item 0.8 <= d < 1.2 -> large
-\item 1.2 <= d < 2 -> very large
-\item d >= 2 -> huge
+\item d < 0.1 → \strong{tiny}
+\item 0.1 <= d < 0.2 → \strong{very small}
+\item 0.2 <= d < 0.5 → \strong{small}
+\item 0.5 <= d < 0.8 → \strong{medium}
+\item 0.8 <= d < 1.2 → \strong{large}
+\item 1.2 <= d < 2 → \strong{very large}
+\item d >= 2 → \strong{huge}
 }
 \item lovakov2021:
 \itemize{
-\item d < 0.15 -> very small
-\item 0.15 <= d < 0.36 -> small
-\item 0.36 <= d < 0.65 -> medium
-\item d >= 0.65 -> large
+\item d < 0.15 → \strong{very small}
+\item 0.15 <= d < 0.36 → \strong{small}
+\item 0.36 <= d < 0.65 → \strong{medium}
+\item d >= 0.65 → \strong{large}
 }
 \item gignac2016:
 \itemize{
-\item d < 0.2 -> very small
-\item 0.2 <= d < 0.41 -> small
-\item 0.41 <= d < 0.63 -> moderate
-\item d >= 0.63 -> large
+\item d < 0.2 → \strong{very small}
+\item 0.2 <= d < 0.41 → \strong{small}
+\item 0.41 <= d < 0.63 → \strong{moderate}
+\item d >= 0.63 → \strong{large}
 }
 }
 
