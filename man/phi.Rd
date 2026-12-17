@@ -26,9 +26,9 @@ cohens_w(
   x,
   y = NULL,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
-  adjust = TRUE,
   ...
 )
 
@@ -38,9 +38,9 @@ pearsons_c(
   x,
   y = NULL,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
-  adjust = TRUE,
   ...
 )
 }
@@ -52,8 +52,7 @@ pearsons_c(
     \code{x} is a factor, \code{y} should be a factor of the same length.}
 
 \item{adjust}{Should the effect size be corrected for small-sample bias?
-Defaults to \code{TRUE} where available. This correction is advisable for small
-samples and large tables.}
+Defaults to \code{TRUE}; Advisable for small samples and large tables.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -108,10 +107,6 @@ To summarize, for correlation-like effect sizes, we recommend:
 \item For larger tables, use \code{cramers_v()}
 \item For goodness-of-fit, use \code{fei()}
 }
-
-\code{cohens_w()} and \code{pearsons_c()} correct for small-sample bias by default, as
-do \code{phi()}, \code{cramers_v()} and \code{tschuprows_t()}. Set \code{adjust = FALSE} to obtain
-the unadjusted estimate. See \code{\link[=chisq_to_phi]{chisq_to_phi()}} for the formula.
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
@@ -202,9 +197,6 @@ pearsons_c(Smoking_FASD, p = c(0.015, 0.010, 0.975))
 \references{
 \itemize{
 \item Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd Ed.). New York: Routledge.
-\item Bergsma, W. (2013). A bias-correction for Cramer's V and Tschuprow's T.
-Journal of the Korean Statistical Society, 42(3), 323-328.
-\doi{10.1016/j.jkss.2012.10.002}
 \item Ben-Shachar, M.S., Patil, I., Thériault, R., Wiernik, B.M., Lüdecke, D.
 (2023). Phi, Fei, Fo, Fum: Effect Sizes for Categorical Data That Use the
 Chi‑Squared Statistic. Mathematics, 11, 1982. \doi{10.3390/math11091982}

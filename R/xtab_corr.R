@@ -41,10 +41,6 @@
 #' - For larger tables, use `cramers_v()`
 #' - For goodness-of-fit, use `fei()`
 #'
-#' `cohens_w()` and `pearsons_c()` correct for small-sample bias by default, as
-#' do `phi()`, `cramers_v()` and `tschuprows_t()`. Set `adjust = FALSE` to obtain
-#' the unadjusted estimate. See [chisq_to_phi()] for the formula.
-#'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`
@@ -101,9 +97,6 @@
 #'
 #' @references
 #' - Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd Ed.). New York: Routledge.
-#' - Bergsma, W. (2013). A bias-correction for Cramer's V and Tschuprow's T.
-#' Journal of the Korean Statistical Society, 42(3), 323-328.
-#' \doi{10.1016/j.jkss.2012.10.002}
 #' - Ben-Shachar, M.S., Patil, I., Thériault, R., Wiernik, B.M., Lüdecke, D.
 #' (2023). Phi, Fei, Fo, Fum: Effect Sizes for Categorical Data That Use the
 #' Chi‑Squared Statistic. Mathematics, 11, 1982. \doi{10.3390/math11091982}
@@ -213,9 +206,9 @@ cohens_w <- function(
   x,
   y = NULL,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
-  adjust = TRUE,
   ...
 ) {
   alternative <- .match.alt(alternative, FALSE)
@@ -292,9 +285,9 @@ pearsons_c <- function(
   x,
   y = NULL,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
-  adjust = TRUE,
   ...
 ) {
   alternative <- .match.alt(alternative, FALSE)

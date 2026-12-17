@@ -16,8 +16,7 @@
 #'   allowed (e.g., `"g"`, `"l"`, `"two"`...). See *One-Sided CIs* in
 #'   [effectsize_CIs].
 #' @param adjust Should the effect size be corrected for small-sample bias?
-#'   Defaults to `TRUE` where available. This correction is advisable for small
-#'   samples and large tables.
+#'   Defaults to `TRUE`; Advisable for small samples and large tables.
 #' @param ... Arguments passed to or from other methods.
 #'
 #' @return A data frame with the effect size(s), and confidence interval(s). See
@@ -47,15 +46,11 @@
 #'
 #' \deqn{\textrm{Pearson's } C = \sqrt{\chi^2 / (\chi^2 + n)}}{Pearson's C = sqrt(\chi^2 / (\chi^2 + n))}
 #'
-#' For versions adjusted for small-sample bias of \eqn{\phi}, \eqn{V}, and \eqn{T},
-#' see [Bergsma, 2013](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V#Bias_correction).
-#'
-#' With `adjust = TRUE`, Cohen's \eqn{w} is corrected with the same
-#' expression as \eqn{\phi}, using \eqn{df} from the test:
-#' \deqn{w_{adj} = \sqrt{\max(0, w^2 - df / (n - 1))}}{w_adj = sqrt(max(0, w^2 - df / (n - 1)))}
-#' Pearson's \eqn{C} is computed from the adjusted \eqn{w}.
-#' The correction follows from \eqn{E[\hat{\chi}^2] = df + n w^2}
-#' (Cohen, 1988; Bergsma, 2013). Fei has no adjusted version.
+#' For versions adjusted for small-sample bias of \eqn{\phi} (and Cohen's
+#' \eqn{w}), \eqn{V}, and \eqn{T}, see [Bergsma,
+#' 2013](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V#Bias_correction). An
+#' adjusted Pearson's \eqn{C} is computed from the adjusted \eqn{w} (Cohen,
+#' 1988; Bergsma, 2013).
 #'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests

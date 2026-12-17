@@ -78,8 +78,7 @@ phi_to_chisq(phi, n, ...)
 \item{nrow, ncol}{The number of rows/columns in the contingency table.}
 
 \item{adjust}{Should the effect size be corrected for small-sample bias?
-Defaults to \code{TRUE} where available. This correction is advisable for small
-samples and large tables.}
+Defaults to \code{TRUE}; Advisable for small samples and large tables.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -130,15 +129,10 @@ Where \eqn{p_E} are the expected probabilities.
 
 \deqn{\textrm{Pearson's } C = \sqrt{\chi^2 / (\chi^2 + n)}}{Pearson's C = sqrt(\chi^2 / (\chi^2 + n))}
 
-For versions adjusted for small-sample bias of \eqn{\phi}, \eqn{V}, and \eqn{T},
-see \href{https://en.wikipedia.org/wiki/Cram\%C3\%A9r\%27s_V#Bias_correction}{Bergsma, 2013}.
-
-With \code{adjust = TRUE}, Cohen's \eqn{w} is corrected with the same
-expression as \eqn{\phi}, using \eqn{df} from the test:
-\deqn{w_{adj} = \sqrt{\max(0, w^2 - df / (n - 1))}}{w_adj = sqrt(max(0, w^2 - df / (n - 1)))}
-Pearson's \eqn{C} is computed from the adjusted \eqn{w}.
-The correction follows from \eqn{E[\hat{\chi}^2] = df + n w^2}
-(Cohen, 1988; Bergsma, 2013). Fei has no adjusted version.
+For versions adjusted for small-sample bias of \eqn{\phi} (and Cohen's
+\eqn{w}), \eqn{V}, and \eqn{T}, see \href{https://en.wikipedia.org/wiki/Cram\%C3\%A9r\%27s_V#Bias_correction}{Bergsma, 2013}. An
+adjusted Pearson's \eqn{C} is computed from the adjusted \eqn{w} (Cohen,
+1988; Bergsma, 2013).
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
