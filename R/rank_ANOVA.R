@@ -23,8 +23,6 @@
 #' @param alternative Confidence interval type. `"greater"` (the default)
 #'   computes a one-sided lower bound, `"less"` computes a one-sided upper
 #'   bound, and `"two.sided"` computes both bounds.
-#' @param iterations Deprecated. This argument is ignored. Confidence intervals
-#'   use noncentral distributions.
 #'
 #' @details
 #' The rank epsilon squared and rank eta squared are appropriate for
@@ -45,26 +43,21 @@
 #'
 #' - For \eqn{E^2_R} and \eqn{\eta^2_H}, the Kruskal-Wallis statistic \eqn{H}
 #' is treated as noncentral chi-squared with \eqn{k - 1} degrees of freedom
-#' (\eqn{k} groups). The bounds \eqn{\lambda} of the noncentrality parameter
-#' are mapped to \eqn{\lambda / (N - 1)} and \eqn{\lambda / (N - k)},
-#' respectively.
+#' (\eqn{k} groups).
 #' - For Kendall's *W* (\eqn{n} groups, \eqn{m} blocks),
 #' \eqn{F = (m - 1) W / (1 - W)} is treated as noncentral *F* with
-#' \eqn{df_1 = n - 1 - 2/m} and \eqn{df_2 = (m - 1) df_1} degrees of freedom,
-#' and the bounds are mapped to \eqn{\lambda / (\lambda + n m)}. With ties, the
-#' tie-corrected *W* is used.
+#' \eqn{df_1 = n - 1 - 2/m} and \eqn{df_2 = (m - 1) df_1} degrees of freedom
+#' (with ties, the tie-corrected *W* is used).
 #'
-#' A [simulation](https://github.com/easystats/effectsize/pull/754) compared
-#' the coverage of these intervals with the bootstrap. For \eqn{E^2_R} and
-#' \eqn{\eta^2_H}, the one- and two-sided intervals were at or above the nominal
-#' level in all simulated conditions. For Kendall's *W* they fall below it in
-#' some conditions (heavy-tailed errors, large *W*, few blocks). Its upper
-#' limit is too low. The two-sided interval and `alternative = "less"`
-#' often cover less than the nominal level. The minimum two-sided coverage
-#' in the simulated conditions with at least 10 blocks was 0.53.
-#' `kendalls_w()` warns about intervals with an upper limit when `verbose = TRUE`.
+#' A [simulation](https://github.com/easystats/effectsize/pull/754) compared the
+#' coverage of these intervals with the bootstrap which was originally
+#' implamented in this function. They were found to be more accurate and faster,
+#' except for two-sided intervals for Kendall's *W* in some conditions
+#' (heavy-tailed errors, large *W*, few blocks) where the upper limit was often
+#' too low. For these conditions, a warning is issued (set `verbose = FALSE` to suppress).
 #'
 #' @inheritSection rank_biserial Ties
+#' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`
 #'
@@ -111,16 +104,17 @@ rank_epsilon_squared <- function(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = NULL,
   verbose = TRUE,
   ...
 ) {
+  # Dec 2026
+  .Deprecated_arg(
+    match.call(),
+    old = "iterations",
+    msg = "Confidence intervals use noncentral distributions."
+  )
+
   alternative <- .match.alt(alternative, FALSE)
-  if (!missing(iterations)) {
-    insight::format_warning(
-      "`iterations` is deprecated and ignored. Confidence intervals use noncentral distributions."
-    )
-  }
 
   if (.is_htest_of_type(x, "Kruskal-Wallis", "Kruskal-Wallis-test")) {
     return(effectsize(
@@ -167,16 +161,17 @@ rank_eta_squared <- function(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = NULL,
   verbose = TRUE,
   ...
 ) {
+  # Dec 2026
+  .Deprecated_arg(
+    match.call(),
+    old = "iterations",
+    msg = "Confidence intervals use noncentral distributions."
+  )
+
   alternative <- .match.alt(alternative, FALSE)
-  if (!missing(iterations)) {
-    insight::format_warning(
-      "`iterations` is deprecated and ignored. Confidence intervals use noncentral distributions."
-    )
-  }
 
   if (.is_htest_of_type(x, "Kruskal-Wallis", "Kruskal-Wallis-test")) {
     return(effectsize(
@@ -225,16 +220,17 @@ kendalls_w <- function(
   blocks_on_rows = TRUE,
   ci = 0.95,
   alternative = "greater",
-  iterations = NULL,
   verbose = TRUE,
   ...
 ) {
+  # Dec 2026
+  .Deprecated_arg(
+    match.call(),
+    old = "iterations",
+    msg = "Confidence intervals use noncentral distributions."
+  )
+
   alternative <- .match.alt(alternative, FALSE)
-  if (!missing(iterations)) {
-    insight::format_warning(
-      "`iterations` is deprecated and ignored. Confidence intervals use noncentral distributions."
-    )
-  }
 
   if (.is_htest_of_type(x, "Friedman", "Friedman-test")) {
     return(effectsize(
@@ -268,11 +264,14 @@ kendalls_w <- function(
   if (.test_ci(ci)) {
     if (verbose && alternative != "greater") {
       insight::format_warning(
-        "The upper confidence limit for Kendall's W fell below the target coverage in simulations (see `?kendalls_w`).",
-        'Prefer the one-sided lower confidence limit (`alternative = "greater"`).'
+        "The upper confidence limit for Kendall's W might not be accurate (see `?kendalls_w`)."
       )
     }
-    out <- cbind(out, .kendalls_w_ncp_ci(W, ncol(data), nrow(data), ci, alternative))
+
+    out <- cbind(
+      out,
+      .kendalls_w_ncp_ci(W, ncol(data), nrow(data), ci, alternative)
+    )
     ci_method <- list(method = "ncp", distribution = "F")
   } else {
     ci_method <- alternative <- ci <- NULL

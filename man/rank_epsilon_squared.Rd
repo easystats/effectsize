@@ -12,7 +12,6 @@ rank_epsilon_squared(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = NULL,
   verbose = TRUE,
   ...
 )
@@ -23,7 +22,6 @@ rank_eta_squared(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = NULL,
   verbose = TRUE,
   ...
 )
@@ -36,7 +34,6 @@ kendalls_w(
   blocks_on_rows = TRUE,
   ci = 0.95,
   alternative = "greater",
-  iterations = NULL,
   verbose = TRUE,
   ...
 )
@@ -68,9 +65,6 @@ Ignored if \code{x} is not a vector.}
 \item{alternative}{Confidence interval type. \code{"greater"} (the default)
 computes a one-sided lower bound, \code{"less"} computes a one-sided upper
 bound, and \code{"two.sided"} computes both bounds.}
-
-\item{iterations}{Deprecated. This argument is ignored. Confidence intervals
-use noncentral distributions.}
 
 \item{verbose}{Toggle warnings and messages on or off.}
 
@@ -107,25 +101,33 @@ Confidence intervals use noncentral distributions.
 \itemize{
 \item For \eqn{E^2_R} and \eqn{\eta^2_H}, the Kruskal-Wallis statistic \eqn{H}
 is treated as noncentral chi-squared with \eqn{k - 1} degrees of freedom
-(\eqn{k} groups). The bounds \eqn{\lambda} of the noncentrality parameter
-are mapped to \eqn{\lambda / (N - 1)} and \eqn{\lambda / (N - k)},
-respectively.
+(\eqn{k} groups).
 \item For Kendall's \emph{W} (\eqn{n} groups, \eqn{m} blocks),
 \eqn{F = (m - 1) W / (1 - W)} is treated as noncentral \emph{F} with
-\eqn{df_1 = n - 1 - 2/m} and \eqn{df_2 = (m - 1) df_1} degrees of freedom,
-and the bounds are mapped to \eqn{\lambda / (\lambda + n m)}. With ties, the
-tie-corrected \emph{W} is used.
+\eqn{df_1 = n - 1 - 2/m} and \eqn{df_2 = (m - 1) df_1} degrees of freedom
+(with ties, the tie-corrected \emph{W} is used).
 }
 
-A \href{https://github.com/easystats/effectsize/pull/754}{simulation} compared
-the coverage of these intervals with the bootstrap. For \eqn{E^2_R} and
-\eqn{\eta^2_H}, the one- and two-sided intervals were at or above the nominal
-level in all simulated conditions. For Kendall's \emph{W} they fall below it in
-some conditions (heavy-tailed errors, large \emph{W}, few blocks). Its upper
-limit is too low. The two-sided interval and \code{alternative = "less"}
-often cover less than the nominal level. The minimum two-sided coverage
-in the simulated conditions with at least 10 blocks was 0.53.
-\code{kendalls_w()} warns about intervals with an upper limit when \code{verbose = TRUE}.
+A \href{https://github.com/easystats/effectsize/pull/754}{simulation} compared the
+coverage of these intervals with the bootstrap which was originally
+implamented in this function. They were found to be more accurate and faster,
+except for two-sided intervals for Kendall's \emph{W} in some conditions
+(heavy-tailed errors, large \emph{W}, few blocks) where the upper limit was often
+too low. For these conditions, a warning is issued (set \code{verbose = FALSE} to suppress).
+
+Unless stated otherwise, confidence (compatibility) intervals (CIs) are
+estimated using the noncentrality parameter method (also called the "pivot
+method"). This method finds the noncentrality parameter ("\emph{ncp}") of a
+noncentral \emph{t}, \emph{F}, or \eqn{\chi^2} distribution that places the observed
+\emph{t}, \emph{F}, or \eqn{\chi^2} test statistic at the desired probability point of
+the distribution. For example, if the observed \emph{t} statistic is 2.0, with 50
+degrees of freedom, for which cumulative noncentral \emph{t} distribution is \emph{t} =
+2.0 the .025 quantile (answer: the noncentral \emph{t} distribution with \emph{ncp} =
+.04)? After estimating these confidence bounds on the \emph{ncp}, they are
+converted into the effect size metric to obtain a confidence interval for the
+effect size (Steiger, 2004).
+\cr\cr
+For additional details on estimation and troubleshooting, see \link{effectsize_CIs}.
 }
 
 \section{Ties}{

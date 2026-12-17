@@ -426,7 +426,10 @@ test_that("kendalls_w uses the tie-corrected point estimate in its interval", {
   expect_equal(W_ncp[[1]], W, tolerance = 1e-10)
   expect_lte(W_ncp$CI_low, W)
 
-  expect_identical(kendalls_w(matrix(c(1, 2, 3, 1, 2, 3), 2, byrow = TRUE))$CI_low, 1)
+  expect_identical(
+    kendalls_w(matrix(c(1, 2, 3, 1, 2, 3), 2, byrow = TRUE))$CI_low,
+    1
+  )
 })
 
 test_that("rank epsilon and eta squared use the noncentral chi-squared pivot", {
@@ -452,7 +455,11 @@ test_that("rank epsilon and eta squared use the noncentral chi-squared pivot", {
     data = mtcars,
     alternative = "two.sided"
   )
-  expect_equal(E2$CI_high, min(1, .get_ncp_chi(H, k - 1, 0.95)[2] / (n - 1)), tolerance = 1e-10)
+  expect_equal(
+    E2$CI_high,
+    min(1, .get_ncp_chi(H, k - 1, 0.95)[2] / (n - 1)),
+    tolerance = 1e-10
+  )
 })
 
 
@@ -465,15 +472,17 @@ test_that("rank CIs no longer consume randomness or use iterations", {
   expect_identical(.Random.seed, seed)
 
   expect_warning(
-    expect_identical(rank_epsilon_squared(mpg ~ cyl, data = mtcars, iterations = 10), E),
+    expect_identical(
+      rank_epsilon_squared(mpg ~ cyl, data = mtcars, iterations = 10),
+      E
+    ),
     "iterations.*deprecated"
   )
   expect_warning(
-    expect_identical(rank_eta_squared(mpg ~ cyl, NULL, mtcars, 0.95, "greater", 10), H),
-    "iterations.*deprecated"
-  )
-  expect_warning(
-    expect_identical(kendalls_w(rbind(c(1, 2, 3), c(3, 2, 1), c(1, 2, 3)), iterations = 10), W),
+    expect_identical(
+      kendalls_w(rbind(c(1, 2, 3), c(3, 2, 1), c(1, 2, 3)), iterations = 10),
+      W
+    ),
     "iterations.*deprecated"
   )
 })
