@@ -10,10 +10,8 @@ test_that("cohens_q", {
   expect_equal(q$CI_low, -0.02933, tolerance = 1e-3)
   expect_equal(q$CI_high, 0.50890, tolerance = 1e-3)
 
-  # equals the z statistic of psych::r.test() (independent implementation)
-  skip_if_not_installed("psych")
-  z <- psych::r.test(n = 100, r12 = 0.5, r34 = 0.3, n2 = 120)$z
-  expect_equal(q$Cohens_q / se, z, tolerance = 1e-6)
+  # Reference z from psych 2.6.9: r.test(n = 100, r12 = 0.5, r34 = 0.3, n2 = 120).
+  expect_equal(q$Cohens_q / se, 1.746210971790884, tolerance = 1e-6)
 })
 
 test_that("cohens_q: arguments", {
