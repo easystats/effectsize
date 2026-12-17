@@ -390,6 +390,8 @@ test_that("htest | rank", {
     ignore_attr = TRUE
   )
   expect_equal(rank_epsilon_squared(kt)[[1]], E, ignore_attr = TRUE)
+  expect_identical(rank_epsilon_squared(kt), rank_epsilon_squared(list(X, Y, Z)))
+  expect_identical(rank_eta_squared(kt), rank_eta_squared(list(X, Y, Z)))
 })
 
 test_that("htest | Get args from htest (t.test)", {

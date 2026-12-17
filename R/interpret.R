@@ -113,8 +113,8 @@ transform.rules <- function(
 }
 
 #' @export
-transform.rules_list <- function(x, ...) {
-  lapply(x, transform.rules, ...)
+transform.rules_list <- function(`_data`, ...) {
+  lapply(`_data`, transform.rules, ...)
 }
 
 
@@ -322,6 +322,9 @@ interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
 
     ## xtab dep
     Cohens_g = interpret_cohens_g(value, rules = rules),
+
+    ## difference between correlations
+    Cohens_q = interpret_cohens_q(value, rules = rules),
 
     ## anova
     Eta2 = ,
