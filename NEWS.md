@@ -2,7 +2,7 @@
 
 ## New features
 
-- `omega_squared()` gains a `generalized` argument for generalized Omega squared (Olejnik & Algina, 2003) in fixed-effects between-subjects designs (#42). No CIs are returned for it.
+- `omega_squared()` gains a `generalized` argument for generalized Omega squared (Olejnik & Algina, 2003) in fixed-effects between-subjects designs (#42).
 - New functions for working with `rules`:
   - `transform()` method for rules (and lists of rules), allowing to applied transformed rules.
   - New `rules_list` class for lists of rules `c(rule1, rules2, ...)`.
@@ -15,9 +15,11 @@
 ## Breaking Changes
 
 - `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
+- Generalized indices (`eta_squared(generalized = )`, `omega_squared(generalized = )`) have `NA` CI bounds, with a warning. The non-central *F* distribution of an effect's *F* test does not determine generalized indices, so the previous CIs of generalized Eta squared did not have their nominal coverage. In one-way between-subjects designs, where generalized indices equal the non-generalized ones, the non-generalized index is returned with its CI (#42).
 
 ## Bug fixes
 
+- ANOVA effect sizes of multivariate (`maov`, `mlm`) models keep the `ci`, `alternative` and `generalized` attributes, so their printed footers are complete.
 - Common language effect sizes now use consistent classes for plotting with `see` (#709).
 - Confidence bounds based on the noncentral *F* and chi-squared distributions are computed exactly; CIs of `F_to_eta2()` and related functions (e.g., `eta_squared()`), and of `chisq_to_phi()` and related functions (e.g., `cramers_v()`) can shift slightly.
 - Improved compatibility with R 4.0 (#739)

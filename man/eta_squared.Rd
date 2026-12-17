@@ -89,7 +89,8 @@ manipulated). (For \code{afex_aov} models, when \code{TRUE}, the observed variab
 are extracted automatically from the fitted model, if they were provided
 during fitting.) Generalized Omega Squared is only available for
 fixed-effects between-subjects designs (\code{aov}/\code{lm} models and ANOVA tables
-with sums of squares), and is returned without CIs. See details.}
+with sums of squares). CIs are not available for generalized indices. See
+details.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -205,11 +206,16 @@ repeated-measures (\code{aovlist}) designs, an error is raised. For ANOVA tables
 without sums of squares, a warning is given and the non-generalized
 estimate is returned.
 \cr\cr
-Olejnik and Algina (2003) give no CI for generalized Omega Squared. The
-non-central \emph{F} method used for the other indices does not apply to it, so
-\code{ci} is ignored (with a message) when \code{generalized} is used with
-\code{omega_squared()}. Generalized Epsilon Squared is not implemented, because
-no published formula exists.
+CIs are computed by inverting the non-central \emph{F} distribution of the
+effect's \emph{F} test. Its noncentrality parameter determines the partial
+indices. The denominators of generalized indices also contain the variance
+of observed factors and of subjects, which this parameter does not
+determine. Therefore, CI bounds are \code{NA} for generalized indices (with a
+warning). In one-way between-subjects designs, the generalized index equals
+the non-partial index, which is returned with its CI. In between-subjects
+designs without observed variables, generalized indices equal partial
+indices, so \code{partial = TRUE} gives the same estimates with CIs. Generalized
+Epsilon Squared is not implemented, because no published formula exists.
 }
 
 \subsection{Cohen's f}{

@@ -22,7 +22,8 @@
 #'   are extracted automatically from the fitted model, if they were provided
 #'   during fitting.) Generalized Omega Squared is only available for
 #'   fixed-effects between-subjects designs (`aov`/`lm` models and ANOVA tables
-#'   with sums of squares), and is returned without CIs. See details.
+#'   with sums of squares). CIs are not available for generalized indices. See
+#'   details.
 #' @param verbose Toggle warnings and messages on or off.
 #' @inheritParams chisq_to_phi
 #' @param ... Arguments passed to or from other methods.
@@ -95,11 +96,16 @@
 #' without sums of squares, a warning is given and the non-generalized
 #' estimate is returned.
 #' \cr\cr
-#' Olejnik and Algina (2003) give no CI for generalized Omega Squared. The
-#' non-central *F* method used for the other indices does not apply to it, so
-#' `ci` is ignored (with a message) when `generalized` is used with
-#' `omega_squared()`. Generalized Epsilon Squared is not implemented, because
-#' no published formula exists.
+#' CIs are computed by inverting the non-central *F* distribution of the
+#' effect's *F* test. Its noncentrality parameter determines the partial
+#' indices. The denominators of generalized indices also contain the variance
+#' of observed factors and of subjects, which this parameter does not
+#' determine. Therefore, CI bounds are `NA` for generalized indices (with a
+#' warning). In one-way between-subjects designs, the generalized index equals
+#' the non-partial index, which is returned with its CI. In between-subjects
+#' designs without observed variables, generalized indices equal partial
+#' indices, so `partial = TRUE` gives the same estimates with CIs. Generalized
+#' Epsilon Squared is not implemented, because no published formula exists.
 #'
 #' ## Cohen's f
 #' Cohen's f can take on values between zero, when the population means are all
@@ -269,6 +275,7 @@ eta_squared <- function(
   }
   attr(out, "approximate") <- isTRUE(attr(out, "approximate", exact = TRUE))
   .warn_type1(out, verbose)
+  .warn_generalized_ci(out, verbose)
   return(out)
 }
 
@@ -305,6 +312,7 @@ omega_squared <- function(
   }
   attr(out, "approximate") <- isTRUE(attr(out, "approximate", exact = TRUE))
   .warn_type1(out, verbose)
+  .warn_generalized_ci(out, verbose)
   return(out)
 }
 
@@ -517,6 +525,10 @@ cohens_f_squared <- function(
   verbose = TRUE
 ) {
   type <- match.arg(type)
+  if (type == "epsilon") {
+    # Generalized Epsilon Squared is not implemented.
+    generalized <- FALSE
+  }
   aov_table <- as.data.frame(aov_table)
 
   # Clean up data ---
@@ -570,10 +582,8 @@ cohens_f_squared <- function(
       )
     }
     partial <- FALSE
+    generalized <- FALSE
     anova_type <- NA
-    if (type == "omega") {
-      generalized <- FALSE
-    }
   }
 
   # Estimate effect size ---
@@ -635,16 +645,11 @@ cohens_f_squared <- function(
   out <- aov_table
 
   # Add CIs ---
-  if (!is.null(ci) && "Omega2_generalized" %in% colnames(out)) {
-    # no published CI for generalized omega squared
-    if (verbose) {
-      insight::format_alert(
-        "No CI is available for generalized Omega squared. `ci` is ignored."
-      )
-    }
-    ci <- NULL
+  if (is.null(ci)) {
     alternative <- NULL
-  } else if (is.null(ci)) {
+  } else if (isTRUE(generalized) || is.character(generalized)) {
+    # The noncentrality of the F test does not determine generalized indices.
+    out[c("CI", "CI_low", "CI_high")] <- list(ci, NA_real_, NA_real_)
     alternative <- NULL
   } else {
     # based on MBESS::ci.R2
@@ -710,6 +715,10 @@ cohens_f_squared <- function(
   verbose = TRUE
 ) {
   type <- match.arg(type)
+  if (type == "epsilon") {
+    # Generalized Epsilon Squared is not implemented.
+    generalized <- FALSE
+  }
   aov_table <- as.data.frame(aov_table)
 
   # Clean up data ---
@@ -818,7 +827,13 @@ cohens_f_squared <- function(
   out <- aov_table
 
   # Add CIs ---
-  if (!is.null(ci)) {
+  if (is.null(ci)) {
+    alternative <- NULL
+  } else if (isTRUE(generalized) || is.character(generalized)) {
+    # The noncentrality of the F test does not determine generalized indices.
+    out[c("CI", "CI_low", "CI_high")] <- list(ci, NA_real_, NA_real_)
+    alternative <- NULL
+  } else {
     # based on MBESS::ci.R2
     ES <- pmax(0, out[[ncol(out)]])
     f <- (ES / out$df) / ((1 - ES) / df_residuals)
@@ -834,8 +849,6 @@ cohens_f_squared <- function(
       )[-1]
 
     out[c("CI", "CI_low", "CI_high")] <- CI_tab[c("CI", "CI_low", "CI_high")]
-  } else {
-    alternative <- NULL
   }
 
   # Clean up output ---
@@ -1165,6 +1178,22 @@ cohens_f_squared <- function(
 
 
 # Utils -------------------------------------------------------------------
+
+#' @keywords internal
+.warn_generalized_ci <- function(out, verbose = TRUE) {
+  generalized <- attr(out, "generalized", exact = TRUE)
+  if (
+    isTRUE(verbose) &&
+      (isTRUE(generalized) || is.character(generalized)) &&
+      "CI" %in% colnames(out)
+  ) {
+    insight::format_warning(
+      "CIs are not available for generalized effect sizes; CI bounds are `NA`.",
+      "See the section 'Generalized Eta and Omega Squared' in `?eta_squared`."
+    )
+  }
+  invisible()
+}
 
 #' @keywords internal
 .observed_terms <- function(terms, generalized) {
