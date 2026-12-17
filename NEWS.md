@@ -9,6 +9,7 @@
 - `t_to_d()` gains `n1` and `n2` arguments (independent group sizes) to compute Cohen's *d* as from `t` statistic (#212).
 - `rank_biserial()` gains a `zeros` for one sample and paired samples cases. Set `zeros = "pratt"` to keep zero differences (Pratt, 1959) instead of dropping them (#502).
 - `eta_squared()` and related ANOVA effect sizes warn when effect sizes are based on Type I (sequential) sums of squares for models with more than one term (#526). Use `verbose = FALSE` to silence the warning.
+- `kendalls_w()`, `rank_epsilon_squared()` and `rank_eta_squared()` compute confidence intervals from noncentral distributions (#493, #494). The `iterations` argument is deprecated and ignored.
 
 ## Breaking Changes
 
@@ -26,7 +27,7 @@
 - `glass_delta(paired = TRUE)` gives an informative error instead of failing with a duplicated-argument error (#740).
 - `interpret()` and `interpret_*()` functions return `NA` for `NA` input (#740).
 - `rank_biserial(x, y, paired = TRUE)` gives the same CIs as `rank_biserial(x - y)` (#716)
-- Effect sizes that rely on bootstrap for confidence intervals (e.g., `rank_epsilon_squared()`, and the non-parametric CLESs) no longer error or drop the CI columns when all bootstrap estimates are equal or all are `NA` (easystats/report#454).
+- Effect sizes that rely on bootstrap for confidence intervals (e.g., non-parametric common language effect sizes) no longer error or drop the CI columns when all bootstrap estimates are equal or all are `NA` (easystats/report#454).
 - `effectsize()` for `kruskal.test(x, g)` no longer fails with a numeric `g`.
 - `cohens_u2()`, `cohens_u3()` and `p_overlap()` with `parametric = FALSE` compute one sided CIs with the adjusted confidence level and store `alternative` and `mu` in the output.
 
