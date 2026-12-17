@@ -49,8 +49,8 @@
 #' For versions adjusted for small-sample bias of \eqn{\phi} (and Cohen's
 #' \eqn{w}), \eqn{V}, and \eqn{T}, see [Bergsma,
 #' 2013](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V#Bias_correction). An
-#' adjusted Pearson's \eqn{C} is computed from the adjusted \eqn{w} (Cohen,
-#' 1988; Bergsma, 2013).
+#' adjusted Pearson's \eqn{C} and an adjusted \eqn{Fei} are computed from the
+#' adjusted \eqn{w} (Cohen, 1988; Bergsma, 2013).
 #'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
@@ -314,6 +314,7 @@ chisq_to_fei <- function(
   p,
   ci = 0.95,
   alternative = "greater",
+  adjust = TRUE,
   ...
 ) {
   if (!missing(nrow) && !missing(ncol)) {
@@ -331,6 +332,7 @@ chisq_to_fei <- function(
     n,
     nrow,
     ncol,
+    adjust = adjust,
     ci = ci,
     alternative = alternative,
     ...
@@ -340,7 +342,7 @@ chisq_to_fei <- function(
   p <- p / sum(p)
   to_convert <- grepl("^(phi|CI_)", colnames(res))
   res[to_convert] <- lapply(res[to_convert], w_to_fei, p = p)
-  colnames(res)[1] <- "Fei"
+  colnames(res)[1] <- gsub("phi", "Fei", colnames(res)[1], fixed = TRUE)
 
   if ("CI" %in% colnames(res)) {
     if (attr(res, "alternative") == "greater") {

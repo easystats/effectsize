@@ -12,7 +12,7 @@
 
 ## Breaking changes
 
-- `cohens_w()`, `pearsons_c()`, `chisq_to_cohens_w()` and `chisq_to_pearsons_c()` now adjust for small-sample bias by default. Set `adjust = FALSE` to retain the unadjusted values and column names (#588).
+- `cohens_w()`, `pearsons_c()`, `fei()`, `chisq_to_cohens_w()`, `chisq_to_pearsons_c()` and `chisq_to_fei()` now adjust for small-sample bias by default. Set `adjust = FALSE` to retain the unadjusted values and column names (#588).
 
 ## Bug fixes
 

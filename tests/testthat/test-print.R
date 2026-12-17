@@ -52,6 +52,9 @@ test_that("print | effectsize table", {
   expect_output(print(w_), regexp = "funder2019")
   expect_output(print(w_), regexp = "Interpretation")
   expect_output(print(interpret(c_adj, rules = "funder2019")), "Interpretation")
+  fei_adj <- fei(c(30, 20, 50), p = c(0.2, 0.3, 0.5))
+  expect_output(print(fei_adj), "Fei (adj.)", fixed = TRUE)
+  expect_output(print(interpret(fei_adj, rules = "funder2019")), "Interpretation")
 
   ## md or html
   skip_if_not_installed("gt")

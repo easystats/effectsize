@@ -28,6 +28,7 @@ es_info <- tibble::tribble(
   "Pearsons_c"               , "Pearson's C"            , NA                           , "onetail"  ,  0   , 1   , 0     ,
   "Pearsons_c_adjusted"      , "Pearson's C (adj.)"     , NA                           , "onetail"  ,  0   , 1   , 0     ,
   "Fei"                      , "Fei"                    , "\u05E4\u200E"               , "onetail"  ,  0   , 1   , 0     ,
+  "Fei_adjusted"             , "Fei (adj.)"             , "\u05E4\u200E (adj.)"        , "onetail"  ,  0   , 1   , 0     ,
 
   ## xtab 2x2
   "Cohens_h"                 , "Cohen's h"              , NA                           , "twotail"  , -pi  , pi  , 0     ,

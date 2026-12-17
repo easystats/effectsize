@@ -195,6 +195,8 @@ test_that("Chisq-test", {
     Fei <- fei(observed.dfc, p = expected.dfc)
   )
   expect_equal(fei(x), Fei)
+  expect_named(Fei[1], "Fei_adjusted")
+  expect_named(effectsize(x, type = "fei", adjust = FALSE)[1], "Fei")
 })
 
 test_that("cor.test / other", {

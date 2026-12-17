@@ -109,7 +109,7 @@ test_that("goodness of fit", {
   w2 <- cohens_w(table(mtcars$cyl), p = c(0.8, 0.1, 0.1), adjust = FALSE)
 
   Fei1 <- fei(table(mtcars$cyl), p = c(0.34375, 0.21875, 0.43750))
-  Fei2 <- fei(table(mtcars$cyl), p = c(0.8, 0.1, 0.1))
+  Fei2 <- fei(table(mtcars$cyl), p = c(0.8, 0.1, 0.1), adjust = FALSE)
 
   expect_equal(w1[[1]], 0, tolerance = 1e-4)
   expect_lt(w1[[1]], w2[[1]])
@@ -336,4 +336,40 @@ test_that("cohens_w() and pearsons_c() adjust for small-sample bias by default",
     w_ref,
     tolerance = 1e-10
   )
+})
+
+test_that("fei() adjusts for small-sample bias by default", {
+  # w_adj^2 = max(0, w^2 - df / (n - 1)); Fei = w / sqrt(1 / min(p) - 1)
+  data("Smoking_FASD")
+  p <- c(0.015, 0.010, 0.975)
+  chi <- chisq.test(Smoking_FASD, p = p)
+  n <- sum(Smoking_FASD)
+  w_ref <- sqrt(max(0, unname(chi$statistic) / n - 2 / (n - 1)))
+  fei_ref <- w_ref / sqrt(1 / min(p) - 1)
+
+  Fei <- fei(Smoking_FASD, p = p)
+  expect_equal(Fei[[1]], fei_ref, tolerance = 1e-10)
+  expect_identical(colnames(Fei)[1], "Fei_adjusted")
+  expect_equal(fei(Smoking_FASD, p = p, ci = NULL)[[1]], fei_ref, tolerance = 1e-10)
+  expect_equal(effectsize(chi, type = "fei")[[1]], fei_ref, tolerance = 1e-10)
+
+  Fei_raw <- fei(Smoking_FASD, p = p, adjust = FALSE)
+  expect_identical(colnames(Fei_raw)[1], "Fei")
+  expect_lt(Fei[[1]], Fei_raw[[1]])
+  expect_lte(Fei$CI_low, Fei_raw$CI_low)
+  expect_identical(Fei$CI_high, 1)
+
+  converted <- chisq_to_fei(
+    unname(chi$statistic),
+    n = n,
+    nrow = 3,
+    ncol = 1,
+    p = p
+  )
+  expect_equal(converted, Fei, ignore_attr = TRUE)
+
+  # bounded in [0, 1] when the correction exceeds the estimate
+  Fei0 <- fei(table(mtcars$cyl), p = c(0.34375, 0.21875, 0.43750))
+  expect_identical(Fei0[[1]], 0)
+  expect_gte(Fei0$CI_low, 0)
 })

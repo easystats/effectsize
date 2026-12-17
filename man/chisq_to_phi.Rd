@@ -55,7 +55,17 @@ chisq_to_tschuprows_t(
   ...
 )
 
-chisq_to_fei(chisq, n, nrow, ncol, p, ci = 0.95, alternative = "greater", ...)
+chisq_to_fei(
+  chisq,
+  n,
+  nrow,
+  ncol,
+  p,
+  ci = 0.95,
+  alternative = "greater",
+  adjust = TRUE,
+  ...
+)
 
 chisq_to_pearsons_c(
   chisq,
@@ -131,8 +141,8 @@ Where \eqn{p_E} are the expected probabilities.
 
 For versions adjusted for small-sample bias of \eqn{\phi} (and Cohen's
 \eqn{w}), \eqn{V}, and \eqn{T}, see \href{https://en.wikipedia.org/wiki/Cram\%C3\%A9r\%27s_V#Bias_correction}{Bergsma, 2013}. An
-adjusted Pearson's \eqn{C} is computed from the adjusted \eqn{w} (Cohen,
-1988; Bergsma, 2013).
+adjusted Pearson's \eqn{C} and an adjusted \eqn{Fei} are computed from the
+adjusted \eqn{w} (Cohen, 1988; Bergsma, 2013).
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are

@@ -309,7 +309,8 @@ interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
     Cohens_w_adjusted = ,
     Tschuprows_t = ,
     Tschuprows_t_adjusted = ,
-    Fei = interpret_fei(value, rules = rules),
+    Fei = ,
+    Fei_adjusted = interpret_fei(value, rules = rules),
 
     ## xtab 2x2
     Cohens_h = interpret_cohens_d(value, rules = rules),
