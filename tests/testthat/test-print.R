@@ -35,7 +35,9 @@ test_that("print | effectsize table", {
   ## Column name
   expect_output(print(d), "Cohen's d")
   expect_output(print(V1), "Cramer's V")
-  expect_output(print(w), "Cohen's w")
+  expect_output(print(w), "Cohen's w (adj.)", fixed = TRUE)
+  c_adj <- pearsons_c(RCT)
+  expect_output(print(c_adj), "Pearson's C (adj.)", fixed = TRUE)
 
   ## Interpretation
   d_ <- interpret(d, rules = "sawilowsky2009")
@@ -49,6 +51,10 @@ test_that("print | effectsize table", {
   w_ <- interpret(w, rules = "funder2019")
   expect_output(print(w_), regexp = "funder2019")
   expect_output(print(w_), regexp = "Interpretation")
+  expect_output(print(interpret(c_adj, rules = "funder2019")), "Interpretation")
+  fei_adj <- fei(c(30, 20, 50), p = c(0.2, 0.3, 0.5))
+  expect_output(print(fei_adj), "Fei (adj.)", fixed = TRUE)
+  expect_output(print(interpret(fei_adj, rules = "funder2019")), "Interpretation")
 
   ## md or html
   skip_if_not_installed("gt")

@@ -16,6 +16,10 @@
 
 - `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
 
+## Breaking changes
+
+- `cohens_w()`, `pearsons_c()`, `fei()`, `chisq_to_cohens_w()`, `chisq_to_pearsons_c()` and `chisq_to_fei()` now adjust for small-sample bias by default. Set `adjust = FALSE` to retain the unadjusted values and column names (#588).
+
 ## Bug fixes
 
 - Common language effect sizes now use consistent classes for plotting with `see` (#709).

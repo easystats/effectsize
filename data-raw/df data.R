@@ -1,6 +1,7 @@
 # screening_test ------------------------------------------------------------
 
 set.seed(12324)
+# fmt: skip
 screening_test <- matrix(c(
   794, 150,
   86, 570
@@ -19,13 +20,17 @@ screening_test <- data.frame(
 i <- sample.int(1600, size = 800)
 screening_test$Diagnosis[i] <- screening_test$Test1[i]
 screening_test$Diagnosis[-i] <- screening_test$Test2[-i]
-screening_test$Diagnosis <- factor(screening_test$Diagnosis, labels = c("Neg", "Pos"))
+screening_test$Diagnosis <- factor(
+  screening_test$Diagnosis,
+  labels = c("Neg", "Pos")
+)
 
 save(screening_test, file = "data/screening_test.rdata")
 
 
 # Hardly ------------------------------------------------------------------
 
+# fmt: skip
 hardlyworking <- data.frame(
   salary = c(
     19744.65, 11301.95, 20635.62, 23047.16,
@@ -250,8 +255,10 @@ save(hardlyworking, file = "data/hardlyworking.rdata")
 
 # rouder2016 --------------------------------------------------------------
 
-rouder2016 <- read.table("data-raw/effectSizePuzzler.txt",
-  header = TRUE, stringsAsFactors = FALSE
+rouder2016 <- read.table(
+  "data-raw/effectSizePuzzler.txt",
+  header = TRUE,
+  stringsAsFactors = FALSE
 )
 rouder2016[["id"]] <- factor(rouder2016[["id"]])
 rouder2016[["cond"]] <- factor(rouder2016[["cond"]])
@@ -260,13 +267,13 @@ save(rouder2016, file = "data/rouder2016.rdata")
 
 # styler: on
 
-
 # https://github.com/ianhussey/not-so-simple-preferences -----------------
 
-preferences2025 <- read.csv(url("https://github.com/ianhussey/not-so-simple-preferences/raw/refs/heads/main/data/processed/data_processed_subset_with_exclusions.csv"))
+preferences2025 <- read.csv(url(
+  "https://github.com/ianhussey/not-so-simple-preferences/raw/refs/heads/main/data/processed/data_processed_subset_with_exclusions.csv"
+))
 
-preferences2025 <- preferences2025[
-  ,
+preferences2025 <- preferences2025[,
   c("participant_id", "evaluations_poop", "evaluations_chocolate")
 ]
 
