@@ -3,11 +3,19 @@
 #'
 #' @aliases probs_to_odds.data.frame
 #' @aliases odds_to_probs.data.frame
+#' @aliases format_standardize
 #'
 #' @rdname effectsize_deprecated
 #' @name effectsize_deprecated
 NULL
 
+# December 2026 ---------------------------------------------------------------
+
+#' @export
+format_standardize <- function(...) {
+  .Deprecated("insight::format_standardize()")
+  insight::format_standardize(...)
+}
 
 # July 2025 ---------------------------------------------------------------
 

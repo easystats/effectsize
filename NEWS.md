@@ -10,6 +10,10 @@
 - `rank_biserial()` gains a `zeros` for one sample and paired samples cases. Set `zeros = "pratt"` to keep zero differences (Pratt, 1959) instead of dropping them (#502).
 - `eta_squared()` and related ANOVA effect sizes warn when effect sizes are based on Type I (sequential) sums of squares for models with more than one term (#526). Use `verbose = FALSE` to silence the warning.
 
+## Breaking Changes
+
+- `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
+
 ## Bug fixes
 
 - Common language effect sizes now use consistent classes for plotting with `see` (#709).
