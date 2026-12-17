@@ -6,11 +6,14 @@
   - `transform()` method for rules (and lists of rules), allowing to applied transformed rules.
   - New `rules_list` class for lists of rules `c(rule1, rules2, ...)`.
   - New print method for rules and rules lists.
+- New `transform()` method for rules, allowing to applied transformed rules.
+- `t_to_d()` gains `n1` and `n2` arguments (independent group sizes) to compute Cohen's *d* as from `t` statistic (#212).
 - `rank_biserial()` gains a `zeros` for one sample and paired samples cases. Set `zeros = "pratt"` to keep zero differences (Pratt, 1959) instead of dropping them (#502).
 - `eta_squared()` and related ANOVA effect sizes warn when effect sizes are based on Type I (sequential) sums of squares for models with more than one term (#526). Use `verbose = FALSE` to silence the warning.
 
 ## Bug fixes
 
+- Confidence bounds based on the noncentral *F* and chi-squared distributions are computed exactly; CIs of `F_to_eta2()` and related functions (e.g., `eta_squared()`), and of `chisq_to_phi()` and related functions (e.g., `cramers_v()`) can shift slightly.
 - Improved compatibility with R 4.0 (#739)
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
 - `cohens_f()` respects `generalized` argument (thanks @soodoku)
