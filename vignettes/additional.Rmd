@@ -1,6 +1,5 @@
 ---
 title: "Additional Vignettes"
-date: "`r Sys.Date()`"
 output:
   rmarkdown::html_vignette:
     toc: false
