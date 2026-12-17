@@ -2,6 +2,7 @@
 
 ## New features
 
+- New `interpret_cohens_q()` to interpret Cohen's *q*, the difference between two Fisher *z*-transformed correlations (#477).
 - New functions for working with `rules`:
   - `transform()` method for rules (and lists of rules), allowing to applied transformed rules.
   - New `rules_list` class for lists of rules `c(rule1, rules2, ...)`.
