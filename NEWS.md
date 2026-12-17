@@ -27,6 +27,7 @@
 - `glass_delta(paired = TRUE)` gives an informative error instead of failing with a duplicated-argument error (#740).
 - `interpret()` and `interpret_*()` functions return `NA` for `NA` input (#740).
 - `rank_biserial(x, y, paired = TRUE)` gives the same CIs as `rank_biserial(x - y)` (#716)
+- `effectsize()` for `htest` objects with the `formula` + `data` arguments no longer fails for some tests and variable names.
 - Effect sizes that rely on bootstrap for confidence intervals (e.g., non-parametric common language effect sizes) no longer error or drop the CI columns when all bootstrap estimates are equal or all are `NA` (easystats/report#454).
 - `effectsize()` for `kruskal.test(x, g)` no longer fails with a numeric `g`.
 - `cohens_u2()`, `cohens_u3()` and `p_overlap()` with `parametric = FALSE` compute one sided CIs with the adjusted confidence level and store `alternative` and `mu` in the output.
