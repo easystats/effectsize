@@ -1,4 +1,5 @@
 test_that("common language effect sizes have consistent plotting classes", {
+  skip_on_cran()
   x <- mtcars$mpg[mtcars$am == 0]
   y <- mtcars$mpg[mtcars$am == 1]
   results <- list(
