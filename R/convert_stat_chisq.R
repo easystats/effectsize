@@ -425,7 +425,7 @@ phi_to_chisq <- function(phi, n, ...) {
     }
   }
 
-  res <- data.frame(phi = sqrt(chisq / n))
+  res <- data.frame(phi = as.vector(sqrt(chisq / n)))
 
   if (ci_numeric) {
     res$CI <- ci
@@ -453,7 +453,7 @@ phi_to_chisq <- function(phi, n, ...) {
     E <- df / (n - 1)
 
     res[to_convert] <- lapply(res[to_convert], function(phi) {
-      sqrt(pmax(0, phi^2 - E))
+      as.vector(sqrt(pmax(0, phi^2 - E)))
     })
 
     colnames(res)[1] <- "phi_adjusted"

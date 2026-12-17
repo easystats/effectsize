@@ -15,6 +15,11 @@
 #' @param mu a number indicating the value around which (a-)symmetry (for
 #'   one-sample or paired samples) or shift (for independent samples) is to be
 #'   estimated. See [stats::wilcox.test].
+#' @param zeros How to treat zero differences (`(x - y) - mu == 0`) in the one
+#'   sample and paired samples cases. `"drop"` (default) discards them before
+#'   ranking, as [stats::wilcox.test()] does (Wilcoxon, 1945). `"pratt"` keeps
+#'   them in the ranking and then gives them no signed rank (Pratt, 1959). This
+#'   lowers the magnitude of the effect size when zero differences occur.
 #'
 #' @details
 #'
@@ -32,6 +37,10 @@
 #' than *all* the values of the first sample).
 #' \cr\cr
 #' Cliff's *delta* is an alias to the rank-biserial correlation in the two sample case.
+#' \cr\cr
+#' For the one sample and paired samples cases, zero differences are discarded
+#' by default. With `zeros = "pratt"` they are retained in the ranking and
+#' count toward the maximal rank sum (Pratt, 1959). See examples.
 #'
 #' # Ties
 #' When tied values occur, they are each given the average of the ranks that
@@ -105,19 +114,20 @@
 #'
 #'
 #' # One Sample ----------
-#' # from help("wilcox.test")
-#' x <- c(1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 3.06, 1.30)
-#' y <- c(0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29)
+#' # Adapted from help("wilcox.test")
+#' x <- c(1.83, 0.50, 1.62, 2.48, 1.68, 1.88, 1.55, 1.30, 3.06)
+#' y <- c(0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 1.29, 3.06) # last observation didn't change
 #' depression <- data.frame(first = x, second = y, change = y - x)
 #'
 #' rank_biserial(change ~ 1, data = depression)
 #'
 #' # same as:
 #' # rank_biserial("change", data = depression)
-#' # rank_biserial(mtcars$wt)
+#' # rank_biserial(depression$change)
 #'
 #' # More options:
 #' rank_biserial(change ~ 1, data = depression, mu = -0.5)
+#' rank_biserial(change ~ 1, data = depression, zeros = "pratt") # keeps zeros
 #'
 #'
 #' # Paired Samples ----------
@@ -163,6 +173,12 @@
 #' distribution. Annals of Mathematical Statistics, 19(3), 293-325.
 #'
 #' - Lee, A. J. (1990). U-statistics: Theory and practice. Marcel Dekker.
+#' - Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed rank
+#' procedures. Journal of the American Statistical Association, 54(287),
+#' 655-667. \doi{10.1080/01621459.1959.10501526}
+#'
+#' - Wilcoxon, F. (1945). Individual comparisons by ranking methods. Biometrics
+#' Bulletin, 1(6), 80-83.
 #'
 #' - Tomczak, M., & Tomczak, E. (2014). The need to report effect size estimates
 #' revisited. An overview of some recommended measures of effect size.
@@ -179,9 +195,11 @@ rank_biserial <- function(
   ci = 0.95,
   alternative = "two.sided",
   verbose = TRUE,
-  ...
+  ...,
+  zeros = c("drop", "pratt")
 ) {
   alternative <- .match.alt(alternative)
+  zeros <- match.arg(zeros)
 
   if (.is_htest_of_type(x, "Wilcoxon", "Wilcoxon-test")) {
     return(effectsize(x, verbose = verbose, type = "rb"))
@@ -215,9 +233,10 @@ rank_biserial <- function(
     y,
     mu = mu,
     paired = is_paired_or_onesample,
+    zeros = zeros,
     verbose = verbose
   )
-  out <- data.frame(r_rank_biserial = r_rbs)
+  out <- data.frame(r_rank_biserial = as.vector(r_rbs))
 
   ## CI
   if (.test_ci(ci)) {
@@ -293,11 +312,15 @@ cliffs_delta <- function(
 # Utils -------------------------------------------------------------------
 
 #' @keywords internal
-.r_rbs <- function(x, y, mu, paired, verbose = FALSE) {
+.r_rbs <- function(x, y, mu, paired, zeros = "drop", verbose = FALSE) {
   if (paired) {
-    Ry <- .safe_ranktransform((x - y) - mu, sign = TRUE, verbose = verbose)
+    Ry <- .safe_ranktransform(
+      (x - y) - mu,
+      sign = TRUE,
+      zero = c("pratt" = "signrank", "drop" = "na")[zeros],
+      verbose = verbose
+    )
     Ry <- stats::na.omit(Ry)
-
     n <- length(Ry)
     S <- (n * (n + 1) / 2)
 
@@ -306,8 +329,10 @@ cliffs_delta <- function(
   } else {
     Ry <- .safe_ranktransform(c(x - mu, y), verbose = verbose)
 
-    n1 <- as.double(length(x)) # see https://github.com/easystats/effectsize/issues/476
-    n2 <- length(y)
+    # see https://github.com/easystats/effectsize/issues/476
+    n1 <- as.double(length(x))
+    n2 <- as.double(length(y))
+    n <- c(n1, n2)
     S <- (n1 * n2)
 
     U1 <- sum(Ry[seq_along(x)]) - n1 * (n1 + 1) / 2
@@ -316,7 +341,9 @@ cliffs_delta <- function(
 
   u_ <- U1 / S
   f_ <- U2 / S
-  u_ - f_
+  r <- u_ - f_
+  attr(r, "n") <- n
+  r
 }
 
 

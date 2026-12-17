@@ -24,6 +24,22 @@ test_that("interpret generic", {
   expect_equal(interpret(c(0, 1), r2)[], c("few", "many"), ignore_attr = TRUE)
 })
 
+test_that("transform rules", {
+  r <- rules(c(2, 3), c("low", "high"), name = "hilo")
+  sq <- function(x) x^2
+  r2 <- rules(c(4, 9), c("low", "high"), name = "sq(hilo)")
+  expect_identical(transform(r, sq), r2)
+})
+
+test_that("rules list", {
+  rl <- c(
+    a = rules(c(-1, 1), c("low", "high")),
+    b = rules(c(0, 1), c("low", "high"))
+  )
+  expect_s3_class(rl, "rules_list")
+
+  expect_error(c(rules(c(0, 1), c("low", "high")), 1), "must be")
+})
 
 test_that("interpret matrix / array", {
   # Matrix
@@ -434,4 +450,14 @@ test_that("interpret effectsize_table", {
   expect_identical(d1_$Interpretation, d2_$Interpretation)
   expect_identical(d1_[[1]], d1[[1]])
   expect_identical(d2_[[1]], d2[[1]])
+})
+
+test_that("interpret NA", {
+  expect_identical(as.vector(interpret_cohens_d(NA)), NA_character_)
+  expect_identical(
+    as.vector(interpret(NA, rules(c(0.2, 0.5), c("a", "b", "c")))),
+    NA_character_
+  )
+  expect_identical(as.vector(interpret_r(NA_real_)), NA_character_)
+  expect_error(interpret(TRUE, rules(c(0.2, 0.5), c("a", "b", "c"))), "logical")
 })

@@ -21,11 +21,10 @@
 interpret_vif <- function(vif, rules = "default") {
   rules <- .match.rules(
     rules,
-    list(
+    c(
       default = rules(
         c(5, 10),
         c("low", "moderate", "high"),
-        name = "default",
         right = FALSE
       )
     )

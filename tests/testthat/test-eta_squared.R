@@ -802,6 +802,7 @@ test_that("Anova.mlm / afex | overlapping factor names", {
   skip_if_not_installed("car")
   skip_if_not_installed("afex")
 
+  # fmt: skip
   data <- data.frame(
     subject = c(1L, 2L, 1L, 2L, 1L, 2L, 1L, 2L, 9L, 10L, 9L, 10L, 9L, 10L, 9L, 10L),
     XBlock = factor(c(1L, 1L, 1L, 1L, 1L, 1L, 1L, 1L, 2L, 2L, 2L, 2L, 2L, 2L, 2L, 2L), labels = c("a1", "a2")),
@@ -812,17 +813,20 @@ test_that("Anova.mlm / afex | overlapping factor names", {
   contrasts(data$XBlock) <- contr.sum
   data$X <- data$XBlock
 
-
   # list partial eta_squared:
   aov_overlap <- afex::aov_ez(
-    "subject", "y", data,
+    "subject",
+    "y",
+    data,
     between = "XBlock",
     within = c("Block", "C"),
     anova_table = list(es = "pes")
   )
 
   aov_nooverlap <- afex::aov_ez(
-    "subject", "y", data,
+    "subject",
+    "y",
+    data,
     between = "X",
     within = c("Block", "C"),
     anova_table = list(es = "pes")
@@ -910,4 +914,40 @@ test_that("ets_squared | rms", {
   b_lm <- car::Anova(lm(mpg ~ cyl + am, data = mtcars), type = 2L)
   out_lm <- eta_squared(b_lm)
   expect_equal(out[1:2, ], out_lm, ignore_attr = TRUE)
+})
+
+# Type I warning (#526) ---------------------------------------------------
+test_that("warn for Type I SS with multiple terms", {
+  m <- lm(mpg ~ wt + hp, data = mtcars)
+  expect_warning(eta_squared(m), "Type I")
+  expect_warning(eta_squared(m), "car::Anova()", fixed = TRUE)
+  expect_warning(eta_squared(m), "afex::aov_car()", fixed = TRUE)
+
+  # Other ESs
+  expect_warning(omega_squared(m), "Type I")
+  expect_warning(epsilon_squared(m), "Type I")
+  expect_warning(cohens_f(m), "Type I")
+  expect_warning(eta_squared(stats::anova(m)), "Type I")
+  expect_no_warning(eta_squared(m, verbose = FALSE))
+
+  # one term: type does not matter
+  expect_no_warning(eta_squared(lm(mpg ~ wt, data = mtcars)))
+
+  # Type II / III
+  skip_if_not_installed("car")
+  expect_no_warning(eta_squared(car::Anova(m, type = 2)))
+  expect_no_warning(eta_squared(car::Anova(m, type = 3)))
+})
+
+test_that("Type I warning text and aovlist (#526)", {
+  df <- data.frame(
+    y = c(1, 3, 2, 5, 4, 6, 3, 7, 5, 8, 6, 9),
+    A = gl(2, 1, 12),
+    B = gl(3, 2, 12),
+    id = gl(4, 3)
+  )
+  m_aovlist <- aov(y ~ A + B + Error(id), data = df) # aovllist
+  expect_warning(eta_squared(m_aovlist), "Type I")
+  expect_warning(eta_squared(m_aovlist), "afex::aov_car()", fixed = TRUE)
+  expect_no_warning(eta_squared(m_aovlist, verbose = FALSE))
 })
