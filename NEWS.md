@@ -11,6 +11,10 @@
 - `eta_squared()` and related ANOVA effect sizes warn when effect sizes are based on Type I (sequential) sums of squares for models with more than one term (#526). Use `verbose = FALSE` to silence the warning.
 - `kendalls_w()`, `rank_epsilon_squared()` and `rank_eta_squared()` compute confidence intervals from noncentral distributions (#493, #494). The `iterations` argument is deprecated and ignored.
 
+## Breaking Changes
+
+- `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
+
 ## Bug fixes
 
 - Common language effect sizes now use consistent classes for plotting with `see` (#709).
