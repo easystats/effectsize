@@ -14,7 +14,19 @@ interpret_cohens_q(q, rules = "cohen1988", ...)
 \item{...}{Not directly used.}
 }
 \description{
-Interpret Cohen's \emph{q}
+Interpretation of Cohen's \emph{q}, the difference between two Fisher
+\emph{z}-transformed correlations, using rules of thumb.
+}
+\details{
+Cohen's \emph{q} is the difference of two Fisher \emph{z}-transformed correlations,
+\eqn{q = \mathrm{atanh}(r_1) - \mathrm{atanh}(r_2)}. The
+transformation brings correlations to a scale on which differences have an
+approximately constant sampling variance. Therefore, \emph{q} is on the scale of a
+standardized difference. The rule sets of \code{\link[=interpret_cohens_d]{interpret_cohens_d()}}
+(\code{"cohen1988"}, \code{"gignac2016"}, \code{"sawilowsky2009"} and \code{"lovakov2021"}) can
+be applied to \emph{q} with \code{interpret_cohens_d(q, rules = "...")}. Note that the
+\code{"cohen1988"} rules of \code{\link[=interpret_cohens_d]{interpret_cohens_d()}} are the thresholds for \emph{d}
+(0.2, 0.5, 0.8) and differ from the thresholds for \emph{q} used here.
 }
 \section{Rules}{
 
@@ -36,6 +48,13 @@ absolute values).
 interpret_cohens_q(0.05)
 interpret_cohens_q(c(0.35, -0.6))
 
+# q for the difference between r1 = 0.5 and r2 = 0.3
+q <- atanh(0.5) - atanh(0.3)
+interpret_cohens_q(q)
+
+# rules of interpret_cohens_d() applied to q
+interpret_cohens_d(q, rules = "sawilowsky2009")
+
 }
 \references{
 \itemize{
@@ -44,6 +63,6 @@ interpret_cohens_q(c(0.35, -0.6))
 }
 }
 \seealso{
-\code{\link[=cohens_q]{cohens_q()}}
+\code{\link[=interpret_cohens_d]{interpret_cohens_d()}}
 }
 \keyword{interpreters}
