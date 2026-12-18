@@ -157,10 +157,10 @@
 #' model <- lme4::lmer(mpg ~ am_f * cyl_f + (1 | vs), data = mtcars)
 #' omega_squared(model)
 #'
-#' @examplesIf require(rstanarm) && require(bayestestR) && require(car) && interactive()
+#' @examplesIf interactive() && require(rstanarm) && require(bayestestR) && require(car)
 #' ## Bayesian Models (PPD)
 #' ## ---------------------
-#' fit_bayes <- rstanarm::stan_glm(
+#' fit_bayes <- stan_glm(
 #'   mpg ~ factor(cyl) * wt + qsec,
 #'   data = mtcars, family = gaussian(),
 #'   refresh = 0
