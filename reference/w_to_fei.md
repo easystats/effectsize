@@ -105,9 +105,9 @@ Smoking_FASD
 #>   17   11  640 
 
 cohens_w(Smoking_FASD, p = c(0.015, 0.010, 0.975))
-#> Cohen's w |       95% CI
-#> ------------------------
-#> 0.11      | [0.03, 9.95]
+#> Cohen's w (adj.) |       95% CI
+#> -------------------------------
+#> 0.09             | [0.00, 9.95]
 #> 
 #> - One-sided CIs: upper bound fixed at [9.95~].
 
@@ -115,9 +115,9 @@ w_to_fei(0.11, p = c(0.015, 0.010, 0.975))
 #> [1] 0.01105542
 
 fei(Smoking_FASD, p = c(0.015, 0.010, 0.975))
-#> Fei  |       95% CI
-#> -------------------
-#> 0.01 | [0.00, 1.00]
+#> Fei (adj.) |       95% CI
+#> -------------------------
+#> 9.40e-03   | [0.00, 1.00]
 #> 
 #> - Adjusted for uniform expected probabilities.
 #> - One-sided CIs: upper bound fixed at [1.00].

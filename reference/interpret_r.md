@@ -48,63 +48,63 @@ interpret Cramer's *V* instead.
 
 ## Rules
 
-Rules apply to positive and negative *r* alike.
+Rules apply to positive and negative *r* alike. Reference Thresholds:
 
-- Funder & Ozer (2019) (`"funder2019"`; default)
+- funder2019:
 
-  - **r \< 0.05** - Tiny
+  - r \< 0.05 → **tiny**
 
-  - **0.05 \<= r \< 0.1** - Very small
+  - 0.05 \<= r \< 0.1 → **very small**
 
-  - **0.1 \<= r \< 0.2** - Small
+  - 0.1 \<= r \< 0.2 → **small**
 
-  - **0.2 \<= r \< 0.3** - Medium
+  - 0.2 \<= r \< 0.3 → **medium**
 
-  - **0.3 \<= r \< 0.4** - Large
+  - 0.3 \<= r \< 0.4 → **large**
 
-  - **r \>= 0.4** - Very large
+  - r \>= 0.4 → **very large**
 
-- Gignac & Szodorai (2016) (`"gignac2016"`)
+- gignac2016:
 
-  - **r \< 0.1** - Very small
+  - r \< 0.1 → **very small**
 
-  - **0.1 \<= r \< 0.2** - Small
+  - 0.1 \<= r \< 0.2 → **small**
 
-  - **0.2 \<= r \< 0.3** - Moderate
+  - 0.2 \<= r \< 0.3 → **moderate**
 
-  - **r \>= 0.3** - Large
+  - r \>= 0.3 → **large**
 
-- Cohen (1988) (`"cohen1988"`)
+- cohen1988:
 
-  - **r \< 0.1** - Very small
+  - r \< 0.1 → **very small**
 
-  - **0.1 \<= r \< 0.3** - Small
+  - 0.1 \<= r \< 0.3 → **small**
 
-  - **0.3 \<= r \< 0.5** - Moderate
+  - 0.3 \<= r \< 0.5 → **moderate**
 
-  - **r \>= 0.5** - Large
+  - r \>= 0.5 → **large**
 
-- Lovakov & Agadullina (2021) (`"lovakov2021"`)
+- evans1996:
 
-  - **r \< 0.12** - Very small
+  - r \< 0.2 → **very weak**
 
-  - **0.12 \<= r \< 0.24** - Small
+  - 0.2 \<= r \< 0.4 → **weak**
 
-  - **0.24 \<= r \< 0.41** - Moderate
+  - 0.4 \<= r \< 0.6 → **moderate**
 
-  - **r \>= 0.41** - Large
+  - 0.6 \<= r \< 0.8 → **strong**
 
-- Evans (1996) (`"evans1996"`)
+  - r \>= 0.8 → **very strong**
 
-  - **r \< 0.2** - Very weak
+- lovakov2021:
 
-  - **0.2 \<= r \< 0.4** - Weak
+  - r \< 0.12 → **very small**
 
-  - **0.4 \<= r \< 0.6** - Moderate
+  - 0.12 \<= r \< 0.24 → **small**
 
-  - **0.6 \<= r \< 0.8** - Strong
+  - 0.24 \<= r \< 0.41 → **medium**
 
-  - **r \>= 0.8** - Very strong
+  - r \>= 0.41 → **large**
 
 ## References
 

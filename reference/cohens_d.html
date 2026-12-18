@@ -233,6 +233,15 @@ Some statistical packages give the sample estimate instead (without
 applying Bessel's correction).</p>
     </div>
     <div class="section level2">
+    <h2 id="standard-errors">Standard errors<a class="anchor" aria-label="anchor" href="#standard-errors"></a></h2>
+
+
+<p>For <code>cohens_d()</code> and <code>hedges_g()</code> with one sample, paired samples, or
+independent samples with <code>pooled_sd = TRUE</code>, the standard error of the effect
+size can be extracted with <code><a href="https://easystats.github.io/parameters/reference/standard_error.html" class="external-link">parameters::standard_error()</a></code> (Hedges &amp; Olkin,
+1985; Borenstein et al., 2009).</p>
+    </div>
+    <div class="section level2">
     <h2 id="confidence-compatibility-intervals-cis-">Confidence (Compatibility) Intervals (CIs)<a class="anchor" aria-label="anchor" href="#confidence-compatibility-intervals-cis-"></a></h2>
     <p>Unless stated otherwise, confidence (compatibility) intervals (CIs) are
 estimated using the noncentrality parameter method (also called the "pivot
@@ -286,6 +295,8 @@ sciences (2nd Ed.). New York: Routledge.</p></li>
 <li><p>Delacre, M., Lakens, D., Ley, C., Liu, L., &amp; Leys, C. (2021, May 7). Why
 Hedges’ g*s based on the non-pooled standard deviation should be reported
 with Welch's t-test. <a href="https://doi.org/10.31234/osf.io/tu6mp" class="external-link">doi:10.31234/osf.io/tu6mp</a></p></li>
+<li><p>Borenstein, M., Hedges, L. V., Higgins, J. P. T., &amp; Rothstein, H. R.
+(2009). Introduction to meta-analysis. Wiley. <a href="https://doi.org/10.1002/9780470743386" class="external-link">doi:10.1002/9780470743386</a></p></li>
 <li><p>Hedges, L. V. &amp; Olkin, I. (1985). Statistical methods for
 meta-analysis. Orlando, FL: Academic Press.</p></li>
 <li><p>Hunter, J. E., &amp; Schmidt, F. L. (2004). Methods of meta-analysis:

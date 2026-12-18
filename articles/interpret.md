@@ -89,7 +89,7 @@ effect magnitudes in the literature.
 
 - **r \>= 0.3** - Large
 
-##### Cohen (1988)
+##### J. Cohen (1988)
 
 \
 [`interpret_r`](https://easystats.github.io/effectsize/reference/interpret_r.md)`(``x``, rules ``=`` ``"cohen1988"``)`
@@ -136,7 +136,7 @@ The standardized difference can be obtained through the standardization
 of linear model’s parameters or data, in which they can be used as
 indices of effect size.
 
-##### Cohen (1988)
+##### J. Cohen (1988)
 
 \
 [`interpret_cohens_d`](https://easystats.github.io/effectsize/reference/interpret_cohens_d.md)`(``x``, rules ``=`` ``"cohen1988"``)`
@@ -225,7 +225,7 @@ as extreme as a Odds ratio of 0.1 (1/10).
 
 - **OR \>= 6.71** - Large
 
-##### Cohen (1988)
+##### J. Cohen (1988)
 
 \
 [`interpret_oddsratio`](https://easystats.github.io/effectsize/reference/interpret_oddsratio.md)`(``x``, rules ``=`` ``"cohen1988"``)`
@@ -239,7 +239,7 @@ as extreme as a Odds ratio of 0.1 (1/10).
 - **OR \>= 4.27** - Large
 
 This converts (log) odds ratio to standardized difference *d* using the
-following formula (Cohen 1988; Sánchez-Meca et al. 2003):
+following formula (J. Cohen 1988; Sánchez-Meca et al. 2003):
 
 d = log(OR) \times \frac{\sqrt{3}}{\pi}
 
@@ -247,7 +247,7 @@ d = log(OR) \times \frac{\sqrt{3}}{\pi}
 
 #### For Linear Regression
 
-##### Cohen (1988)
+##### J. Cohen (1988)
 
 \
 [`interpret_r2`](https://easystats.github.io/effectsize/reference/interpret_r2.md)`(``x``, rules ``=`` ``"cohen1988"``)`
@@ -318,7 +318,7 @@ are small.
 
 - **ES \>= 0.14** - Large
 
-##### Cohen (1992)
+##### Jacob Cohen (1992)
 
 Row 8 of Cohen’s Table 1 gives f^2 benchmarks of 0.02, 0.15, and 0.35
 for multiple and multiple partial correlations. Applying R^2 = f^2 /
@@ -370,7 +370,7 @@ agreement in selection - when repeating a multiple chose selection, is
 the percent of matches (first response is equal to the second response)
 different than 50%?
 
-##### Cohen (1988)
+##### J. Cohen (1988)
 
 \
 [`interpret_cohens_g`](https://easystats.github.io/effectsize/reference/interpret_cohens_g.md)`(``x``, rules ``=`` ``"cohen1988"``)`
@@ -425,7 +425,7 @@ Odds Ratio? Interpreting the Magnitudes of Odds Ratios in
 Epidemiological Studies.” *Communications in Statistics—Simulation and
 Computation®* 39 (4): 860–64.
 
-Chin, Wynne W et al. 1998. “The Partial Least Squares Approach to
+Chin, Wynne W. et al. 1998. “The Partial Least Squares Approach to
 Structural Equation Modeling.” *Modern Methods for Business Research*
 295 (2): 295–336.
 
@@ -438,28 +438,28 @@ Cohen, Jacob. 1992. “A Power Primer.” *Psychological Bulletin* 112 (1):
 Evans, James D. 1996. *Straightforward Statistics for the Behavioral
 Sciences.* Thomson Brooks/Cole Publishing Co.
 
-Falk, R Frank, and Nancy B Miller. 1992. *A Primer for Soft Modeling.*
+Falk, R. Frank, and Nancy B. Miller. 1992. *A Primer for Soft Modeling.*
 University of Akron Press.
 
 Field, Andy. 2013. *Discovering Statistics Using IBM SPSS Statistics*.
 Sage.
 
-Funder, David C, and Daniel J Ozer. 2019. “Evaluating Effect Size in
+Funder, David C., and Daniel J. Ozer. 2019. “Evaluating Effect Size in
 Psychological Research: Sense and Nonsense.” *Advances in Methods and
 Practices in Psychological Science*, 2515245919847202.
 
-Gignac, Gilles E, and Eva T Szodorai. 2016. “Effect Size Guidelines for
-Individual Differences Researchers.” *Personality and Individual
+Gignac, Gilles E., and Eva T. Szodorai. 2016. “Effect Size Guidelines
+for Individual Differences Researchers.” *Personality and Individual
 Differences* 102: 74–78.
 
-Hair, Joe F, Christian M Ringle, and Marko Sarstedt. 2011. “PLS-SEM:
+Hair, Joe F., Christian M. Ringle, and Marko Sarstedt. 2011. “PLS-SEM:
 Indeed a Silver Bullet.” *Journal of Marketing Theory and Practice* 19
 (2): 139–52.
 
-Landis, J Richard, and Gary G Koch. 1977. “The Measurement of Observer
+Landis, J. Richard, and Gary G. Koch. 1977. “The Measurement of Observer
 Agreement for Categorical Data.” *Biometrics*, 159–74.
 
-Lovakov, Andrey, and Elena R Agadullina. 2021. “Empirically Derived
+Lovakov, Andrey, and Elena R. Agadullina. 2021. “Empirically Derived
 Guidelines for Effect Size Interpretation in Social Psychology.”
 *European Journal of Social Psychology*.
 

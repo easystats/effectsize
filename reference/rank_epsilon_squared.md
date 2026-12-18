@@ -16,7 +16,6 @@ rank_epsilon_squared(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
   verbose = TRUE,
   ...
 )
@@ -27,7 +26,6 @@ rank_eta_squared(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
   verbose = TRUE,
   ...
 )
@@ -40,7 +38,6 @@ kendalls_w(
   blocks_on_rows = TRUE,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
   verbose = TRUE,
   ...
 )
@@ -83,16 +80,9 @@ kendalls_w(
 
 - alternative:
 
-  a character string specifying the alternative hypothesis; Controls the
-  type of CI returned: `"two.sided"` (default, two-sided CI),
-  `"greater"` or `"less"` (one-sided CI). Partial matching is allowed
-  (e.g., `"g"`, `"l"`, `"two"`...). See *One-Sided CIs* in
-  [effectsize_CIs](https://easystats.github.io/effectsize/reference/effectsize_CIs.md).
-
-- iterations:
-
-  The number of bootstrap replicates for computing confidence intervals.
-  Only applies when `ci` is not `NULL`.
+  Confidence interval type. `"greater"` (the default) computes a
+  one-sided lower bound, `"less"` computes a one-sided upper bound, and
+  `"two.sided"` computes both bounds.
 
 - verbose:
 
@@ -131,8 +121,40 @@ differences between groups / higher agreement between raters.
 
 ## Confidence (Compatibility) Intervals (CIs)
 
-Confidence intervals for \\(E^2_R\\), \\(\eta^2_H\\), and Kendall's *W*
-are estimated using the bootstrap method (using the `{boot}` package).
+Confidence intervals use noncentral distributions.
+
+- For \\(E^2_R\\) and \\(\eta^2_H\\), the Kruskal-Wallis statistic
+  \\(H\\) is treated as noncentral chi-squared with \\(k - 1\\) degrees
+  of freedom (\\(k\\) groups).
+
+- For Kendall's *W* (\\(n\\) groups, \\(m\\) blocks), \\(F = (m - 1) W /
+  (1 - W)\\) is treated as noncentral *F* with \\(df_1 = n - 1 - 2/m\\)
+  and \\(df_2 = (m - 1) df_1\\) degrees of freedom (with ties, the
+  tie-corrected *W* is used).
+
+A [simulation](https://github.com/easystats/effectsize/pull/754)
+compared the coverage of these intervals with the bootstrap which was
+originally implamented in this function. They were found to be more
+accurate and faster, except for two-sided intervals for Kendall's *W* in
+some conditions (heavy-tailed errors, large *W*, few blocks) where the
+upper limit was often too low. For these conditions, a warning is issued
+(set `verbose = FALSE` to suppress).
+
+Unless stated otherwise, confidence (compatibility) intervals (CIs) are
+estimated using the noncentrality parameter method (also called the
+"pivot method"). This method finds the noncentrality parameter ("*ncp*")
+of a noncentral *t*, *F*, or \\(\chi^2\\) distribution that places the
+observed *t*, *F*, or \\(\chi^2\\) test statistic at the desired
+probability point of the distribution. For example, if the observed *t*
+statistic is 2.0, with 50 degrees of freedom, for which cumulative
+noncentral *t* distribution is *t* = 2.0 the .025 quantile (answer: the
+noncentral *t* distribution with *ncp* = .04)? After estimating these
+confidence bounds on the *ncp*, they are converted into the effect size
+metric to obtain a confidence interval for the effect size (Steiger,
+2004).\
+\
+For additional details on estimation and troubleshooting, see
+[effectsize_CIs](https://easystats.github.io/effectsize/reference/effectsize_CIs.md).
 
 ## Ties
 
@@ -162,23 +184,6 @@ chosen \\(\alpha\\) level (Rafi & Greenland, 2020; Schweder & Hjort,
 2016; Xie & Singh, 2013). To infer no effect, additional judgments about
 what parameter values are "close enough" to 0 to be negligible are
 needed ("equivalence testing"; Bauer & Kiesser, 1996).
-
-## Bootstrapped CIs
-
-Some effect sizes are directionless–they do have a minimum value that
-would be interpreted as "no effect", but they cannot cross it. For
-example, a null value of Kendall's W is 0, indicating no difference
-between groups, but it can never have a negative value. Same goes for
-[U2](https://easystats.github.io/effectsize/reference/p_superiority.md)
-and
-[Overlap](https://easystats.github.io/effectsize/reference/p_superiority.md):
-the null value of \\(U_2\\) is 0.5, but it can never be smaller than
-0.5; am *Overlap* of 1 means "full overlap" (no difference), but it
-cannot be larger than 1.\
-\
-When bootstrapping CIs for such effect sizes, the bounds of the CIs will
-never cross (and often will never cover) the null. Therefore, these CIs
-should not be used for statistical inference.
 
 ## Plotting with `see`
 
@@ -213,17 +218,16 @@ Other effect sizes for ANOVAs:
 rank_eta_squared(mpg ~ cyl, data = mtcars)
 #> Eta2 (rank) |       95% CI
 #> --------------------------
-#> 0.82        | [0.77, 1.00]
+#> 0.82        | [0.38, 1.00]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 
 rank_epsilon_squared(mpg ~ cyl, data = mtcars)
 #> Epsilon2 (rank) |       95% CI
 #> ------------------------------
-#> 0.83            | [0.78, 1.00]
+#> 0.83            | [0.35, 1.00]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
-
 
 
 # Kendall's W
@@ -236,7 +240,7 @@ dat <- data.frame(
 (W <- kendalls_w(y ~ cond | ID, data = dat, verbose = FALSE))
 #> Kendall's W |       95% CI
 #> --------------------------
-#> 0.11        | [0.11, 1.00]
+#> 0.11        | [0.00, 1.00]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 
@@ -247,7 +251,7 @@ interpret_kendalls_w(0.11)
 interpret(W, rules = "landis1977")
 #> Kendall's W |       95% CI |   Interpretation
 #> ---------------------------------------------
-#> 0.11        | [0.11, 1.00] | slight agreement
+#> 0.11        | [0.00, 1.00] | slight agreement
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 #> - Interpretation rule: landis1977

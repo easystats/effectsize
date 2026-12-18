@@ -37,36 +37,39 @@ interpret_cohens_f(es, rules = "field2013", ...)
 
 ## Rules
 
-- Field (2013) (`"field2013"`; default)
+Reference Thresholds:
 
-  - **ES \< 0.01** - Very small
+- field2013:
 
-  - **0.01 \<= ES \< 0.06** - Small
+  - ES \< 0.01 → **very small**
 
-  - **0.06 \<= ES \< 0.14** - Medium
+  - 0.01 \<= ES \< 0.06 → **small**
 
-  - \*\*ES \>= 0.14 \*\* - Large
+  - 0.06 \<= ES \< 0.14 → **medium**
 
-- Cohen (1992) table 1 row 8 (`"cohen1992r8"` or `"cohen1992"`; multiple
-  and multiple partial correlation)
+  - ES \>= 0.14 → **large**
 
-  - **ES \< 0.02** - Very small
+- cohen1992r8:
 
-  - **0.02 \<= ES \< 0.13** - Small
+  - ES \< 0.02 → **very small**
 
-  - **0.13 \<= ES \< 0.26** - Medium
+  - 0.02 \<= ES \< 0.13 → **small**
 
-  - **ES \>= 0.26** - Large
+  - 0.13 \<= ES \< 0.26 → **medium**
 
-- Cohen (1992) row 7 (`"cohen1992r7"`; one-way ANOVA)
+  - ES \>= 0.26 → **large**
 
-  - **ES \< 0.01** - Very small
+- cohen1992r7:
 
-  - **0.01 \<= ES \< 0.06** - Small
+  - ES \< 0.0099 → **very small**
 
-  - **0.06 \<= ES \< 0.14** - Medium
+  - 0.0099 \<= ES \< 0.059 → **small**
 
-  - **ES \>= 0.14** - Large
+  - 0.059 \<= ES \< 0.14 → **medium**
+
+  - ES \>= 0.14 → **large**
+
+(`"cohen1992"` is an alias for `"cohen1992r8"`.)
 
 The same rules can be applied to Cohen's \\(f^2\\) (and \\(f\\)) by
 transforming those values:
@@ -111,6 +114,6 @@ interpret_eta_squared(.02)
 #> 
 interpret_eta_squared(c(.5, .02), rules = "cohen1992r8")
 #> [1] "large" "small"
-#> (Rules: cohen1992)
+#> (Rules: cohen1992r8)
 #> 
 ```

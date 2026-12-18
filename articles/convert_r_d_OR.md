@@ -14,7 +14,14 @@ groups / conditions.
 Let’s looks at some (simulated) data:
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`
+
+    > Registered S3 methods overwritten by 'effectsize':
+    >   method                          from      
+    >   ci.effectsize_table             parameters
+    >   standard_error.effectsize_table parameters
+
+\
 [`data`](https://rdrr.io/r/utils/data.html)`(``"hardlyworking"``)`\
 [`head`](https://rdrr.io/r/utils/head.html)`(``hardlyworking``)`
 
@@ -235,7 +242,7 @@ seniors and non-senior’ salaries by only observing a dichotomize salary
 
 ## References
 
-Borenstein, Michael, Larry V Hedges, JPT Higgins, and Hannah R
+Borenstein, Michael, Larry V. Hedges, JPT Higgins, and Hannah R.
 Rothstein. 2009. “Converting among Effect Sizes.” *Introduction to
 Meta-Analysis*, 45–49.
 

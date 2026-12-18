@@ -448,7 +448,7 @@ Friedman, Herbert. 1982. “Simplified Determinations of Statistical
 Power, Magnitude of Effect and Research Sample Sizes.” *Educational and
 Psychological Measurement* 42 (2): 521–26.
 
-Mordkoff, J Toby. 2019. “A Simple Method for Removing Bias from a
+Mordkoff, J. Toby. 2019. “A Simple Method for Removing Bias from a
 Popular Measure of Standardized Effect Size: Adjusted Partial Eta
 Squared.” *Advances in Methods and Practices in Psychological Science* 2
 (3): 228–32.
@@ -456,9 +456,9 @@ Squared.” *Advances in Methods and Practices in Psychological Science* 2
 Rosenthal, Robert. 1991. “Meta-Analytic Procedures for Social Sciences.”
 *Newbury Park, CA: Sage* 10: 9781412984997.
 
-Rosnow, Ralph L, Robert Rosenthal, and Donald B Rubin. 2000. “Contrasts
-and Correlations in Effect-Size Estimation.” *Psychological Science* 11
-(6): 446–53.
+Rosnow, Ralph L., Robert Rosenthal, and Donald B. Rubin. 2000.
+“Contrasts and Correlations in Effect-Size Estimation.” *Psychological
+Science* 11 (6): 446–53.
 
 Wolf, Fredric M. 1986. *Meta-Analysis: Quantitative Methods for Research
 Synthesis*. Vol. 59. Sage.

@@ -141,6 +141,14 @@ The indices here give the population estimated standardized difference.
 Some statistical packages give the sample estimate instead (without
 applying Bessel's correction).
 
+## Standard errors
+
+For `cohens_d()` and `hedges_g()` with one sample, paired samples, or
+independent samples with `pooled_sd = TRUE`, the standard error of the
+effect size can be extracted with
+[`parameters::standard_error()`](https://easystats.github.io/parameters/reference/standard_error.html)
+(Hedges & Olkin, 1985; Borenstein et al., 2009).
+
 ## Confidence (Compatibility) Intervals (CIs)
 
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
@@ -200,6 +208,10 @@ package](https://easystats.github.io/see/articles/effectsize.html).
   Why Hedges’ g\*s based on the non-pooled standard deviation should be
   reported with Welch's t-test.
   [doi:10.31234/osf.io/tu6mp](https://doi.org/10.31234/osf.io/tu6mp)
+
+- Borenstein, M., Hedges, L. V., Higgins, J. P. T., & Rothstein, H. R.
+  (2009). Introduction to meta-analysis. Wiley.
+  [doi:10.1002/9780470743386](https://doi.org/10.1002/9780470743386)
 
 - Hedges, L. V. & Olkin, I. (1985). Statistical methods for
   meta-analysis. Orlando, FL: Academic Press.

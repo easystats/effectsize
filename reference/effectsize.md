@@ -167,9 +167,9 @@ effectsize(Xsq)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 effectsize(Xsq, type = "cohens_w")
-#> Cohen's w |       95% CI
-#> ------------------------
-#> 0.34      | [0.27, 1.41]
+#> Cohen's w (adj.) |       95% CI
+#> -------------------------------
+#> 0.33             | [0.26, 1.41]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.41~].
 

@@ -96,7 +96,6 @@ sum) one-way ANOVAs.</p>
 <span>  data <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  alternative <span class="op">=</span> <span class="st">"greater"</span>,</span>
-<span>  iterations <span class="op">=</span> <span class="fl">200</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
@@ -107,7 +106,6 @@ sum) one-way ANOVAs.</p>
 <span>  data <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  alternative <span class="op">=</span> <span class="st">"greater"</span>,</span>
-<span>  iterations <span class="op">=</span> <span class="fl">200</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
@@ -120,7 +118,6 @@ sum) one-way ANOVAs.</p>
 <span>  blocks_on_rows <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  alternative <span class="op">=</span> <span class="st">"greater"</span>,</span>
-<span>  iterations <span class="op">=</span> <span class="fl">200</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -158,15 +155,9 @@ Ignored if <code>x</code> is not a vector.</p></dd>
 
 
 <dt id="arg-alternative">alternative<a class="anchor" aria-label="anchor" href="#arg-alternative"></a></dt>
-<dd><p>a character string specifying the alternative hypothesis;
-Controls the type of CI returned: <code>"two.sided"</code> (default, two-sided CI),
-<code>"greater"</code> or <code>"less"</code> (one-sided CI). Partial matching is allowed (e.g.,
-<code>"g"</code>, <code>"l"</code>, <code>"two"</code>...). See <em>One-Sided CIs</em> in <a href="effectsize_CIs.html">effectsize_CIs</a>.</p></dd>
-
-
-<dt id="arg-iterations">iterations<a class="anchor" aria-label="anchor" href="#arg-iterations"></a></dt>
-<dd><p>The number of bootstrap replicates for computing confidence
-intervals. Only applies when <code>ci</code> is not <code>NULL</code>.</p></dd>
+<dd><p>Confidence interval type. <code>"greater"</code> (the default)
+computes a one-sided lower bound, <code>"less"</code> computes a one-sided upper
+bound, and <code>"two.sided"</code> computes both bounds.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -203,8 +194,32 @@ from 0 to 1, with larger values indicating larger differences between groups
     </div>
     <div class="section level2">
     <h2 id="confidence-compatibility-intervals-cis-">Confidence (Compatibility) Intervals (CIs)<a class="anchor" aria-label="anchor" href="#confidence-compatibility-intervals-cis-"></a></h2>
-    <p>Confidence intervals for \(E^2_R\), \(\eta^2_H\), and Kendall's <em>W</em> are
-estimated using the bootstrap method (using the <code>{boot}</code> package).</p>
+    <p>Confidence intervals use noncentral distributions.</p><ul><li><p>For \(E^2_R\) and \(\eta^2_H\), the Kruskal-Wallis statistic \(H\)
+is treated as noncentral chi-squared with \(k - 1\) degrees of freedom
+(\(k\) groups).</p></li>
+<li><p>For Kendall's <em>W</em> (\(n\) groups, \(m\) blocks),
+\(F = (m - 1) W / (1 - W)\) is treated as noncentral <em>F</em> with
+\(df_1 = n - 1 - 2/m\) and \(df_2 = (m - 1) df_1\) degrees of freedom
+(with ties, the tie-corrected <em>W</em> is used).</p></li>
+</ul><p>A <a href="https://github.com/easystats/effectsize/pull/754" class="external-link">simulation</a> compared the
+coverage of these intervals with the bootstrap which was originally
+implamented in this function. They were found to be more accurate and faster,
+except for two-sided intervals for Kendall's <em>W</em> in some conditions
+(heavy-tailed errors, large <em>W</em>, few blocks) where the upper limit was often
+too low. For these conditions, a warning is issued (set <code>verbose = FALSE</code> to suppress).</p>
+<p>Unless stated otherwise, confidence (compatibility) intervals (CIs) are
+estimated using the noncentrality parameter method (also called the "pivot
+method"). This method finds the noncentrality parameter ("<em>ncp</em>") of a
+noncentral <em>t</em>, <em>F</em>, or \(\chi^2\) distribution that places the observed
+<em>t</em>, <em>F</em>, or \(\chi^2\) test statistic at the desired probability point of
+the distribution. For example, if the observed <em>t</em> statistic is 2.0, with 50
+degrees of freedom, for which cumulative noncentral <em>t</em> distribution is <em>t</em> =
+2.0 the .025 quantile (answer: the noncentral <em>t</em> distribution with <em>ncp</em> =
+.04)? After estimating these confidence bounds on the <em>ncp</em>, they are
+converted into the effect size metric to obtain a confidence interval for the
+effect size (Steiger, 2004).
+<br><br>
+For additional details on estimation and troubleshooting, see <a href="effectsize_CIs.html">effectsize_CIs</a>.</p>
     </div>
     <div class="section level2">
     <h2 id="ties">Ties<a class="anchor" aria-label="anchor" href="#ties"></a></h2>
@@ -232,20 +247,6 @@ Greenland, 2020; Schweder &amp; Hjort, 2016; Xie &amp; Singh, 2013). To infer no
 effect, additional judgments about what parameter values are "close enough"
 to 0 to be negligible are needed ("equivalence testing"; Bauer &amp; Kiesser,
 1996).</p>
-    </div>
-    <div class="section level2">
-    <h2 id="bootstrapped-cis">Bootstrapped CIs<a class="anchor" aria-label="anchor" href="#bootstrapped-cis"></a></h2>
-    <p>Some effect sizes are directionless–they do have a minimum value that would
-be interpreted as "no effect", but they cannot cross it. For example, a null
-value of Kendall's W is 0, indicating no difference between
-groups, but it can never have a negative value. Same goes for
-<a href="p_superiority.html">U2</a> and <a href="p_superiority.html">Overlap</a>: the null value of \(U_2\) is
-0.5, but it can never be smaller than 0.5; am <em>Overlap</em> of 1 means "full
-overlap" (no difference), but it cannot be larger than 1.
-<br><br>
-When bootstrapping CIs for such effect sizes, the bounds of the CIs will
-never cross (and often will never cover) the null. Therefore, these CIs
-should not be used for statistical inference.</p>
     </div>
     <div class="section level2">
     <h2 id="plotting-with-see">Plotting with <code>see</code><a class="anchor" aria-label="anchor" href="#plotting-with-see"></a></h2>
@@ -279,17 +280,16 @@ sport sciences, 1(21), 19-25.</p></li>
 <span class="r-in"><span><span class="fu">rank_eta_squared</span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">cyl</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Eta2 (rank) |       95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.82        | [0.77, 1.00]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.82        | [0.38, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu">rank_epsilon_squared</span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">cyl</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Epsilon2 (rank) |       95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.83            | [0.78, 1.00]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.83            | [0.35, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>
-<span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Kendall's W</span></span></span>
@@ -302,7 +302,7 @@ sport sciences, 1(21), 19-25.</p></li>
 <span class="r-in"><span><span class="op">(</span><span class="va">W</span> <span class="op">&lt;-</span> <span class="fu">kendalls_w</span><span class="op">(</span><span class="va">y</span> <span class="op">~</span> <span class="va">cond</span> <span class="op">|</span> <span class="va">ID</span>, data <span class="op">=</span> <span class="va">dat</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Kendall's W |       95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.11        | [0.11, 1.00]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.11        | [0.00, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>
 <span class="r-in"><span></span></span>
@@ -313,7 +313,7 @@ sport sciences, 1(21), 19-25.</p></li>
 <span class="r-in"><span><span class="fu"><a href="interpret.html">interpret</a></span><span class="op">(</span><span class="va">W</span>, rules <span class="op">=</span> <span class="st">"landis1977"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Kendall's W |       95% CI |   Interpretation</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.11        | [0.11, 1.00] | slight agreement</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.11        | [0.00, 1.00] | slight agreement</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Interpretation rule: landis1977</span></span>

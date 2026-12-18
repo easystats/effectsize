@@ -11,7 +11,17 @@ vignette.](https://easystats.github.io/effectsize/articles/from_test_statistics.
 ## Usage
 
 ``` r
-t_to_d(t, df_error, paired = FALSE, ci = 0.95, alternative = "two.sided", ...)
+t_to_d(
+  t,
+  df_error,
+  paired = FALSE,
+  n1 = NULL,
+  n2 = NULL,
+  ci = 0.95,
+  alternative = "two.sided",
+  verbose = TRUE,
+  ...
+)
 
 z_to_d(z, n, paired = FALSE, ci = 0.95, alternative = "two.sided", ...)
 
@@ -43,6 +53,14 @@ F_to_r(f, df, df_error, ci = 0.95, alternative = "two.sided", ...)
   Should the estimate account for the t-value being testing the
   difference between dependent means?
 
+- n1, n2:
+
+  Optional sample sizes of the two groups compared by `t` (`t_to_d()`
+  only, not with `paired = TRUE`). When both are given,
+  `d = t * sqrt(1 / n1 + 1 / n2)`, which is Cohen's *d* (standardized by
+  the pooled residual SD) for a pairwise contrast of two independent
+  groups of any size, also in models with more than two groups.
+
 - ci:
 
   Confidence Interval (CI) level
@@ -54,6 +72,10 @@ F_to_r(f, df, df_error, ci = 0.95, alternative = "two.sided", ...)
   `"greater"` or `"less"` (one-sided CI). Partial matching is allowed
   (e.g., `"g"`, `"l"`, `"two"`...). See *One-Sided CIs* in
   [effectsize_CIs](https://easystats.github.io/effectsize/reference/effectsize_CIs.md).
+
+- verbose:
+
+  Toggle warnings and messages on or off.
 
 - ...:
 
@@ -85,14 +107,47 @@ These functions use the following formulae to approximate *r* and *d*:\
 \
 \$\$d_z = t / \sqrt{df\_{error}}\$\$\
 \
+\$\$d = t \* \sqrt{1 / n_1 + 1 / n_2}\$\$\
+\
 \$\$d = 2 \* z / \sqrt{N}\$\$
 
 The resulting `d` effect size is an *approximation* to Cohen's *d*, and
-assumes two equal group sizes. When possible, it is advised to directly
-estimate Cohen's *d*, with
+assumes two equal group sizes and a single two-level factor. Supply `n1`
+and `n2` (the sizes of the two compared groups) to obtain Cohen's *d*
+for unequal groups, or for pairwise contrasts in models with more than
+two groups. Covariates in the model are not accounted for. When
+possible, it is advised to directly estimate Cohen's *d*, with
 [`cohens_d()`](https://easystats.github.io/effectsize/reference/cohens_d.md),
 [`emmeans::eff_size()`](https://rvlenth.github.io/emmeans/reference/eff_size.html),
 or similar functions.
+
+## Assumptions and limits of `t_to_d()`
+
+`t_to_d()` returns exact Cohen's *d* only when all of the following
+hold:
+
+- The *t* statistic compares the means of two *independent* groups.
+
+- The groups have equal sizes, *or* `n1` and `n2` are given.
+
+- The standard error of the difference is based on the pooled SD.
+
+- The model has no covariates.
+
+In other cases the result is an approximation:
+
+- Models with covariates: the result is *d* in units of the residual SD
+  of the model. Its size changes with the covariates that are included,
+  as is typically smaller than the unadjusted *d*.
+
+- Mixed models and other models with more than one variance component:
+  the residual SD is not the only SD in the model, and a standardized
+  effect depends on which SD is chosen.
+
+To compute *d* with an explicit choice of the SD, use
+[`cohens_d()`](https://easystats.github.io/effectsize/reference/cohens_d.md)
+for two groups, or `modelbased::eff_size()` or `{modelbased}` for
+contrasts of a fitted model.
 
 ## Confidence (Compatibility) Intervals (CIs)
 
@@ -158,6 +213,9 @@ package](https://easystats.github.io/see/articles/effectsize.html).
   intervals and tests of close fit in the analysis of variance and
   contrast analysis. Psychological Methods, 9, 164-182.
 
+- Lenth, R. V. emmeans: Estimated marginal means, aka least-squares
+  means. R package. <https://CRAN.R-project.org/package=emmeans>
+
 - Cumming, G., & Finch, S. (2001). A primer on the understanding, use,
   and calculation of confidence intervals that are based on central and
   noncentral distributions. Educational and Psychological Measurement,
@@ -180,6 +238,10 @@ t_to_d(t = res$statistic, res$parameter)
 #> d     |         95% CI
 #> ----------------------
 #> -2.19 | [-3.23, -1.12]
+t_to_d(t = res$statistic, res$parameter, n1 = 10, n2 = 14)
+#> d     |         95% CI
+#> ----------------------
+#> -2.13 | [-3.14, -1.09]
 t_to_r(t = res$statistic, res$parameter)
 #> r     |         95% CI
 #> ----------------------

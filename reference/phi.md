@@ -25,17 +25,26 @@ cohens_w(
   x,
   y = NULL,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
   ...
 )
 
-fei(x, p = rep(1, length(x)), ci = 0.95, alternative = "greater", ...)
+fei(
+  x,
+  p = rep(1, length(x)),
+  adjust = TRUE,
+  ci = 0.95,
+  alternative = "greater",
+  ...
+)
 
 pearsons_c(
   x,
   y = NULL,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
   ...
@@ -81,9 +90,9 @@ pearsons_c(
 
 ## Value
 
-A data frame with the effect size (`Cramers_v`, `phi` (possibly with the
-suffix `_adjusted`), `Cohens_w`, `Fei`) and its CIs (`CI_low` and
-`CI_high`).
+A data frame with the effect size (`Cramers_v`, `phi`, `Cohens_w`,
+`Pearsons_c`, `Fei` (possibly with the suffix `_adjusted`)) and its CIs
+(`CI_low` and `CI_high`).
 
 ## Details
 
@@ -211,9 +220,9 @@ phi(RCT_table)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 pearsons_c(RCT_table)
-#> Pearson's C |       95% CI
-#> --------------------------
-#> 0.34        | [0.25, 1.00]
+#> Pearson's C (adj.) |       95% CI
+#> ---------------------------------
+#> 0.34               | [0.24, 1.00]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 
@@ -236,16 +245,16 @@ cramers_v(Music_preferences)
 #> - One-sided CIs: upper bound fixed at [1.00].
 
 cohens_w(Music_preferences)
-#> Cohen's w |       95% CI
-#> ------------------------
-#> 0.34      | [0.27, 1.41]
+#> Cohen's w (adj.) |       95% CI
+#> -------------------------------
+#> 0.33             | [0.26, 1.41]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.41~].
 
 pearsons_c(Music_preferences)
-#> Pearson's C |       95% CI
-#> --------------------------
-#> 0.32        | [0.26, 1.00]
+#> Pearson's C (adj.) |       95% CI
+#> ---------------------------------
+#> 0.31               | [0.25, 1.00]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 
@@ -259,47 +268,47 @@ Smoking_FASD
 #>   17   11  640 
 
 fei(Smoking_FASD)
-#> Fei  |       95% CI
-#> -------------------
-#> 0.94 | [0.89, 1.00]
+#> Fei (adj.) |       95% CI
+#> -------------------------
+#> 0.94       | [0.89, 1.00]
 #> 
 #> - Adjusted for non-uniform expected probabilities.
 #> - One-sided CIs: upper bound fixed at [1.00].
 
 cohens_w(Smoking_FASD)
-#> Cohen's w |       95% CI
-#> ------------------------
-#> 1.33      | [1.26, 1.41]
+#> Cohen's w (adj.) |       95% CI
+#> -------------------------------
+#> 1.32             | [1.26, 1.41]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.41~].
 
 pearsons_c(Smoking_FASD)
-#> Pearson's C |       95% CI
-#> --------------------------
-#> 0.80        | [0.78, 1.00]
+#> Pearson's C (adj.) |       95% CI
+#> ---------------------------------
+#> 0.80               | [0.78, 1.00]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 
 # Use custom expected values:
 fei(Smoking_FASD, p = c(0.015, 0.010, 0.975))
-#> Fei  |       95% CI
-#> -------------------
-#> 0.01 | [0.00, 1.00]
+#> Fei (adj.) |       95% CI
+#> -------------------------
+#> 9.40e-03   | [0.00, 1.00]
 #> 
 #> - Adjusted for uniform expected probabilities.
 #> - One-sided CIs: upper bound fixed at [1.00].
 
 cohens_w(Smoking_FASD, p = c(0.015, 0.010, 0.975))
-#> Cohen's w |       95% CI
-#> ------------------------
-#> 0.11      | [0.03, 9.95]
+#> Cohen's w (adj.) |       95% CI
+#> -------------------------------
+#> 0.09             | [0.00, 9.95]
 #> 
 #> - One-sided CIs: upper bound fixed at [9.95~].
 
 pearsons_c(Smoking_FASD, p = c(0.015, 0.010, 0.975))
-#> Pearson's C |       95% CI
-#> --------------------------
-#> 0.11        | [0.03, 1.00]
+#> Pearson's C (adj.) |       95% CI
+#> ---------------------------------
+#> 0.09               | [0.00, 1.00]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 ```

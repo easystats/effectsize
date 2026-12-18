@@ -6,7 +6,14 @@ groups, which are typically achieved with the
 [`wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html) functions.
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`
+
+    > Registered S3 methods overwritten by 'effectsize':
+    >   method                          from      
+    >   ci.effectsize_table             parameters
+    >   standard_error.effectsize_table parameters
+
+\
 [`options`](https://rdrr.io/r/base/options.html)`(``es.use_symbols ``=`` ``TRUE``)`` ``# get nice symbols when printing! (On Windows, requires R >= 4.2.0)`
 
 ## Standardized Differences

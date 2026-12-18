@@ -430,11 +430,11 @@ interpret_omega_squared(0.10, rules = "field2013")
 #> 
 interpret_eta_squared(0.10, rules = "cohen1992")
 #> [1] "small"
-#> (Rules: cohen1992)
+#> (Rules: cohen1992r8)
 #> 
 interpret_epsilon_squared(0.10, rules = "cohen1992")
 #> [1] "small"
-#> (Rules: cohen1992)
+#> (Rules: cohen1992r8)
 #> 
 
 interpret(eta2, rules = "cohen1992")
@@ -447,7 +447,7 @@ interpret(eta2, rules = "cohen1992")
 #> am_f:cyl_f |           0.10 | [0.00, 1.00] |          small
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
-#> - Interpretation rule: cohen1992
+#> - Interpretation rule: cohen1992r8
 
 if (FALSE) { # require("see") && interactive()
 plot(eta2) # Requires the {see} package
@@ -516,10 +516,10 @@ if (FALSE) { # require("lmerTest") && require("lme4") && FALSE
 model <- lme4::lmer(mpg ~ am_f * cyl_f + (1 | vs), data = mtcars)
 omega_squared(model)
 }
-if (FALSE) { # require(rstanarm) && require(bayestestR) && require(car) && interactive()
+if (FALSE) { # interactive() && require(rstanarm) && require(bayestestR) && require(car)
 ## Bayesian Models (PPD)
 ## ---------------------
-fit_bayes <- rstanarm::stan_glm(
+fit_bayes <- stan_glm(
   mpg ~ factor(cyl) * wt + qsec,
   data = mtcars, family = gaussian(),
   refresh = 0

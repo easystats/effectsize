@@ -109,6 +109,7 @@ tables or goodness of fit.</p>
 <span>  <span class="va">p</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  alternative <span class="op">=</span> <span class="st">"greater"</span>,</span>
+<span>  adjust <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -134,7 +135,17 @@ tables or goodness of fit.</p>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">chisq_to_fei</span><span class="op">(</span><span class="va">chisq</span>, <span class="va">n</span>, <span class="va">nrow</span>, <span class="va">ncol</span>, <span class="va">p</span>, ci <span class="op">=</span> <span class="fl">0.95</span>, alternative <span class="op">=</span> <span class="st">"greater"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu">chisq_to_fei</span><span class="op">(</span></span>
+<span>  <span class="va">chisq</span>,</span>
+<span>  <span class="va">n</span>,</span>
+<span>  <span class="va">nrow</span>,</span>
+<span>  <span class="va">ncol</span>,</span>
+<span>  <span class="va">p</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  alternative <span class="op">=</span> <span class="st">"greater"</span>,</span>
+<span>  adjust <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">chisq_to_pearsons_c</span><span class="op">(</span></span>
 <span>  <span class="va">chisq</span>,</span>
@@ -143,6 +154,7 @@ tables or goodness of fit.</p>
 <span>  <span class="va">ncol</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  alternative <span class="op">=</span> <span class="st">"greater"</span>,</span>
+<span>  adjust <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -210,8 +222,10 @@ $$\textrm{Cramer's } V = \phi / \sqrt{\min(\textit{nrow}, \textit{ncol}) - 1}$$<
 
 Where \(p_E\) are the expected probabilities.</p>
 <p>$$\textrm{Pearson's } C = \sqrt{\chi^2 / (\chi^2 + n)}$$</p>
-<p>For versions adjusted for small-sample bias of \(\phi\), \(V\), and \(T\),
-see <a href="https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V#Bias_correction" class="external-link">Bergsma, 2013</a>.</p>
+<p>For versions adjusted for small-sample bias of \(\phi\) (and Cohen's
+\(w\)), \(V\), and \(T\), see <a href="https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V#Bias_correction" class="external-link">Bergsma, 2013</a>. An
+adjusted Pearson's \(C\) and an adjusted \(Fei\) are computed from the
+adjusted \(w\) (Cohen, 1988; Bergsma, 2013).</p>
     </div>
     <div class="section level2">
     <h2 id="confidence-compatibility-intervals-cis-">Confidence (Compatibility) Intervals (CIs)<a class="anchor" aria-label="anchor" href="#confidence-compatibility-intervals-cis-"></a></h2>
@@ -300,9 +314,9 @@ tests to effect sizes for meta-analysis. PloS one, 5(4), e10059.</p></li>
 <span class="r-in"><span>  nrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">Music_preferences</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  ncol <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">Music_preferences</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Cohen's w |       95% CI</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.34      | [0.27, 1.41]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Cohen's w (adj.) |       95% CI</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.33             | [0.26, 1.41]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.41~].</span></span>
 <span class="r-in"><span></span></span>
@@ -325,9 +339,9 @@ tests to effect sizes for meta-analysis. PloS one, 5(4), e10059.</p></li>
 <span class="r-in"><span>  ncol <span class="op">=</span> <span class="fl">3</span>,</span></span>
 <span class="r-in"><span>  p <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.015</span>, <span class="fl">0.010</span>, <span class="fl">0.975</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Fei  |       95% CI</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.01 | [0.00, 1.00]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Fei (adj.) |       95% CI</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9.40e-03   | [0.00, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Adjusted for uniform expected probabilities.</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>

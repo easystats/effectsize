@@ -32,56 +32,58 @@ interpret_glass_delta(delta, rules = "cohen1988")
 ## Rules
 
 Rules apply to equally to positive and negative *d* (i.e., they are
-given as absolute values).
+given as absolute values). Reference Thresholds:
 
-- Cohen (1988) (`"cohen1988"`; default)
+- cohen1988:
 
-  - **d \< 0.2** - Very small
+  - d \< 0.2 → **very small**
 
-  - **0.2 \<= d \< 0.5** - Small
+  - 0.2 \<= d \< 0.5 → **small**
 
-  - **0.5 \<= d \< 0.8** - Medium
+  - 0.5 \<= d \< 0.8 → **medium**
 
-  - **d \>= 0.8** - Large
+  - d \>= 0.8 → **large**
 
-- Sawilowsky (2009) (`"sawilowsky2009"`)
+- sawilowsky2009:
 
-  - **d \< 0.1** - Tiny
+  - d \< 0.1 → **tiny**
 
-  - **0.1 \<= d \< 0.2** - Very small
+  - 0.1 \<= d \< 0.2 → **very small**
 
-  - **0.2 \<= d \< 0.5** - Small
+  - 0.2 \<= d \< 0.5 → **small**
 
-  - **0.5 \<= d \< 0.8** - Medium
+  - 0.5 \<= d \< 0.8 → **medium**
 
-  - **0.8 \<= d \< 1.2** - Large
+  - 0.8 \<= d \< 1.2 → **large**
 
-  - **1.2 \<= d \< 2** - Very large
+  - 1.2 \<= d \< 2 → **very large**
 
-  - **d \>= 2** - Huge
+  - d \>= 2 → **huge**
 
-- Lovakov & Agadullina (2021) (`"lovakov2021"`)
+- lovakov2021:
 
-  - **d \< 0.15** - Very small
+  - d \< 0.15 → **very small**
 
-  - **0.15 \<= d \< 0.36** - Small
+  - 0.15 \<= d \< 0.36 → **small**
 
-  - **0.36 \<= d \< 0.65** - Medium
+  - 0.36 \<= d \< 0.65 → **medium**
 
-  - **d \>= 0.65** - Large
+  - d \>= 0.65 → **large**
 
-- Gignac & Szodorai (2016) (`"gignac2016"`, based on the
-  [`d_to_r()`](https://easystats.github.io/effectsize/reference/d_to_r.md)
-  conversion, see
-  [`interpret_r()`](https://easystats.github.io/effectsize/reference/interpret_r.md))
+- gignac2016:
 
-  - **d \< 0.2** - Very small
+  - d \< 0.2 → **very small**
 
-  - **0.2 \<= d \< 0.41** - Small
+  - 0.2 \<= d \< 0.41 → **small**
 
-  - **0.41 \<= d \< 0.63** - Moderate
+  - 0.41 \<= d \< 0.63 → **moderate**
 
-  - **d \>= 0.63** - Large
+  - d \>= 0.63 → **large**
+
+The `"gignac2016"` rules are based on the
+[`d_to_r()`](https://easystats.github.io/effectsize/reference/d_to_r.md)
+conversion, see
+[`interpret_r()`](https://easystats.github.io/effectsize/reference/interpret_r.md)).
 
 ## References
 

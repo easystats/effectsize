@@ -26,7 +26,8 @@ al. 2020), **ggstatsplot** (Patil 2018), **gtsummary** (Sjoberg et al.
 
 **effectsize**’s functionality is in part comparable to packages like
 **lm.beta** (Behrendt 2014), **MOTE** (Buchanan et al. 2019), and
-**MBESS** (Kelley 2020). Yet, there are some notable differences, e.g.:
+**MBESS** (K. Kelley 2020). Yet, there are some notable differences,
+e.g.:
 
 - Both **MOTE** and **MBESS** provide functions for computing effect
   sizes such as Cohen’s *d* and effect sizes for ANOVAs (Cohen 1988),
@@ -66,6 +67,10 @@ for independent samples with different variances (Hedges and Olkin
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`\
+`#> Registered S3 methods overwritten by 'effectsize':`\
+`#>   method                          from      `\
+`#>   ci.effectsize_table             parameters`\
+`#>   standard_error.effectsize_table parameters`\
 [`options`](https://rdrr.io/r/base/options.html)`(``es.use_symbols ``=`` ``TRUE``)`` ``# get nice symbols when printing! (On Windows, requires R >= 4.2.0)`\
 \
 [`cohens_d`](https://easystats.github.io/effectsize/reference/cohens_d.md)`(``mpg`` ``~`` ``am``, data ``=`` ``mtcars``)`\
@@ -228,9 +233,9 @@ partial version (\eta^2_p), as well as the generalized \eta^2_G (Cohen
 and \omega^2_p
 ([`omega_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)),
 which are less biased estimates of the variance explained in the
-population (Kelley 1935; Olejnik and Algina 2003). For more details
-about the various effect size measures and their applications, see the
-[*Effect sizes for ANOVAs*
+population (T. L. Kelley 1935; Olejnik and Algina 2003). For more
+details about the various effect size measures and their applications,
+see the [*Effect sizes for ANOVAs*
 vignette](https://easystats.github.io/effectsize/articles/anovaES.html).
 
 ### Effect Size Conversion
@@ -366,7 +371,7 @@ Coefficients to Lm-Objects*.
 Bollen, Kenneth A. 1989. *Structural Equations with Latent Variables*.
 John Wiley & Sons. <https://doi.org/10.1002/9781118619179>.
 
-Borenstein, Michael, Larry V Hedges, JPT Higgins, and Hannah R
+Borenstein, Michael, Larry V. Hedges, JPT Higgins, and Hannah R.
 Rothstein. 2009. “Converting among Effect Sizes.” *Introduction to
 Meta-Analysis*, 45–49.
 
@@ -389,10 +394,10 @@ Grant, Robert L. 2014. “Converting an Odds Ratio to a Range of Plausible
 Relative Risks for Better Communication of Research Findings.” *Bmj*
 348: f7450.
 
-Hedges, L, and I Olkin. 1985. *Statistical Methods for Meta-Analysis*.
+Hedges, L., and I. Olkin. 1985. *Statistical Methods for Meta-Analysis*.
 Academic Press.
 
-Hoffman, Lesa. 2015. *Longitudinal Analysis: Modeling within-Person
+Hoffman, Lesa. 2015. *Longitudinal Analysis: Modeling Within-Person
 Fluctuation and Change*. Routledge.
 
 Kelley, Ken. 2020. *MBESS: The MBESS R Package*.
@@ -402,7 +407,7 @@ Kelley, Truman L. 1935. “An Unbiased Correlation Ratio Measure.”
 *Proceedings of the National Academy of Sciences of the United States of
 America* 21 (9): 554–59. <https://doi.org/10.1073/pnas.21.9.554>.
 
-Lüdecke, Daniel, Mattan S Ben-Shachar, Indrajeet Patil, and Dominique
+Lüdecke, Daniel, Mattan S. Ben-Shachar, Indrajeet Patil, and Dominique
 Makowski. 2020. “Extracting, Computing and Exploring the Parameters of
 Statistical Models Using R.” *Journal of Open Source Software* 5 (53):
 2445. <https://doi.org/10.21105/joss.02445>.

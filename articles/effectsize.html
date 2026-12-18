@@ -149,8 +149,8 @@ et al. 2020)</span> and more.</p>
 <p><strong>effectsize</strong>’s functionality is in part comparable to
 packages like <strong>lm.beta</strong> <span class="citation">(Behrendt
 2014)</span>, <strong>MOTE</strong> <span class="citation">(Buchanan et
-al. 2019)</span>, and <strong>MBESS</strong> <span class="citation">(Kelley 2020)</span>. Yet, there are some notable
-differences, e.g.:</p>
+al. 2019)</span>, and <strong>MBESS</strong> <span class="citation">(K.
+Kelley 2020)</span>. Yet, there are some notable differences, e.g.:</p>
 <!-- - **lm.beta** provides standardized regression coefficients for linear models, based on post-hoc model matrix standardization. However, the functionality is available only for a limited number of models (models inheriting from the `lm` class), whereas **effectsize** provides support for many types of models, including (generalized) linear mixed models, Bayesian models, and more. Additionally, in additional to post-hoc model matrix standardization, **effectsize** offers other methods of standardization (see below).   -->
 <ul>
 <li>Both <strong>MOTE</strong> and <strong>MBESS</strong> provide
@@ -190,6 +190,10 @@ for both paired and independent samples <span class="citation">(Cohen
 independent samples with different variances <span class="citation">(Hedges and Olkin 1985)</span>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://easystats.github.io/effectsize/">effectsize</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt; Registered S3 methods overwritten by 'effectsize':</span></span>
+<span><span class="co">#&gt;   method                          from      </span></span>
+<span><span class="co">#&gt;   ci.effectsize_table             parameters</span></span>
+<span><span class="co">#&gt;   standard_error.effectsize_table parameters</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>es.use_symbols <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="co"># get nice symbols when printing! (On Windows, requires R &gt;= 4.2.0)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/cohens_d.html">cohens_d</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span></span>
@@ -344,8 +348,8 @@ generalized <span class="math inline">\eta^2_G</span> <span class="citation">(Co
 <p><strong>effectsize</strong> also offers <span class="math inline">\epsilon^2_p</span> (<code><a href="../reference/eta_squared.html">epsilon_squared()</a></code>)
 and <span class="math inline">\omega^2_p</span>
 (<code><a href="../reference/eta_squared.html">omega_squared()</a></code>), which are less biased estimates of the
-variance explained in the population <span class="citation">(Kelley
-1935; Olejnik and Algina 2003)</span>. For more details about the
+variance explained in the population <span class="citation">(T. L.
+Kelley 1935; Olejnik and Algina 2003)</span>. For more details about the
 various effect size measures and their applications, see the <a href="https://easystats.github.io/effectsize/articles/anovaES.html"><em>Effect
 sizes for ANOVAs</em> vignette</a>.</p>
 </div>
@@ -482,7 +486,7 @@ Bollen, Kenneth A. 1989. <em>Structural Equations with Latent
 Variables</em>. John Wiley &amp; Sons. <a href="https://doi.org/10.1002/9781118619179" class="external-link">https://doi.org/10.1002/9781118619179</a>.
 </div>
 <div id="ref-borenstein2009converting" class="csl-entry">
-Borenstein, Michael, Larry V Hedges, JPT Higgins, and Hannah R
+Borenstein, Michael, Larry V. Hedges, JPT Higgins, and Hannah R.
 Rothstein. 2009. <span>“Converting among Effect Sizes.”</span>
 <em>Introduction to Meta-Analysis</em>, 45–49.
 </div>
@@ -511,11 +515,11 @@ Plausible Relative Risks for Better Communication of Research
 Findings.”</span> <em>Bmj</em> 348: f7450.
 </div>
 <div id="ref-hedges1985statistical" class="csl-entry">
-Hedges, L, and I Olkin. 1985. <em>Statistical Methods for
+Hedges, L., and I. Olkin. 1985. <em>Statistical Methods for
 Meta-Analysis</em>. Academic Press.
 </div>
 <div id="ref-hoffman2015longitudinal" class="csl-entry">
-Hoffman, Lesa. 2015. <em>Longitudinal Analysis: Modeling within-Person
+Hoffman, Lesa. 2015. <em>Longitudinal Analysis: Modeling Within-Person
 Fluctuation and Change</em>. Routledge.
 </div>
 <div id="ref-kelley2020MBESS" class="csl-entry">
@@ -527,7 +531,7 @@ Measure.”</span> <em>Proceedings of the National Academy of Sciences of
 the United States of America</em> 21 (9): 554–59. <a href="https://doi.org/10.1073/pnas.21.9.554" class="external-link">https://doi.org/10.1073/pnas.21.9.554</a>.
 </div>
 <div id="ref-ludecke2020extracting" class="csl-entry">
-Lüdecke, Daniel, Mattan S Ben-Shachar, Indrajeet Patil, and Dominique
+Lüdecke, Daniel, Mattan S. Ben-Shachar, Indrajeet Patil, and Dominique
 Makowski. 2020. <span>“Extracting, Computing and Exploring the
 Parameters of Statistical Models Using <span>R</span>.”</span>
 <em>Journal of Open Source Software</em> 5 (53): 2445. <a href="https://doi.org/10.21105/joss.02445" class="external-link">https://doi.org/10.21105/joss.02445</a>.

@@ -99,7 +99,17 @@ See <a href="https://easystats.github.io/effectsize/articles/from_test_statistic
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">t_to_d</span><span class="op">(</span><span class="va">t</span>, <span class="va">df_error</span>, paired <span class="op">=</span> <span class="cn">FALSE</span>, ci <span class="op">=</span> <span class="fl">0.95</span>, alternative <span class="op">=</span> <span class="st">"two.sided"</span>, <span class="va">...</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">t_to_d</span><span class="op">(</span></span>
+<span>  <span class="va">t</span>,</span>
+<span>  <span class="va">df_error</span>,</span>
+<span>  paired <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  n1 <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  n2 <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  alternative <span class="op">=</span> <span class="st">"two.sided"</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  <span class="va">...</span></span>
+<span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">z_to_d</span><span class="op">(</span><span class="va">z</span>, <span class="va">n</span>, paired <span class="op">=</span> <span class="cn">FALSE</span>, ci <span class="op">=</span> <span class="fl">0.95</span>, alternative <span class="op">=</span> <span class="st">"two.sided"</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
@@ -133,6 +143,14 @@ See <a href="https://easystats.github.io/effectsize/articles/from_test_statistic
 difference between dependent means?</p></dd>
 
 
+<dt id="arg-n-n-">n1, n2<a class="anchor" aria-label="anchor" href="#arg-n-n-"></a></dt>
+<dd><p>Optional sample sizes of the two groups compared by <code>t</code>
+(<code>t_to_d()</code> only, not with <code>paired = TRUE</code>). When both are given,
+<code>d = t * sqrt(1 / n1 + 1 / n2)</code>, which is Cohen's <em>d</em> (standardized by the
+pooled residual SD) for a pairwise contrast of two independent groups of
+any size, also in models with more than two groups.</p></dd>
+
+
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
 <dd><p>Confidence Interval (CI) level</p></dd>
 
@@ -142,6 +160,10 @@ difference between dependent means?</p></dd>
 Controls the type of CI returned: <code>"two.sided"</code> (default, two-sided CI),
 <code>"greater"</code> or <code>"less"</code> (one-sided CI). Partial matching is allowed (e.g.,
 <code>"g"</code>, <code>"l"</code>, <code>"two"</code>...). See <em>One-Sided CIs</em> in <a href="effectsize_CIs.html">effectsize_CIs</a>.</p></dd>
+
+
+<dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
+<dd><p>Toggle warnings and messages on or off.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -174,11 +196,34 @@ $$d = 2 * t / \sqrt{df_{error}}$$
 <br><br>
 $$d_z = t / \sqrt{df_{error}}$$
 <br><br>
+$$d = t * \sqrt{1 / n_1 + 1 / n_2}$$
+<br><br>
 $$d = 2 * z / \sqrt{N}$$</p>
 <p>The resulting <code>d</code> effect size is an <em>approximation</em> to Cohen's <em>d</em>, and
-assumes two equal group sizes. When possible, it is advised to directly
-estimate Cohen's <em>d</em>, with <code><a href="cohens_d.html">cohens_d()</a></code>, <code><a href="https://rvlenth.github.io/emmeans/reference/eff_size.html" class="external-link">emmeans::eff_size()</a></code>, or similar
+assumes two equal group sizes and a single two-level factor. Supply <code>n1</code> and
+<code>n2</code> (the sizes of the two compared groups) to obtain Cohen's <em>d</em> for
+unequal groups, or for pairwise contrasts in models with more than two
+groups. Covariates in the model are not accounted for. When possible, it is
+advised to directly estimate Cohen's <em>d</em>, with <code><a href="cohens_d.html">cohens_d()</a></code>, <code><a href="https://rvlenth.github.io/emmeans/reference/eff_size.html" class="external-link">emmeans::eff_size()</a></code>, or similar
 functions.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="assumptions-and-limits-of-t-to-d-">Assumptions and limits of <code>t_to_d()</code><a class="anchor" aria-label="anchor" href="#assumptions-and-limits-of-t-to-d-"></a></h2>
+
+
+<p><code>t_to_d()</code> returns exact Cohen's <em>d</em> only when all of the following hold:</p><ul><li><p>The <em>t</em> statistic compares the means of two <em>independent</em> groups.</p></li>
+<li><p>The groups have equal sizes, <em>or</em> <code>n1</code> and <code>n2</code> are given.</p></li>
+<li><p>The standard error of the difference is based on the pooled SD.</p></li>
+<li><p>The model has no covariates.</p></li>
+</ul><p>In other cases the result is an approximation:</p><ul><li><p>Models with covariates: the result is <em>d</em> in units of the residual SD
+of the model. Its size changes with the covariates that are included, as is
+typically smaller than the unadjusted <em>d</em>.</p></li>
+<li><p>Mixed models and other models with more than one variance component: the
+residual SD is not the only SD in the model, and a standardized effect
+depends on which SD is chosen.</p></li>
+</ul><p>To compute <em>d</em> with an explicit choice of the SD, use <code><a href="cohens_d.html">cohens_d()</a></code> for two
+groups, or <code>modelbased::eff_size()</code> or <code>{modelbased}</code> for contrasts of a
+fitted model.</p>
     </div>
     <div class="section level2">
     <h2 id="confidence-compatibility-intervals-cis-">Confidence (Compatibility) Intervals (CIs)<a class="anchor" aria-label="anchor" href="#confidence-compatibility-intervals-cis-"></a></h2>
@@ -237,6 +282,8 @@ Sage Foundation.</p></li>
 <li><p>Steiger, J. H. (2004). Beyond the F test: Effect size confidence intervals
 and tests of close fit in the analysis of variance and contrast analysis.
 Psychological Methods, 9, 164-182.</p></li>
+<li><p>Lenth, R. V. emmeans: Estimated marginal means, aka least-squares means.
+R package. <a href="https://CRAN.R-project.org/package=emmeans" class="external-link">https://CRAN.R-project.org/package=emmeans</a></p></li>
 <li><p>Cumming, G., &amp; Finch, S. (2001). A primer on the understanding, use, and
 calculation of confidence intervals that are based on central and noncentral
 distributions. Educational and Psychological Measurement, 61(4), 532-574.</p></li>
@@ -257,6 +304,10 @@ distributions. Educational and Psychological Measurement, 61(4), 532-574.</p></l
 <span class="r-out co"><span class="r-pr">#&gt;</span> d     |         95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -2.19 | [-3.23, -1.12]</span>
+<span class="r-in"><span><span class="fu">t_to_d</span><span class="op">(</span>t <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">statistic</span>, <span class="va">res</span><span class="op">$</span><span class="va">parameter</span>, n1 <span class="op">=</span> <span class="fl">10</span>, n2 <span class="op">=</span> <span class="fl">14</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> d     |         95% CI</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -2.13 | [-3.14, -1.09]</span>
 <span class="r-in"><span><span class="fu">t_to_r</span><span class="op">(</span>t <span class="op">=</span> <span class="va">res</span><span class="op">$</span><span class="va">statistic</span>, <span class="va">res</span><span class="op">$</span><span class="va">parameter</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> r     |         95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------</span>

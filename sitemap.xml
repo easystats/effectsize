@@ -41,13 +41,13 @@
 <url><loc>https://easystats.github.io/effectsize/reference/eta2_to_f2.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/eta_squared.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/food_class.html</loc></url>
-<url><loc>https://easystats.github.io/effectsize/reference/format_standardize.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/hardlyworking.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/index.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/interpret.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/interpret_bf.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/interpret_cohens_d.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/interpret_cohens_g.html</loc></url>
+<url><loc>https://easystats.github.io/effectsize/reference/interpret_cohens_q.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/interpret_direction.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/interpret_ess.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/interpret_gfi.html</loc></url>
@@ -81,6 +81,7 @@
 <url><loc>https://easystats.github.io/effectsize/reference/rules.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/screening_test.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/sd_pooled.html</loc></url>
+<url><loc>https://easystats.github.io/effectsize/reference/standard_error.effectsize_table.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/t_to_r.html</loc></url>
 <url><loc>https://easystats.github.io/effectsize/reference/w_to_fei.html</loc></url>
 </urlset>

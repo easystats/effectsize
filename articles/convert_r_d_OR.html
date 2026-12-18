@@ -129,8 +129,13 @@ values (such as Cohen’s <em>d</em>), a measure of standardized
 differences between two groups / conditions.</p>
 <p>Let’s looks at some (simulated) data:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://easystats.github.io/effectsize/">effectsize</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"hardlyworking"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://easystats.github.io/effectsize/">effectsize</a></span><span class="op">)</span></span></code></pre></div>
+<pre><code>&gt; Registered S3 methods overwritten by 'effectsize':
+&gt;   method                          from      
+&gt;   ci.effectsize_table             parameters
+&gt;   standard_error.effectsize_table parameters</code></pre>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"hardlyworking"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">hardlyworking</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt;   salary xtra_hours n_comps age seniority is_senior
 &gt; 1  19745       4.16       1  32         3     FALSE
@@ -140,7 +145,7 @@ differences between two groups / conditions.</p>
 &gt; 5  27342      11.26       0  33         4     FALSE
 &gt; 6  25657       3.63       2  30         5      TRUE</code></pre>
 <p>We can compute Cohen’s <em>d</em> between the two groups:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cohens_d.html">cohens_d</a></span><span class="op">(</span><span class="va">salary</span> <span class="op">~</span> <span class="va">is_senior</span>, data <span class="op">=</span> <span class="va">hardlyworking</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; Cohen's d |         95% CI
 &gt; --------------------------
@@ -150,7 +155,7 @@ differences between two groups / conditions.</p>
 <p>But we can also compute a point-biserial correlation, which is
 Pearson’s <em>r</em> when treating the 2-level <code>is_senior</code>
 variable as a numeric binary variable:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">correlation</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/correlation/reference/cor_test.html" class="external-link">cor_test</a></span><span class="op">(</span><span class="va">hardlyworking</span>, <span class="st">"salary"</span>, <span class="st">"is_senior"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; Parameter1 | Parameter2 |    r |       95% CI | t(498) |         p
 &gt; ------------------------------------------------------------------
@@ -161,10 +166,11 @@ variable as a numeric binary variable:</p>
 <em>r</em> would have been? We can approximate <em>r</em> using the
 following formula <span class="citation">(Borenstein et al.
 2009)</span>:</p>
-<p><span class="math display">r \approx \frac{d}{\sqrt{d^2 + 4}}</span>
-And indeed, if we use <code><a href="../reference/d_to_r.html">d_to_r()</a></code>, we get a pretty decent
-approximation:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p><span class="math display">
+r \approx \frac{d}{\sqrt{d^2 + 4}}
+</span> And indeed, if we use <code><a href="../reference/d_to_r.html">d_to_r()</a></code>, we get a pretty
+decent approximation:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/d_to_r.html">d_to_r</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.72</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; [1] -0.339</code></pre>
 <p>(Which also works in the other way, with <code>r_to_d(0.12)</code>
@@ -178,7 +184,7 @@ when we don’t have the raw data on hand.</p>
 partial-<em>d</em> value (that is, the standardized difference between
 two groups / conditions, with variance from other predictors partilled
 out). For example:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">salary</span> <span class="op">~</span> <span class="va">is_senior</span> <span class="op">+</span> <span class="va">xtra_hours</span>, data <span class="op">=</span> <span class="va">hardlyworking</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">parameters</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">model_parameters</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
@@ -190,21 +196,21 @@ out). For example:</p>
 <pre><code>&gt; 
 &gt; Uncertainty intervals (equal-tailed) and p-values (two-tailed) computed
 &gt;   using a Wald t-distribution approximation.</code></pre>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># A couple of ways to get partial-d:</span></span>
 <span><span class="fl">1683.65</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/stats/sigma.html" class="external-link">sigma</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; [1] 0.495</code></pre>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/t_to_r.html">t_to_d</a></span><span class="op">(</span><span class="fl">5.31</span>, df_error <span class="op">=</span> <span class="fl">497</span><span class="op">)</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
 <pre><code>&gt; [1] 0.476</code></pre>
 <p>We can convert these semi-<em>d</em> values to <em>r</em> values, but
 in this case these represent the <em>partial</em> correlation:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/t_to_r.html">t_to_r</a></span><span class="op">(</span><span class="fl">5.31</span>, df_error <span class="op">=</span> <span class="fl">497</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; r    |       95% CI
 &gt; -------------------
 &gt; 0.23 | [0.15, 0.31]</code></pre>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">correlation</span><span class="fu">::</span><span class="fu"><a href="https://easystats.github.io/correlation/reference/correlation.html" class="external-link">correlation</a></span><span class="op">(</span><span class="va">hardlyworking</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"salary"</span>, <span class="st">"xtra_hours"</span>, <span class="st">"is_senior"</span><span class="op">)</span><span class="op">]</span>,</span>
 <span>  include_factors <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  partial <span class="op">=</span> <span class="cn">TRUE</span></span>
@@ -217,7 +223,7 @@ in this case these represent the <em>partial</em> correlation:</p>
 &gt; 
 &gt; p-value adjustment method: Holm (1979)
 &gt; Observations: 500</code></pre>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># all close to:</span></span>
 <span><span class="fu"><a href="../reference/d_to_r.html">d_to_r</a></span><span class="op">(</span><span class="fl">0.47</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; [1] 0.229</code></pre>
@@ -239,12 +245,13 @@ with a logistic regression model on the dichotomized outcome, and
 present OR. So the question can be asked: given such a OR, what would
 Cohen’s <em>d</em> have been?</p>
 <p>Fortunately, there is a formula to approximate this <span class="citation">(Sánchez-Meca et al. 2003)</span>:</p>
-<p><span class="math display">d = log(OR) \times
-\frac{\sqrt{3}}{\pi}</span></p>
+<p><span class="math display">
+d = log(OR) \times \frac{\sqrt{3}}{\pi}
+</span></p>
 <p>which is implemented in the <code><a href="../reference/d_to_r.html">oddsratio_to_d()</a></code>
 function.</p>
 <p>Let’s give it a try:</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. Set a threshold</span></span>
 <span><span class="va">thresh</span> <span class="op">&lt;-</span> <span class="fl">22500</span></span>
 <span></span>
@@ -270,14 +277,14 @@ function.</p>
 <pre><code>&gt; 
 &gt; The model has a log- or logit-link. Consider using `exponentiate =
 &gt;   TRUE` to interpret coefficients as ratios.</code></pre>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Convert log(OR) (the coefficient) to d</span></span>
 <span><span class="fu"><a href="../reference/d_to_r.html">oddsratio_to_d</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.22</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; [1] -0.673</code></pre>
 <p>That’s very close to Cohen’s <em>d</em> we got above (<span class="math inline">d=-0.72</span>).</p>
 <p>We can get an even closer estimate by accounting for the rate of low
 salaries in the reference group.</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html" class="external-link">proportions</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span></span>
 <span>    is_senior <span class="op">=</span> <span class="va">hardlyworking</span><span class="op">$</span><span class="va">is_senior</span>,</span>
@@ -289,13 +296,13 @@ salaries in the reference group.</p>
 &gt; is_senior  high   low
 &gt;     FALSE 0.175 0.825
 &gt;     TRUE  0.418 0.582</code></pre>
-<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Or</span></span>
 <span><span class="fu"><a href="../reference/odds_to_probs.html">odds_to_probs</a></span><span class="op">(</span><span class="fl">1.55</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; [1] 0.825</code></pre>
 <p>As we can see, 82.5% of non-senior workers have a low salary. We can
 plug that in to <code><a href="../reference/d_to_r.html">oddsratio_to_d()</a></code>:</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/d_to_r.html">oddsratio_to_d</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.22</span>, p0 <span class="op">=</span> <span class="fl">0.825</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; [1] -0.728</code></pre>
 <p>We have successfully recovered the standardized mean difference
@@ -307,7 +314,7 @@ salary (“low/high salary”).</p>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent">
 <div id="ref-borenstein2009converting" class="csl-entry">
-Borenstein, Michael, Larry V Hedges, JPT Higgins, and Hannah R
+Borenstein, Michael, Larry V. Hedges, JPT Higgins, and Hannah R.
 Rothstein. 2009. <span>“Converting among Effect Sizes.”</span>
 <em>Introduction to Meta-Analysis</em>, 45–49.
 </div>

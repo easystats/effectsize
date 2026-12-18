@@ -347,7 +347,7 @@ Effect sizes for ANOVA
 ### Standardized parameters
 
 Functions from other packages relating to parameter standardization and
-perdictor dominance
+predictor dominance
 
 - [`standardize_parameters()`](https://easystats.github.io/parameters/reference/standardize_parameters.html)
   [`standardize_posteriors()`](https://easystats.github.io/parameters/reference/standardize_parameters.html)
@@ -503,7 +503,9 @@ sizes
 
 - [`rules()`](https://easystats.github.io/effectsize/reference/rules.md)
   [`is.rules()`](https://easystats.github.io/effectsize/reference/rules.md)
+  [`is.rules_list()`](https://easystats.github.io/effectsize/reference/rules.md)
   [`transform(`*`<rules>`*`)`](https://easystats.github.io/effectsize/reference/rules.md)
+  [`c(`*`<rules>`*`)`](https://easystats.github.io/effectsize/reference/rules.md)
   : Create an Interpretation Grid
 
 - [`interpret_bf()`](https://easystats.github.io/effectsize/reference/interpret_bf.md)
@@ -518,6 +520,11 @@ sizes
   :
 
   Interpret Cohen's *g*
+
+- [`interpret_cohens_q()`](https://easystats.github.io/effectsize/reference/interpret_cohens_q.md)
+  :
+
+  Interpret Cohen's *q*
 
 - [`interpret_direction()`](https://easystats.github.io/effectsize/reference/interpret_direction.md)
   : Interpret Direction
@@ -585,6 +592,12 @@ sizes
 
 ## Miscellaneous
 
+- [`standard_error(`*`<effectsize_table>`*`)`](https://easystats.github.io/effectsize/reference/standard_error.effectsize_table.md)
+  [`ci(`*`<effectsize_table>`*`)`](https://easystats.github.io/effectsize/reference/standard_error.effectsize_table.md)
+  :
+
+  Extract standard errors / CIs from `effectsize` objects
+
 - [`sd_pooled()`](https://easystats.github.io/effectsize/reference/sd_pooled.md)
   [`mad_pooled()`](https://easystats.github.io/effectsize/reference/sd_pooled.md)
   [`cov_pooled()`](https://easystats.github.io/effectsize/reference/sd_pooled.md)
@@ -594,9 +607,6 @@ sizes
   [`get_effectsize_name()`](https://easystats.github.io/effectsize/reference/is_effectsize_name.md)
   [`get_effectsize_label()`](https://easystats.github.io/effectsize/reference/is_effectsize_name.md)
   : Checks for a Valid Effect Size Name
-
-- [`format_standardize()`](https://easystats.github.io/effectsize/reference/format_standardize.md)
-  : Format a Standardized Vector
 
 - [`plot(`*`<effectsize_table>`*`)`](https://easystats.github.io/effectsize/reference/print.effectsize_table.md)
   [`print(`*`<effectsize_table>`*`)`](https://easystats.github.io/effectsize/reference/print.effectsize_table.md)

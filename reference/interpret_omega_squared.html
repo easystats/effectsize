@@ -116,22 +116,23 @@ semipartial r squared values, or Cohen's f or f squared.</p></dd>
     <h2 id="rules">Rules<a class="anchor" aria-label="anchor" href="#rules"></a></h2>
 
 
-<ul><li><p>Field (2013) (<code>"field2013"</code>; default)</p><ul><li><p><strong>ES &lt; 0.01</strong> - Very small</p></li>
-<li><p><strong>0.01 &lt;= ES &lt; 0.06</strong> - Small</p></li>
-<li><p><strong>0.06 &lt;= ES &lt; 0.14</strong> - Medium</p></li>
-<li><p>**ES &gt;= 0.14 ** - Large</p></li>
+<p>Reference Thresholds:</p><ul><li><p>field2013:</p><ul><li><p>ES &lt; 0.01 → <strong>very small</strong></p></li>
+<li><p>0.01 &lt;= ES &lt; 0.06 → <strong>small</strong></p></li>
+<li><p>0.06 &lt;= ES &lt; 0.14 → <strong>medium</strong></p></li>
+<li><p>ES &gt;= 0.14 → <strong>large</strong></p></li>
 </ul></li>
-<li><p>Cohen (1992) table 1 row 8 (<code>"cohen1992r8"</code> or <code>"cohen1992"</code>; multiple and multiple partial correlation)</p><ul><li><p><strong>ES &lt; 0.02</strong> - Very small</p></li>
-<li><p><strong>0.02 &lt;= ES &lt; 0.13</strong> - Small</p></li>
-<li><p><strong>0.13 &lt;= ES &lt; 0.26</strong> - Medium</p></li>
-<li><p><strong>ES &gt;= 0.26</strong> - Large</p></li>
+<li><p>cohen1992r8:</p><ul><li><p>ES &lt; 0.02 → <strong>very small</strong></p></li>
+<li><p>0.02 &lt;= ES &lt; 0.13 → <strong>small</strong></p></li>
+<li><p>0.13 &lt;= ES &lt; 0.26 → <strong>medium</strong></p></li>
+<li><p>ES &gt;= 0.26 → <strong>large</strong></p></li>
 </ul></li>
-<li><p>Cohen (1992) row 7 (<code>"cohen1992r7"</code>; one-way ANOVA)</p><ul><li><p><strong>ES &lt; 0.01</strong> - Very small</p></li>
-<li><p><strong>0.01 &lt;= ES &lt; 0.06</strong> - Small</p></li>
-<li><p><strong>0.06 &lt;= ES &lt; 0.14</strong> - Medium</p></li>
-<li><p><strong>ES &gt;= 0.14</strong> - Large</p></li>
+<li><p>cohen1992r7:</p><ul><li><p>ES &lt; 0.0099 → <strong>very small</strong></p></li>
+<li><p>0.0099 &lt;= ES &lt; 0.059 → <strong>small</strong></p></li>
+<li><p>0.059 &lt;= ES &lt; 0.14 → <strong>medium</strong></p></li>
+<li><p>ES &gt;= 0.14 → <strong>large</strong></p></li>
 </ul></li>
-</ul><p>The same rules can be applied to Cohen's \(f^2\) (and \(f\)) by transforming those values:</p>
+</ul><p>(<code>"cohen1992"</code> is an alias for <code>"cohen1992r8"</code>.)</p>
+<p>The same rules can be applied to Cohen's \(f^2\) (and \(f\)) by transforming those values:</p>
 <p></p><div class="sourceCode r"><pre><code><span><span class="co"># Field (2013)</span></span>
 <span><span class="fu"><a href="../reference/eta2_to_f2.html">eta2_to_f2</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>small <span class="op">=</span> <span class="fl">0.01</span>, medium <span class="op">=</span> <span class="fl">0.06</span>, large <span class="op">=</span> <span class="fl">0.14</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      small     medium      large</span></span>
@@ -169,7 +170,7 @@ Psychological Bulletin, 112(1), 155-159.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu">interpret_eta_squared</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">.02</span><span class="op">)</span>, rules <span class="op">=</span> <span class="st">"cohen1992r8"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "large" "small"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">(Rules: cohen1992)</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">(Rules: cohen1992r8)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
