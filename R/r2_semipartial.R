@@ -146,14 +146,14 @@ r2_semipartial.lm <- function(
 
   out$r2_semipartial <- as.vector(tot_r2 - sub_r2)
 
+  N <- insight::n_obs(model)
+  SE <- .delta_r2_SE(sub_r2, tot_r2, N)
+
   if (.test_ci(ci)) {
     out$CI <- ci
     ci.level <- .adjust_ci(ci, alternative)
     alpha <- 1 - ci.level
     zc <- stats::qnorm(alpha / 2, lower.tail = FALSE)
-
-    N <- insight::n_obs(model)
-    SE <- .delta_r2_SE(sub_r2, tot_r2, N)
 
     out$CI_low <- pmax(out$r2_semipartial - zc * SE, 0)
     out$CI_high <- pmin(out$r2_semipartial + zc * SE, 1)
@@ -183,6 +183,7 @@ r2_semipartial.lm <- function(
 
   class(out) <- c("effectsize_table", class(out))
   attr(out, "ci") <- ci
+  attr(out, "SE") <- SE
   attr(out, "ci_method") <- ci_method
   attr(out, "approximate") <- FALSE
   attr(out, "alternative") <- alternative

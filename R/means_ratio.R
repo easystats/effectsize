@@ -153,13 +153,13 @@ means_ratio <- function(
     out <- data.frame(log_Means_ratio = log_val[["log_rom"]])
   }
 
+  SE <- sqrt(log_val[["var_rom"]])
+
   if (.test_ci(ci)) {
     # Add cis
     out[["CI"]] <- ci
     ci.level <- .adjust_ci(ci, alternative)
     alpha <- 1 - ci.level
-
-    SE <- sqrt(log_val[["var_rom"]])
 
     # Normal approx
     interval <- log_val[["log_rom"]] +
@@ -193,6 +193,7 @@ means_ratio <- function(
   )
   .someattributes(out) <- .nlist(
     paired,
+    SE,
     ci,
     ci_method,
     alternative,

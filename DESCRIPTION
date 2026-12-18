@@ -72,7 +72,7 @@ Depends:
     R (>= 4.0)
 Imports:
     bayestestR (>= 0.20.0),
-    insight (>= 1.7.0),
+    insight (>= 1.8.0),
     parameters (>= 0.30.0),
     performance (>= 0.20.0),
     datawizard (>= 1.5.0),
@@ -93,6 +93,7 @@ Suggests:
     lavaan,
     lme4,
     lmerTest,
+    metafor,
     mgcv,
     parsnip,
     pwr,
@@ -112,6 +113,6 @@ Config/Needs/website:
     rstudio/bslib,
     r-lib/pkgdown,
     easystats/easystatstemplate
-Config/roxygen2/version: 8.1.1
+Config/roxygen2/version: 8.1.2
 Remotes:
     easystats/datawizard

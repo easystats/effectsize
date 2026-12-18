@@ -85,8 +85,13 @@ rules <- function(values, labels = NULL, name = NULL, right = TRUE) {
 is.rules <- function(x) inherits(x, "rules")
 
 #' @rdname rules
+#' @export
+is.rules_list <- function(x) inherits(x, "rules_list")
+
+#' @rdname rules
 #' @param `_data` A set of `rules`.
-#' @param ... Arguments passed to the `transform` function in `transform()`. Otherwise ignored.
+#' @param ... For `transform()`, arguments passed to the `transform` function in `transform()`.
+#'   For `c(...)`, rules are combined. Otherwise ignored.
 #' @param new_name Name to give to the new rule. Defaults to `transform(old_name)`
 #' @param transform Transformation to apply to the rules' values.
 #' @export
@@ -105,6 +110,54 @@ transform.rules <- function(
   `_data`$values <- transform(`_data`$values, ...)
   attr(`_data`, "rule_name") <- new_name
   `_data`
+}
+
+#' @export
+transform.rules_list <- function(`_data`, ...) {
+  lapply(`_data`, transform.rules, ...)
+}
+
+
+#' @rdname rules
+#' @export
+c.rules <- function(...) {
+  out <- list(...)
+  if (!all(vapply(out, is.rules, logical(1)))) {
+    insight::format_error("All `...` must be valid rule objects.")
+  }
+
+  # Fix names
+  if (is.null(names(out))) {
+    names(out) <- rep("", length(out))
+  }
+  rule_names <- vapply(out, function(x) attr(x, "rule_name"), character(1))
+  rule_names[names(out) != ""] <- names(out)[names(out) != ""]
+  rule_names <- make.names(rule_names, unique = TRUE)
+  names(out) <- rule_names
+  out <- mapply(
+    out,
+    rule_names,
+    FUN = function(r, nm) {
+      attr(r, "rule_name") <- nm
+      r
+    },
+    SIMPLIFY = FALSE
+  )
+
+  types <- vapply(out, .rule_type, character(1))
+
+  class(out) <- c("rules_list", "list")
+  attr(out, "mixed") <- !all(types == types[1])
+  out
+}
+
+#' @export
+c.rules_list <- function(...) {
+  out <- list(...)
+  if (!all(vapply(out, is.rules_list, logical(1)))) {
+    insight::format_error("All `...` must be valid rule objects.")
+  }
+  do.call(c.rules, out)
 }
 
 # Interpret ---------------------------------------------------------------
@@ -214,7 +267,10 @@ interpret.logical <- function(x, ...) {
     insight::format_error("Cannot interpret logical values.")
   }
   x[] <- NA_real_
-  interpret.numeric(structure(as.numeric(x), dim = dim(x), dimnames = dimnames(x)), ...)
+  interpret.numeric(
+    structure(as.numeric(x), dim = dim(x), dimnames = dimnames(x)),
+    ...
+  )
 }
 
 #' @rdname interpret
@@ -248,10 +304,13 @@ interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
     phi = ,
     phi_adjusted = ,
     Pearsons_c = ,
+    Pearsons_c_adjusted = ,
     Cohens_w = ,
+    Cohens_w_adjusted = ,
     Tschuprows_t = ,
     Tschuprows_t_adjusted = ,
-    Fei = interpret_fei(value, rules = rules),
+    Fei = ,
+    Fei_adjusted = interpret_fei(value, rules = rules),
 
     ## xtab 2x2
     Cohens_h = interpret_cohens_d(value, rules = rules),
@@ -263,6 +322,9 @@ interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
 
     ## xtab dep
     Cohens_g = interpret_cohens_g(value, rules = rules),
+
+    ## difference between correlations
+    Cohens_q = interpret_cohens_q(value, rules = rules),
 
     ## anova
     Eta2 = ,
@@ -305,7 +367,7 @@ interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
     return(NA_character_)
   }
 
-  if (length(rules$values) == length(rules$labels)) {
+  if (.rule_type(rules) == "values") {
     index <- which.min(abs(x - rules$values))
   } else {
     if (isTRUE(attr(rules, "right"))) {
@@ -321,4 +383,42 @@ interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
     }
   }
   rules$labels[index]
+}
+
+# Utils ---------------------------
+
+#' @keywords internal
+.match.rules <- function(rules, choices) {
+  if (is.rules(rules)) {
+    return(rules)
+  }
+
+  rule <- pmatch(rules, names(choices))
+
+  if (!is.character(rules) || length(rules) != 1 || is.na(rule)) {
+    insight::format_error(
+      sprintf(
+        "'rules' must be %s or an object of type 'rules'.",
+        paste0("'", names(choices), "'", collapse = ", ")
+      )
+    )
+  }
+
+  choices[[rule]]
+}
+
+
+#' @keywords internal
+.rule_type <- function(x) {
+  V <- x$values
+  L <- x$labels
+  if (length(V) == length(L)) {
+    "values"
+  } else if (length(V) == length(L) - 1) {
+    "thresholds"
+  } else {
+    insight::format_error(
+      "Invalid rule object: Length of values and labels do not match."
+    )
+  }
 }

@@ -195,6 +195,8 @@ test_that("Chisq-test", {
     Fei <- fei(observed.dfc, p = expected.dfc)
   )
   expect_equal(fei(x), Fei)
+  expect_named(Fei[1], "Fei_adjusted")
+  expect_named(effectsize(x, type = "fei", adjust = FALSE)[1], "Fei")
 })
 
 test_that("cor.test / other", {
@@ -388,6 +390,8 @@ test_that("htest | rank", {
     ignore_attr = TRUE
   )
   expect_equal(rank_epsilon_squared(kt)[[1]], E, ignore_attr = TRUE)
+  expect_identical(rank_epsilon_squared(kt), rank_epsilon_squared(list(X, Y, Z)))
+  expect_identical(rank_eta_squared(kt), rank_eta_squared(list(X, Y, Z)))
 })
 
 test_that("htest | Get args from htest (t.test)", {
@@ -472,6 +476,10 @@ test_that("BayesFactor", {
   )
   expect_equal(effectsize(bf1)[[1]], 0.143, tolerance = 0.01)
   expect_equal(effectsize(bf1, type = "OR")[[1]], 1 / 0.503, tolerance = 0.03)
+  expect_named(effectsize(bf1, type = "w")[1], "Cohens_w_adjusted")
+  expect_named(effectsize(bf1, type = "c")[1], "Pearsons_c_adjusted")
+  expect_named(effectsize(bf1, type = "w", adjust = FALSE)[1], "Cohens_w")
+  expect_named(effectsize(bf1, type = "c", adjust = FALSE)[1], "Pearsons_c")
 
   bf2 <- BayesFactor::ttestBF(
     mtcars$mpg[mtcars$am == 1],

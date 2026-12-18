@@ -45,6 +45,12 @@
 #' Set `pooled_sd = FALSE` for effect sizes that are to accompany a Welch's
 #' *t*-test (Delacre et al, 2021).
 #'
+#' @section Standard errors:
+#' For `cohens_d()` and `hedges_g()` with one sample, paired samples, or
+#' independent samples with `pooled_sd = TRUE`, the standard error of the effect
+#' size can be extracted with `parameters::standard_error()` (Hedges & Olkin,
+#' 1985; Borenstein et al., 2009).
+#'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`
@@ -128,6 +134,9 @@
 #' - Delacre, M., Lakens, D., Ley, C., Liu, L., & Leys, C. (2021, May 7). Why
 #' Hedges’ g*s based on the non-pooled standard deviation should be reported
 #' with Welch's t-test. \doi{10.31234/osf.io/tu6mp}
+#'
+#' - Borenstein, M., Hedges, L. V., Higgins, J. P. T., & Rothstein, H. R.
+#' (2009). Introduction to meta-analysis. Wiley. \doi{10.1002/9780470743386}
 #'
 #' - Hedges, L. V. & Olkin, I. (1985). Statistical methods for
 #' meta-analysis. Orlando, FL: Academic Press.
@@ -356,8 +365,23 @@ glass_delta <- function(
     ci_method <- alternative <- NULL
   }
 
+  # Sampling variance of d (Hedges & Olkin, 1985; Borenstein et al., 2009)
+  se_d <- NULL
+  if (type %in% c("d", "g") && (is_paired_or_onesample || isTRUE(pooled_sd))) {
+    d_hat <- out[[1]]
+    var_d <- if (is_paired_or_onesample) {
+      1 / n + d_hat^2 / (2 * n)
+    } else {
+      (n1 + n2) / (n1 * n2) + d_hat^2 / (2 * (n1 + n2))
+    }
+    se_d <- sqrt(var_d)
+  }
+
   if (adjust) {
     J <- .J(df1)
+    if (!is.null(se_d)) {
+      se_d <- se_d * J
+    }
     col_to_adjust <- intersect(
       colnames(out),
       c(types[type], "CI_low", "CI_high")
@@ -383,6 +407,7 @@ glass_delta <- function(
     ci_method,
     alternative,
     adjust,
+    SE = se_d,
     approximate = FALSE
   )
   out
