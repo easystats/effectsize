@@ -123,6 +123,14 @@ The indices here give the population estimated standardized difference.
 Some statistical packages give the sample estimate instead (without
 applying Bessel's correction).
 }
+\section{Standard errors}{
+
+For \code{cohens_d()} and \code{hedges_g()} with one sample, paired samples, or
+independent samples with \code{pooled_sd = TRUE}, the standard error of the effect
+size can be extracted with \code{parameters::standard_error()} (Hedges & Olkin,
+1985; Borenstein et al., 2009).
+}
+
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
 estimated using the noncentrality parameter method (also called the "pivot
@@ -239,6 +247,8 @@ sciences (2nd Ed.). New York: Routledge.
 \item Delacre, M., Lakens, D., Ley, C., Liu, L., & Leys, C. (2021, May 7). Why
 Hedges’ g*s based on the non-pooled standard deviation should be reported
 with Welch's t-test. \doi{10.31234/osf.io/tu6mp}
+\item Borenstein, M., Hedges, L. V., Higgins, J. P. T., & Rothstein, H. R.
+(2009). Introduction to meta-analysis. Wiley. \doi{10.1002/9780470743386}
 \item Hedges, L. V. & Olkin, I. (1985). Statistical methods for
 meta-analysis. Orlando, FL: Academic Press.
 \item Hunter, J. E., & Schmidt, F. L. (2004). Methods of meta-analysis:

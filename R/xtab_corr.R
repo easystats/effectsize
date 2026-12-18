@@ -52,9 +52,9 @@
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`
 #'
-#' @return A data frame with the effect size (`Cramers_v`, `phi` (possibly with
-#'   the suffix `_adjusted`), `Cohens_w`, `Fei`) and its CIs (`CI_low` and
-#'   `CI_high`).
+#' @return A data frame with the effect size (`Cramers_v`, `phi`, `Cohens_w`,
+#'   `Pearsons_c`, `Fei` (possibly with the suffix `_adjusted`)) and its CIs
+#'   (`CI_low` and `CI_high`).
 #'
 #' @seealso [chisq_to_phi()] for details regarding estimation and CIs.
 #' @family effect sizes for contingency table
@@ -235,6 +235,7 @@ cohens_w <- function(
   x,
   y = NULL,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
   weights = NULL,
@@ -262,7 +263,13 @@ cohens_w <- function(
     x$data.name <- NULL
   }
 
-  effectsize(x, type = "cohens_w", ci = ci, alternative = alternative)
+  effectsize(
+    x,
+    type = "cohens_w",
+    adjust = adjust,
+    ci = ci,
+    alternative = alternative
+  )
 }
 
 
@@ -271,6 +278,7 @@ cohens_w <- function(
 fei <- function(
   x,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
   weights = NULL,
@@ -309,7 +317,13 @@ fei <- function(
     }
   }
 
-  effectsize(x, type = "fei", ci = ci, alternative = alternative)
+  effectsize(
+    x,
+    type = "fei",
+    adjust = adjust,
+    ci = ci,
+    alternative = alternative
+  )
 }
 
 #' @rdname phi
@@ -318,6 +332,7 @@ pearsons_c <- function(
   x,
   y = NULL,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
   weights = NULL,
@@ -345,7 +360,13 @@ pearsons_c <- function(
     x$data.name <- NULL
   }
 
-  effectsize(x, type = "pearsons_c", ci = ci, alternative = alternative)
+  effectsize(
+    x,
+    type = "pearsons_c",
+    adjust = adjust,
+    ci = ci,
+    alternative = alternative
+  )
 }
 
 # styler: on
