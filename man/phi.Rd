@@ -26,17 +26,26 @@ cohens_w(
   x,
   y = NULL,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
   ...
 )
 
-fei(x, p = rep(1, length(x)), ci = 0.95, alternative = "greater", ...)
+fei(
+  x,
+  p = rep(1, length(x)),
+  adjust = TRUE,
+  ci = 0.95,
+  alternative = "greater",
+  ...
+)
 
 pearsons_c(
   x,
   y = NULL,
   p = rep(1, length(x)),
+  adjust = TRUE,
   ci = 0.95,
   alternative = "greater",
   ...
@@ -66,9 +75,9 @@ allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs
     An error is given if any entry of \code{p} is negative.}
 }
 \value{
-A data frame with the effect size (\code{Cramers_v}, \code{phi} (possibly with
-the suffix \verb{_adjusted}), \code{Cohens_w}, \code{Fei}) and its CIs (\code{CI_low} and
-\code{CI_high}).
+A data frame with the effect size (\code{Cramers_v}, \code{phi}, \code{Cohens_w},
+\code{Pearsons_c}, \code{Fei} (possibly with the suffix \verb{_adjusted})) and its CIs
+(\code{CI_low} and \code{CI_high}).
 }
 \description{
 Compute phi (\eqn{\phi}), Cramer's \emph{V}, Tschuprow's \emph{T}, Cohen's \emph{w},

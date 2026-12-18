@@ -4,6 +4,7 @@
 
 - Several effectsizes now store the standard error of the effect size in the `"SE"` attribute, extractable with `parameters::standard_error()` (#425).
 - `ci()` now supports `effectsize_table` objects (#425).
+- New `interpret_cohens_q()` to interpret Cohen's *q*, the difference between two Fisher *z*-transformed correlations (#477).
 - New functions for working with `rules`:
   - `transform()` method for rules (and lists of rules), allowing to applied transformed rules.
   - New `rules_list` class for lists of rules `c(rule1, rules2, ...)`.
@@ -15,6 +16,7 @@
 
 ## Breaking Changes
 
+- `cohens_w()`, `pearsons_c()`, `fei()`, `chisq_to_cohens_w()`, `chisq_to_pearsons_c()` and `chisq_to_fei()` now adjust for small-sample bias by default. Set `adjust = FALSE` to retain the unadjusted values and column names (#588).
 - `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
 
 ## Bug fixes
