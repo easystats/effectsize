@@ -288,8 +288,11 @@ before using it to estimate explained variance measures.
 
 Let's fit our model:
 
+<!-- character.only keeps downlit from loading rstanarm when the chunk is skipped. -->
+
 ```{r, eval = .eval_if_requireNamespace("rstanarm", "bayestestR", "car")}
-m_bayes <- rstanarm::stan_glm(
+library("rstanarm", character.only = TRUE)
+m_bayes <- stan_glm(
   value ~ gender + phase + treatment,
   data = obk.long,
   family = gaussian(),
