@@ -92,6 +92,7 @@ Suggests:
     lavaan,
     lme4,
     lmerTest,
+    MBESS,
     metafor,
     mgcv,
     parsnip,

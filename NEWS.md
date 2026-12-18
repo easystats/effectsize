@@ -13,6 +13,7 @@
 - `rank_biserial()` gains a `zeros` for one sample and paired samples cases. Set `zeros = "pratt"` to keep zero differences (Pratt, 1959) instead of dropping them (#502).
 - `eta_squared()` and related ANOVA effect sizes warn when effect sizes are based on Type I (sequential) sums of squares for models with more than one term (#526). Use `verbose = FALSE` to silence the warning.
 - `kendalls_w()`, `rank_epsilon_squared()` and `rank_eta_squared()` compute confidence intervals from noncentral distributions (#493, #494). The `iterations` argument is deprecated and ignored.
+- New `rmsse()` and `F_to_rmsse()` for the root-mean-square standardized effect (Steiger, 2004), with CIs based on the noncentral *F* distribution (#477).
 
 ## Breaking Changes
 
