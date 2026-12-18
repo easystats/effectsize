@@ -1,16 +1,21 @@
 #' Deprecated / Defunct Functions
 #'
-#' The data frame methods of [odds_to_probs()] and [probs_to_odds()] were
-#' removed in July 2025. Use `datawizard::data_modify()` or `dplyr::mutate()`
-#' to convert columns of a data frame.
 #'
 #' @aliases probs_to_odds.data.frame
 #' @aliases odds_to_probs.data.frame
+#' @aliases format_standardize
 #'
 #' @rdname effectsize_deprecated
 #' @name effectsize_deprecated
 NULL
 
+# December 2026 ---------------------------------------------------------------
+
+#' @export
+format_standardize <- function(...) {
+  .Deprecated("insight::format_standardize()")
+  insight::format_standardize(...)
+}
 
 # July 2025 ---------------------------------------------------------------
 

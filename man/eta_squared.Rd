@@ -304,10 +304,10 @@ eta_squared(model, generalized = TRUE) # observed vars are pulled from the afex 
 model <- lme4::lmer(mpg ~ am_f * cyl_f + (1 | vs), data = mtcars)
 omega_squared(model)
 \dontshow{\}) # examplesIf}
-\dontshow{if (require(rstanarm) && require(bayestestR) && require(car) && interactive()) withAutoprint(\{ # examplesIf}
+\dontshow{if (interactive() && require(rstanarm) && require(bayestestR) && require(car)) withAutoprint(\{ # examplesIf}
 ## Bayesian Models (PPD)
 ## ---------------------
-fit_bayes <- rstanarm::stan_glm(
+fit_bayes <- stan_glm(
   mpg ~ factor(cyl) * wt + qsec,
   data = mtcars, family = gaussian(),
   refresh = 0

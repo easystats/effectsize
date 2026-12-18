@@ -1,5 +1,6 @@
 # RCT ---------------------------------------------------------------------
 
+# fmt: skip
 RCT_table <- matrix(c(
   71, 50,
   30, 100
@@ -15,6 +16,7 @@ save(RCT_table, file = "data/RCT_table.rdata")
 
 # Music -------------------------------------------------------------------
 
+# fmt: skip
 Music_preferences <- matrix(c(
   150, 100, 165,
   130, 50, 65,
@@ -30,7 +32,7 @@ Music_preferences <- as.table(t(Music_preferences))
 save(Music_preferences, file = "data/Music_preferences.rdata")
 
 
-
+# fmt: skip
 Music_preferences2 <- matrix(
   c(
     151, 130, 12, 7,
@@ -56,6 +58,7 @@ save(Smoking_FASD, file = "data/Smoking_FASD.rdata")
 
 # Food --------------------------------------------------------------------
 
+# fmt: skip
 food_class <- matrix(c(
   47, 0, 0,
   0, 12, 21

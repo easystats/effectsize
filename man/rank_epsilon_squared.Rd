@@ -12,7 +12,6 @@ rank_epsilon_squared(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
   verbose = TRUE,
   ...
 )
@@ -23,7 +22,6 @@ rank_eta_squared(
   data = NULL,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
   verbose = TRUE,
   ...
 )
@@ -36,7 +34,6 @@ kendalls_w(
   blocks_on_rows = TRUE,
   ci = 0.95,
   alternative = "greater",
-  iterations = 200,
   verbose = TRUE,
   ...
 )
@@ -65,13 +62,9 @@ Ignored if \code{x} is not a vector.}
 
 \item{ci}{Confidence Interval (CI) level}
 
-\item{alternative}{a character string specifying the alternative hypothesis;
-Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
-\code{"greater"} or \code{"less"} (one-sided CI). Partial matching is allowed (e.g.,
-\code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs} in \link{effectsize_CIs}.}
-
-\item{iterations}{The number of bootstrap replicates for computing confidence
-intervals. Only applies when \code{ci} is not \code{NULL}.}
+\item{alternative}{Confidence interval type. \code{"greater"} (the default)
+computes a one-sided lower bound, \code{"less"} computes a one-sided upper
+bound, and \code{"two.sided"} computes both bounds.}
 
 \item{verbose}{Toggle warnings and messages on or off.}
 
@@ -104,8 +97,37 @@ from 0 to 1, with larger values indicating larger differences between groups
 / higher agreement between raters.
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
-Confidence intervals for \eqn{E^2_R}, \eqn{\eta^2_H}, and Kendall's \emph{W} are
-estimated using the bootstrap method (using the \code{{boot}} package).
+Confidence intervals use noncentral distributions.
+\itemize{
+\item For \eqn{E^2_R} and \eqn{\eta^2_H}, the Kruskal-Wallis statistic \eqn{H}
+is treated as noncentral chi-squared with \eqn{k - 1} degrees of freedom
+(\eqn{k} groups).
+\item For Kendall's \emph{W} (\eqn{n} groups, \eqn{m} blocks),
+\eqn{F = (m - 1) W / (1 - W)} is treated as noncentral \emph{F} with
+\eqn{df_1 = n - 1 - 2/m} and \eqn{df_2 = (m - 1) df_1} degrees of freedom
+(with ties, the tie-corrected \emph{W} is used).
+}
+
+A \href{https://github.com/easystats/effectsize/pull/754}{simulation} compared the
+coverage of these intervals with the bootstrap which was originally
+implamented in this function. They were found to be more accurate and faster,
+except for two-sided intervals for Kendall's \emph{W} in some conditions
+(heavy-tailed errors, large \emph{W}, few blocks) where the upper limit was often
+too low. For these conditions, a warning is issued (set \code{verbose = FALSE} to suppress).
+
+Unless stated otherwise, confidence (compatibility) intervals (CIs) are
+estimated using the noncentrality parameter method (also called the "pivot
+method"). This method finds the noncentrality parameter ("\emph{ncp}") of a
+noncentral \emph{t}, \emph{F}, or \eqn{\chi^2} distribution that places the observed
+\emph{t}, \emph{F}, or \eqn{\chi^2} test statistic at the desired probability point of
+the distribution. For example, if the observed \emph{t} statistic is 2.0, with 50
+degrees of freedom, for which cumulative noncentral \emph{t} distribution is \emph{t} =
+2.0 the .025 quantile (answer: the noncentral \emph{t} distribution with \emph{ncp} =
+.04)? After estimating these confidence bounds on the \emph{ncp}, they are
+converted into the effect size metric to obtain a confidence interval for the
+effect size (Steiger, 2004).
+\cr\cr
+For additional details on estimation and troubleshooting, see \link{effectsize_CIs}.
 }
 
 \section{Ties}{
@@ -135,20 +157,6 @@ to 0 to be negligible are needed ("equivalence testing"; Bauer & Kiesser,
 1996).
 }
 
-\section{Bootstrapped CIs}{
-Some effect sizes are directionless--they do have a minimum value that would
-be interpreted as "no effect", but they cannot cross it. For example, a null
-value of \link[=kendalls_w]{Kendall's W} is 0, indicating no difference between
-groups, but it can never have a negative value. Same goes for
-\link[=cohens_u2]{U2} and \link[=p_overlap]{Overlap}: the null value of \eqn{U_2} is
-0.5, but it can never be smaller than 0.5; am \emph{Overlap} of 1 means "full
-overlap" (no difference), but it cannot be larger than 1.
-\cr\cr
-When bootstrapping CIs for such effect sizes, the bounds of the CIs will
-never cross (and often will never cover) the null. Therefore, these CIs
-should not be used for statistical inference.
-}
-
 \section{Plotting with \code{see}}{
 
 The \code{see} package contains relevant plotting functions. See the \href{https://easystats.github.io/see/articles/effectsize.html}{plotting vignette in the \code{see} package}.
@@ -162,7 +170,6 @@ The \code{see} package contains relevant plotting functions. See the \href{https
 rank_eta_squared(mpg ~ cyl, data = mtcars)
 
 rank_epsilon_squared(mpg ~ cyl, data = mtcars)
-
 
 
 # Kendall's W

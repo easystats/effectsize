@@ -8,21 +8,13 @@
 #'
 #' @section Rules:
 #'
-#' - Field (2013) (`"field2013"`; default)
-#'   - **ES < 0.01** - Very small
-#'   - **0.01 <= ES < 0.06** - Small
-#'   - **0.06 <= ES < 0.14** - Medium
-#'   - **ES >= 0.14 ** - Large
-#' - Cohen (1992) table 1 row 8 (`"cohen1992r8"` or `"cohen1992"`; multiple and multiple partial correlation)
-#'   - **ES < 0.02** - Very small
-#'   - **0.02 <= ES < 0.13** - Small
-#'   - **0.13 <= ES < 0.26** - Medium
-#'   - **ES >= 0.26** - Large
-#' - Cohen (1992) row 7 (`"cohen1992r7"`; one-way ANOVA)
-#'   - **ES < 0.01** - Very small
-#'   - **0.01 <= ES < 0.06** - Small
-#'   - **0.06 <= ES < 0.14** - Medium
-#'   - **ES >= 0.14** - Large
+#' ```{r, echo=FALSE, results = "asis"}
+#' x <- .rules_anova
+#' x$cohen1992 <- NULL
+#' print_md(x, value_name = "ES")
+#' ```
+#'
+#' (\code{"cohen1992"} is an alias for \code{"cohen1992r8"}.)
 #'
 #' The same rules can be applied to Cohen's \eqn{f^2} (and \eqn{f}) by transforming those values:
 #'
@@ -59,7 +51,7 @@
 #' @keywords interpreters
 #' @export
 interpret_omega_squared <- function(es, rules = "field2013", ...) {
-  rules <- .match.rules(rules, .anova_rules)
+  rules <- .match.rules(rules, .rules_anova)
 
   interpret(es, rules)
 }
@@ -81,7 +73,7 @@ interpret_r2_semipartial <- interpret_omega_squared
 interpret_cohens_f2 <- function(es, rules = "field2013", ...) {
   rules <- .match.rules(
     rules,
-    lapply(.anova_rules, transform, transform = eta2_to_f2)
+    lapply(.rules_anova, transform, transform = eta2_to_f2)
   )
 
   interpret(es, rules)
@@ -92,7 +84,7 @@ interpret_cohens_f2 <- function(es, rules = "field2013", ...) {
 interpret_cohens_f <- function(es, rules = "field2013", ...) {
   rules <- .match.rules(
     rules,
-    lapply(.anova_rules, transform, transform = eta2_to_f)
+    lapply(.rules_anova, transform, transform = eta2_to_f)
   )
 
   interpret(es, rules)
@@ -101,25 +93,21 @@ interpret_cohens_f <- function(es, rules = "field2013", ...) {
 # Rules ------------------------------------------------------------------
 
 #' @keywords internal
-.anova_rules <- list(
+.rules_anova <- c(
   field2013 = rules(
     c(0.01, 0.06, 0.14),
     c("very small", "small", "medium", "large"),
-    name = "field2013",
     right = FALSE
   ),
-
-  cohen1992 = rules(
+  cohen1992r8 = rules(
     f2_to_eta2(c(0.02, 0.15, 0.35)),
     c("very small", "small", "medium", "large"),
-    name = "cohen1992",
     right = FALSE
   ),
   cohen1992r7 = rules(
     f_to_eta2(c(0.1, 0.25, 0.40)),
     c("very small", "small", "medium", "large"),
-    name = "cohen1992",
     right = FALSE
   )
 )
-.anova_rules$cohen1992r8 <- .anova_rules$cohen1992
+.rules_anova$cohen1992 <- .rules_anova$cohen1992r8
