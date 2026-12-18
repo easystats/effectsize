@@ -2,13 +2,30 @@
 
 ## New features
 
+- Several effectsizes now store the standard error of the effect size in the `"SE"` attribute, extractable with `parameters::standard_error()` (#425).
+- `ci()` now supports `effectsize_table` objects (#425).
+- New `interpret_cohens_q()` to interpret Cohen's *q*, the difference between two Fisher *z*-transformed correlations (#477).
+- New functions for working with `rules`:
+  - `transform()` method for rules (and lists of rules), allowing to applied transformed rules.
+  - New `rules_list` class for lists of rules `c(rule1, rules2, ...)`.
+  - New print method for rules and rules lists.
+- `t_to_d()` gains `n1` and `n2` arguments (independent group sizes) to compute Cohen's *d* as from `t` statistic (#212).
+
 - New `transform()` method for rules, allowing to applied transformed rules.
 - New function `bootstrap_es()` computes percentile bootstrap CIs for an effect size function. It resamples rows, or the levels of random grouping variables (`group`), optionally within fixed strata (`strata`) (#578).
 - `rank_biserial()` gains a `zeros` for one sample and paired samples cases. Set `zeros = "pratt"` to keep zero differences (Pratt, 1959) instead of dropping them (#502).
 - `eta_squared()` and related ANOVA effect sizes warn when effect sizes are based on Type I (sequential) sums of squares for models with more than one term (#526). Use `verbose = FALSE` to silence the warning.
+- `kendalls_w()`, `rank_epsilon_squared()` and `rank_eta_squared()` compute confidence intervals from noncentral distributions (#493, #494). The `iterations` argument is deprecated and ignored.
+
+## Breaking Changes
+
+- `cohens_w()`, `pearsons_c()`, `fei()`, `chisq_to_cohens_w()`, `chisq_to_pearsons_c()` and `chisq_to_fei()` now adjust for small-sample bias by default. Set `adjust = FALSE` to retain the unadjusted values and column names (#588).
+- `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
 
 ## Bug fixes
 
+- Common language effect sizes now use consistent classes for plotting with `see` (#709).
+- Confidence bounds based on the noncentral *F* and chi-squared distributions are computed exactly; CIs of `F_to_eta2()` and related functions (e.g., `eta_squared()`), and of `chisq_to_phi()` and related functions (e.g., `cramers_v()`) can shift slightly.
 - Improved compatibility with R 4.0 (#739)
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
 - `cohens_f()` respects `generalized` argument (thanks @soodoku)
@@ -17,10 +34,10 @@
 - `glass_delta(paired = TRUE)` gives an informative error instead of failing with a duplicated-argument error (#740).
 - `interpret()` and `interpret_*()` functions return `NA` for `NA` input (#740).
 - `rank_biserial(x, y, paired = TRUE)` gives the same CIs as `rank_biserial(x - y)` (#716)
-- Effect sizes that rely on bootstrap for confidence intervals (e.g., `rank_epsilon_squared()`, and the non-parametric CLESs) no longer error or drop the CI columns when all bootstrap estimates are equal or all are `NA` (easystats/report#454).
+- `effectsize()` for `htest` objects with the `formula` + `data` arguments no longer fails for some tests and variable names.
+- Effect sizes that rely on bootstrap for confidence intervals (e.g., non-parametric common language effect sizes) no longer error or drop the CI columns when all bootstrap estimates are equal or all are `NA` (easystats/report#454).
 - `effectsize()` for `kruskal.test(x, g)` no longer fails with a numeric `g`.
 - `cohens_u2()`, `cohens_u3()` and `p_overlap()` with `parametric = FALSE` compute one sided CIs with the adjusted confidence level and store `alternative` and `mu` in the output.
-
 
 # effectsize 1.0.3
 

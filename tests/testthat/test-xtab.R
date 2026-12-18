@@ -37,7 +37,7 @@ test_that("contingency table", {
     tolerance = 1e-4
   )
   expect_equal(
-    cohens_w(xtab)[[1]] / cramers_v(xtab, adjust = FALSE)[[1]],
+    cohens_w(xtab, adjust = FALSE)[[1]] / cramers_v(xtab, adjust = FALSE)[[1]],
     sqrt(2),
     tolerance = 1e-4
   )
@@ -66,7 +66,7 @@ test_that("contingency table", {
     tolerance = 1e-4
   )
 
-  res <- pearsons_c(xtab)
+  res <- pearsons_c(xtab, adjust = FALSE)
   expect_equal(res[[1]], 0.032, tolerance = 0.01)
 
   ## 2*2 perfect correlation
@@ -106,10 +106,10 @@ test_that("goodness of fit", {
   expect_error(cramers_v(table(mtcars$cyl)), "goodness")
 
   w1 <- cohens_w(table(mtcars$cyl), p = c(0.34375, 0.21875, 0.43750))
-  w2 <- cohens_w(table(mtcars$cyl), p = c(0.8, 0.1, 0.1))
+  w2 <- cohens_w(table(mtcars$cyl), p = c(0.8, 0.1, 0.1), adjust = FALSE)
 
   Fei1 <- fei(table(mtcars$cyl), p = c(0.34375, 0.21875, 0.43750))
-  Fei2 <- fei(table(mtcars$cyl), p = c(0.8, 0.1, 0.1))
+  Fei2 <- fei(table(mtcars$cyl), p = c(0.8, 0.1, 0.1), adjust = FALSE)
 
   expect_equal(w1[[1]], 0, tolerance = 1e-4)
   expect_lt(w1[[1]], w2[[1]])
@@ -120,7 +120,7 @@ test_that("goodness of fit", {
   expect_lt(w2$CI_low, w2$CI_high)
   expect_equal(w2$CI_high, sqrt(0.9 / 0.1), tolerance = 1e-4)
 
-  C <- pearsons_c(table(mtcars$cyl), p = c(0.8, 0.1, 0.1))
+  C <- pearsons_c(table(mtcars$cyl), p = c(0.8, 0.1, 0.1), adjust = FALSE)
   expect_equal(
     C[[1]],
     sqrt(49.289 / (49.289 + sum(table(mtcars$cyl)))),
@@ -130,7 +130,11 @@ test_that("goodness of fit", {
 
   # some weird exeptions...
   df <- subset(mtcars, am == "0")
-  expect_equal(cohens_w(table(df$am, df$cyl))[[1]], 0.64, tolerance = 0.01)
+  expect_equal(
+    cohens_w(table(df$am, df$cyl), adjust = FALSE)[[1]],
+    0.64,
+    tolerance = 0.01
+  )
   expect_equal(
     cohens_w(table(df$am, df$cyl)),
     cohens_w(table(df$cyl)),
@@ -272,4 +276,100 @@ test_that("fei() for 1D tables", {
   Titanic_xtab <- as.table(apply(Titanic, c(2, 4), sum))
   expect_error(fei(Titanic_xtab))
   testthat::expect_no_error(fei(as.matrix(1:10)))
+})
+
+test_that("cohens_w() and pearsons_c() adjust for small-sample bias by default", {
+  # Bergsma (2013): phi2_adj = max(0, phi2 - df / (n - 1))
+  data("Music_preferences")
+  chi <- suppressWarnings(chisq.test(Music_preferences))
+  n <- sum(Music_preferences)
+  w_ref <- sqrt(max(0, unname(chi$statistic) / n - chi$parameter / (n - 1)))
+
+  w <- cohens_w(Music_preferences)
+  expect_equal(w[[1]], unname(w_ref), tolerance = 1e-10)
+  expect_identical(colnames(w)[1], "Cohens_w_adjusted")
+
+  c_adj <- pearsons_c(Music_preferences)
+  expect_equal(c_adj[[1]], unname(w_ref / sqrt(w_ref^2 + 1)), tolerance = 1e-10)
+  expect_identical(colnames(c_adj)[1], "Pearsons_c_adjusted")
+
+  w_raw <- cohens_w(Music_preferences, adjust = FALSE)
+  c_raw <- pearsons_c(Music_preferences, adjust = FALSE)
+  expect_lt(w[[1]], w_raw[[1]])
+  expect_lt(c_adj[[1]], c_raw[[1]])
+  expect_identical(colnames(w_raw)[1], "Cohens_w")
+  expect_identical(colnames(c_raw)[1], "Pearsons_c")
+
+  converted_c <- chisq_to_pearsons_c(
+    unname(chi$statistic),
+    n = n,
+    nrow = nrow(Music_preferences),
+    ncol = ncol(Music_preferences)
+  )
+  expect_equal(converted_c, c_adj, ignore_attr = TRUE)
+
+  # 2x2: w equals phi
+  data("RCT_table")
+  expect_identical(
+    cohens_w(RCT_table)[[1]],
+    phi(RCT_table, adjust = TRUE)[[1]]
+  )
+
+  # goodness of fit, df = k - 1; via htest
+  data("Smoking_FASD")
+  p <- c(0.015, 0.010, 0.975)
+  chi <- chisq.test(Smoking_FASD, p = p)
+  n <- sum(Smoking_FASD)
+  w_ref <- sqrt(max(0, unname(chi$statistic) / n - 2 / (n - 1)))
+  expect_equal(
+    cohens_w(Smoking_FASD, p = p)[[1]],
+    w_ref,
+    tolerance = 1e-10
+  )
+  expect_equal(
+    effectsize(chi, type = "cohens_w")[[1]],
+    w_ref,
+    tolerance = 1e-10
+  )
+  expect_equal(
+    cohens_w(Smoking_FASD, p = p, ci = NULL)[[1]],
+    w_ref,
+    tolerance = 1e-10
+  )
+})
+
+test_that("fei() adjusts for small-sample bias by default", {
+  # w_adj^2 = max(0, w^2 - df / (n - 1)); Fei = w / sqrt(1 / min(p) - 1)
+  data("Smoking_FASD")
+  p <- c(0.015, 0.010, 0.975)
+  chi <- chisq.test(Smoking_FASD, p = p)
+  n <- sum(Smoking_FASD)
+  w_ref <- sqrt(max(0, unname(chi$statistic) / n - 2 / (n - 1)))
+  fei_ref <- w_ref / sqrt(1 / min(p) - 1)
+
+  Fei <- fei(Smoking_FASD, p = p)
+  expect_equal(Fei[[1]], fei_ref, tolerance = 1e-10)
+  expect_identical(colnames(Fei)[1], "Fei_adjusted")
+  expect_equal(fei(Smoking_FASD, p = p, ci = NULL)[[1]], fei_ref, tolerance = 1e-10)
+  expect_equal(effectsize(chi, type = "fei")[[1]], fei_ref, tolerance = 1e-10)
+
+  Fei_raw <- fei(Smoking_FASD, p = p, adjust = FALSE)
+  expect_identical(colnames(Fei_raw)[1], "Fei")
+  expect_lt(Fei[[1]], Fei_raw[[1]])
+  expect_lte(Fei$CI_low, Fei_raw$CI_low)
+  expect_identical(Fei$CI_high, 1)
+
+  converted <- chisq_to_fei(
+    unname(chi$statistic),
+    n = n,
+    nrow = 3,
+    ncol = 1,
+    p = p
+  )
+  expect_equal(converted, Fei, ignore_attr = TRUE)
+
+  # bounded in [0, 1] when the correction exceeds the estimate
+  Fei0 <- fei(table(mtcars$cyl), p = c(0.34375, 0.21875, 0.43750))
+  expect_identical(Fei0[[1]], 0)
+  expect_gte(Fei0$CI_low, 0)
 })

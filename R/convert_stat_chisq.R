@@ -46,8 +46,11 @@
 #'
 #' \deqn{\textrm{Pearson's } C = \sqrt{\chi^2 / (\chi^2 + n)}}{Pearson's C = sqrt(\chi^2 / (\chi^2 + n))}
 #'
-#' For versions adjusted for small-sample bias of \eqn{\phi}, \eqn{V}, and \eqn{T},
-#' see [Bergsma, 2013](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V#Bias_correction).
+#' For versions adjusted for small-sample bias of \eqn{\phi} (and Cohen's
+#' \eqn{w}), \eqn{V}, and \eqn{T}, see [Bergsma,
+#' 2013](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V#Bias_correction). An
+#' adjusted Pearson's \eqn{C} and an adjusted \eqn{Fei} are computed from the
+#' adjusted \eqn{w} (Cohen, 1988; Bergsma, 2013).
 #'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
@@ -158,6 +161,7 @@ chisq_to_cohens_w <- function(
   p,
   ci = 0.95,
   alternative = "greater",
+  adjust = TRUE,
   ...
 ) {
   res <- .chisq_to_generic_phi(
@@ -165,11 +169,12 @@ chisq_to_cohens_w <- function(
     n,
     nrow,
     ncol,
+    adjust = adjust,
     ci = ci,
     alternative = alternative,
     ...
   )
-  colnames(res)[1] <- "Cohens_w"
+  colnames(res)[1] <- gsub("phi", "Cohens_w", colnames(res)[1], fixed = TRUE)
 
   if ("CI" %in% colnames(res)) {
     if (ncol == 1 || nrow == 1) {
@@ -309,6 +314,7 @@ chisq_to_fei <- function(
   p,
   ci = 0.95,
   alternative = "greater",
+  adjust = TRUE,
   ...
 ) {
   if (!missing(nrow) && !missing(ncol)) {
@@ -326,6 +332,7 @@ chisq_to_fei <- function(
     n,
     nrow,
     ncol,
+    adjust = adjust,
     ci = ci,
     alternative = alternative,
     ...
@@ -335,7 +342,7 @@ chisq_to_fei <- function(
   p <- p / sum(p)
   to_convert <- grepl("^(phi|CI_)", colnames(res))
   res[to_convert] <- lapply(res[to_convert], w_to_fei, p = p)
-  colnames(res)[1] <- "Fei"
+  colnames(res)[1] <- gsub("phi", "Fei", colnames(res)[1], fixed = TRUE)
 
   if ("CI" %in% colnames(res)) {
     if (attr(res, "alternative") == "greater") {
@@ -365,6 +372,7 @@ chisq_to_pearsons_c <- function(
   ncol,
   ci = 0.95,
   alternative = "greater",
+  adjust = TRUE,
   ...
 ) {
   res <- .chisq_to_generic_phi(
@@ -372,6 +380,7 @@ chisq_to_pearsons_c <- function(
     n,
     nrow,
     ncol,
+    adjust = adjust,
     ci = ci,
     alternative = alternative,
     ...
@@ -379,7 +388,12 @@ chisq_to_pearsons_c <- function(
 
   to_convert <- grepl("^(phi|CI_)", colnames(res))
   res[to_convert] <- lapply(res[to_convert], w_to_c)
-  colnames(res)[1] <- "Pearsons_c"
+  colnames(res)[1] <- gsub(
+    "phi",
+    "Pearsons_c",
+    colnames(res)[1],
+    fixed = TRUE
+  )
 
   if ("CI" %in% colnames(res)) {
     res <- .limit_ci(res, alternative, 0, 1)
@@ -425,7 +439,7 @@ phi_to_chisq <- function(phi, n, ...) {
     }
   }
 
-  res <- data.frame(phi = sqrt(chisq / n))
+  res <- data.frame(phi = as.vector(sqrt(chisq / n)))
 
   if (ci_numeric) {
     res$CI <- ci
@@ -453,7 +467,7 @@ phi_to_chisq <- function(phi, n, ...) {
     E <- df / (n - 1)
 
     res[to_convert] <- lapply(res[to_convert], function(phi) {
-      sqrt(pmax(0, phi^2 - E))
+      as.vector(sqrt(pmax(0, phi^2 - E)))
     })
 
     colnames(res)[1] <- "phi_adjusted"
