@@ -11,6 +11,7 @@
 \alias{interpret_pnfi}
 \alias{interpret_rmsea}
 \alias{interpret_srmr}
+\alias{interpret.performance_dynamic_fit}
 \alias{interpret.lavaan}
 \alias{interpret.performance_lavaan}
 \title{Interpret of CFA / SEM Indices of Goodness of Fit}
@@ -35,6 +36,8 @@ interpret_rmsea(x, rules = "byrne1994")
 
 interpret_srmr(x, rules = "byrne1994")
 
+\method{interpret}{performance_dynamic_fit}(x, ...)
+
 \method{interpret}{lavaan}(x, ...)
 
 \method{interpret}{performance_lavaan}(x, ...)
@@ -43,7 +46,9 @@ interpret_srmr(x, rules = "byrne1994")
 \item{x}{vector of values, or an object of class \code{lavaan}.}
 
 \item{rules}{Can be the name of a set of rules (see below) or custom set of
-\code{\link[=rules]{rules()}}.}
+\code{\link[=rules]{rules()}}. For \code{interpret_cfi()}, \code{interpret_rmsea()} and \code{interpret_srmr()},
+it can also be the output of \code{performance::dynamic_fit_cutoffs()} (see
+'Dynamic cutoffs').}
 
 \item{...}{Currently not used.}
 }
@@ -94,6 +99,23 @@ interpret, better to use SRMR. Should be < .08 (Byrne, 1994; \code{"byrne1994"})
 See the documentation for \code{\link[lavaan:fitmeasures]{fitmeasures()}}.
 }
 
+\subsection{Dynamic cutoffs}{
+
+Fixed cutoffs, such as those of Hu and Bentler (1999), were derived for a few
+models. Their sensitivity to misfit differs across models. Dynamic cutoffs
+are simulated for the model at hand (McNeish & Wolf, 2024). The function
+\code{performance::dynamic_fit_cutoffs()} computes cutoffs for the CFI, RMSEA,
+upper confidence limit of the RMSEA and SRMR for several levels of
+misspecification, measured as the mean absolute discrepancy (MAD) between the
+population and model-implied correlation matrices. Its output can be passed
+to the \code{rules} argument of \code{interpret_cfi()}, \code{interpret_rmsea()} and
+\code{interpret_srmr()}, and \code{interpret()} interprets the fit indices of the model.
+A fit index that meets the cutoff of a MAD level indicates a misfit below
+this level. With the default MAD levels (0.038, 0.05 and 0.06), the labels
+are \code{"close"}, \code{"fair"}, \code{"mediocre"} and \code{"poor"}. Otherwise, the labels
+name the MAD levels (e.g., \code{"MAD < 0.03"}).
+}
+
 \subsection{What to report}{
 
 For structural equation models (SEM), Kline (2015) suggests that at a minimum
@@ -103,7 +125,8 @@ the following indices should be reported: The model \strong{chi-square}, the
 }
 \note{
 When possible, it is recommended to report dynamic cutoffs of fit
-indices. See https://dynamicfit.app/cfa/.
+indices. See \code{performance::dynamic_fit_cutoffs()} and
+https://dynamicfit.app/cfa/.
 }
 \examples{
 interpret_gfi(c(.5, .99))
@@ -126,11 +149,23 @@ structure <- " ind60 =~ x1 + x2 + x3
 model <- lavaan::sem(structure, data = lavaan::PoliticalDemocracy)
 
 interpret(model)
+
+# Dynamic cutoffs
+if (require("clusterGeneration") &&
+  exists("dynamic_fit_cutoffs", asNamespace("performance"))) {
+  set.seed(123)
+  cutoffs <- performance::dynamic_fit_cutoffs(model, iterations = 100)
+  interpret(cutoffs)
+  interpret_rmsea(0.06, rules = cutoffs)
+}
 \dontshow{\}) # examplesIf}
 }
 \references{
 \itemize{
 \item Awang, Z. (2012). A handbook on SEM. Structural equation modeling.
+\item McNeish, D., & Wolf, M. G. (2024). Direct discrepancy dynamic fit index
+cutoffs for arbitrary covariance structure models. Structural Equation
+Modeling, 31(5), 835-862. \doi{10.1080/10705511.2024.2308005}
 \item Byrne, B. M. (1994). Structural equation modeling with EQS and EQS/Windows.
 Thousand Oaks, CA: Sage Publications.
 \item Fan, X., B. Thompson, and L. Wang (1999). Effects of sample size,
