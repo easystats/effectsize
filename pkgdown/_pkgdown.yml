@@ -83,6 +83,7 @@ reference:
     contents:
       - standard_error.effectsize_table
       - sd_pooled
+      - bootstrap_es
       - is_effectsize_name
       - print.effectsize_table
       - effectsize_options
