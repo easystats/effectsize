@@ -7,6 +7,7 @@
   reference = NULL,
   allow_ordered = FALSE,
   verbose = TRUE,
+  weights = NULL,
   ...
 ) {
   if (inherits(x, "formula")) {
@@ -62,6 +63,9 @@
     x <- as.numeric(x)
   }
 
+  weights <- .check_weights(.resolve_char(weights, data), NROW(x))
+  wx <- wy <- weights
+
   # x should be a numeric vector or a Pair:
   if (!is.numeric(x)) {
     insight::format_error(
@@ -91,6 +95,17 @@
 
       data <- Filter(length, split(x, y))
 
+      if (!is.null(weights)) {
+        wdata <- Filter(length, split(weights, y))
+        if (is.null(reference)) {
+          wx <- wdata[[1]]
+          wy <- wdata[[2]]
+        } else {
+          wy <- wdata[[reference]]
+          wx <- wdata[[setdiff(names(wdata), reference)]]
+        }
+      }
+
       if (is.null(reference)) {
         x <- data[[1]]
         y <- data[[2]]
@@ -98,6 +113,10 @@
         y <- data[[reference]]
         x <- data[[setdiff(names(data), reference)]]
       }
+    } else if (!is.null(weights) && !isTRUE(paired)) {
+      insight::format_error(
+        "`weights` requires one sample, paired samples, or a grouping variable."
+      )
     }
 
     # TODO: I think this warning is outdated.
@@ -117,12 +136,17 @@
     o <- stats::complete.cases(x, y)
     x <- x[o]
     y <- y[o]
+    wx <- wy <- weights[o]
   } else {
+    if (!is.null(weights)) {
+      wx <- wx[!is.na(x)]
+      wy <- wy[!is.na(y)]
+    }
     x <- stats::na.omit(x)
     y <- stats::na.omit(y)
   }
 
-  list(x = x, y = y, paired = paired)
+  list(x = x, y = y, paired = paired, wx = wx, wy = wy)
 }
 
 #' @keywords internal
@@ -232,8 +256,51 @@
 }
 
 
+# Frequency weights: cross-tabulate the weights, so that the result equals the
+# table of the data with rows replicated `weights` times. Returns NULL when no
+# weights are given.
 #' @keywords internal
-.get_data_xtabs <- function(x, y = NULL, p = NULL) {
+.weighted_xtabs <- function(x, y = NULL, weights = NULL) {
+  if (is.null(weights)) {
+    return(NULL)
+  }
+
+  if (!is.atomic(x) || !is.null(dim(x))) {
+    insight::format_error(
+      "`weights` can only be used when `x` (and `y`) are vectors."
+    )
+  }
+
+  if (!is.numeric(weights) || !all(is.finite(weights))) {
+    insight::format_error(
+      "`weights` must be a numeric vector without missing or infinite values."
+    )
+  }
+  if (any(weights < 0)) {
+    insight::format_error("`weights` must be non-negative.")
+  }
+  n_y <- if (is.null(y)) length(x) else length(y)
+  if (length(weights) != length(x) || n_y != length(x)) {
+    insight::format_error("`x`, `y` and `weights` must have the same length.")
+  }
+
+  dat <- data.frame(w = weights, x = as.factor(x))
+  if (is.null(y)) {
+    stats::xtabs(w ~ x, data = dat)
+  } else {
+    dat$y <- as.factor(y)
+    stats::xtabs(w ~ x + y, data = dat)
+  }
+}
+
+#' @keywords internal
+.get_data_xtabs <- function(x, y = NULL, p = NULL, weights = NULL) {
+  tab <- .weighted_xtabs(x, y, weights)
+  if (!is.null(tab)) {
+    x <- tab
+    y <- NULL
+  }
+
   # TODO dont rely on chisq.test
   res <- suppressWarnings(stats::chisq.test(
     x,
@@ -503,4 +570,41 @@
     return(data[[nm]])
   }
   nm
+}
+
+
+#' @keywords internal
+.check_weights <- function(weights, n) {
+  if (is.null(weights)) {
+    return(NULL)
+  }
+  if (!is.numeric(weights) || !all(is.finite(weights)) || any(weights < 0)) {
+    insight::format_error(
+      "`weights` must be a numeric vector of finite, non-negative values."
+    )
+  }
+  if (length(weights) != n) {
+    insight::format_error("`weights` must have the same length as `x`.")
+  }
+  weights
+}
+
+# Frequency-weighted moments (equal to the unweighted moments of data in which
+# each row is repeated `w` times).
+#' @keywords internal
+.wmean <- function(x, w = NULL) {
+  if (is.null(w)) mean(x) else sum(w * x) / sum(w)
+}
+
+#' @keywords internal
+.wvar <- function(x, w = NULL) {
+  if (is.null(w)) {
+    return(stats::var(x))
+  }
+  sum(w * (x - .wmean(x, w))^2) / (sum(w) - 1)
+}
+
+#' @keywords internal
+.wn <- function(x, w = NULL) {
+  if (is.null(w)) length(x) else sum(w)
 }
