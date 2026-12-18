@@ -3,6 +3,7 @@
 S3method(.anova_es,model_fit)
 S3method(c,rules)
 S3method(c,rules_list)
+S3method(ci,effectsize_table)
 S3method(d_to_overlap,effectsize_difference)
 S3method(d_to_overlap,numeric)
 S3method(d_to_p_superiority,effectsize_difference)
@@ -68,6 +69,7 @@ S3method(riskratio_to_nnt,default)
 S3method(riskratio_to_nnt,numeric)
 S3method(riskratio_to_oddsratio,default)
 S3method(riskratio_to_oddsratio,numeric)
+S3method(standard_error,effectsize_table)
 S3method(transform,rules)
 S3method(transform,rules_list)
 export(.es_aov_simple)
@@ -94,6 +96,7 @@ export(chisq_to_fei)
 export(chisq_to_pearsons_c)
 export(chisq_to_phi)
 export(chisq_to_tschuprows_t)
+export(ci)
 export(cliffs_delta)
 export(cohens_d)
 export(cohens_f)
@@ -226,6 +229,7 @@ export(riskratio_to_probs)
 export(rm_d)
 export(rules)
 export(sd_pooled)
+export(standard_error)
 export(standardise)
 export(standardize)
 export(standardize_info)
@@ -252,7 +256,10 @@ export(w_to_v)
 export(wmw_odds)
 export(z_to_d)
 export(z_to_r)
-importFrom(bayestestR,equivalence_test)
+importFrom(bayestestR,
+  ci,
+  equivalence_test
+)
 importFrom(datawizard,
   standardise,
   standardize
@@ -263,6 +270,7 @@ importFrom(insight,
   print_md
 )
 importFrom(parameters,
+  standard_error,
   standardize_info,
   standardize_parameters,
   standardize_posteriors

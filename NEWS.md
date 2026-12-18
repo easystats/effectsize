@@ -2,6 +2,8 @@
 
 ## New features
 
+- Several effectsizes now store the standard error of the effect size in the `"SE"` attribute, extractable with `parameters::standard_error()` (#425).
+- `ci()` now supports `effectsize_table` objects (#425).
 - New `interpret_cohens_q()` to interpret Cohen's *q*, the difference between two Fisher *z*-transformed correlations (#477).
 - New functions for working with `rules`:
   - `transform()` method for rules (and lists of rules), allowing to applied transformed rules.

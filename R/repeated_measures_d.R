@@ -194,6 +194,8 @@ repeated_measures_d <- function(
 
   out <- data.frame(d = values[["d"]])
 
+  SE <- values[["se"]]
+
   if (.test_ci(ci)) {
     # TODO use ncp
     # Add cis
@@ -204,7 +206,7 @@ repeated_measures_d <- function(
     probs <- c(alpha / 2, 1 - alpha / 2)
     qs <- stats::qnorm(probs)
 
-    conf_int <- out[["d"]] + qs * values[["se"]]
+    conf_int <- out[["d"]] + qs * SE
     out$CI_low <- conf_int[1]
     out$CI_high <- conf_int[2]
 
@@ -216,6 +218,8 @@ repeated_measures_d <- function(
 
   if (adjust) {
     J <- .J(values[["df"]])
+
+    SE <- SE * J
 
     out[, colnames(out) %in% c("d", "CI_low", "CI_high")] <-
       out[, colnames(out) %in% c("d", "CI_low", "CI_high")] * J
@@ -239,6 +243,7 @@ repeated_measures_d <- function(
   )
   .someattributes(out) <- .nlist(
     mu,
+    SE,
     ci,
     ci_method,
     alternative,

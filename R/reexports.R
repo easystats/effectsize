@@ -2,6 +2,10 @@
 #' @export
 bayestestR::equivalence_test
 
+#' @importFrom bayestestR ci
+#' @export
+bayestestR::ci
+
 #' @export
 #' @importFrom datawizard standardize
 datawizard::standardize
@@ -18,10 +22,13 @@ parameters::standardize_parameters
 #' @importFrom parameters standardize_posteriors
 parameters::standardize_posteriors
 
-
 #' @export
 #' @importFrom parameters standardize_info
 parameters::standardize_info
+
+#' @export
+#' @importFrom parameters standard_error
+parameters::standard_error
 
 
 # Printing ----------------------------------------------------------------
