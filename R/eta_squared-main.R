@@ -15,11 +15,13 @@
 #'   table can be extracted. See details.
 #' @param partial If `TRUE`, return partial indices.
 #' @param generalized A character vector of observed (non-manipulated) variables
-#'   to be used in the estimation of a generalized Eta Squared. Can also be
-#'   `TRUE`, in which case generalized Eta Squared is estimated assuming *none*
-#'   of the variables are observed (all are manipulated). (For `afex_aov`
-#'   models, when `TRUE`, the observed variables are extracted automatically
-#'   from the fitted model, if they were provided during fitting.
+#'   to be used in the estimation of a generalized Eta Squared or Omega Squared
+#'   (Olejnik & Algina, 2003). Can also be `TRUE`, in which case the generalized
+#'   index is estimated assuming *none* of the variables are observed (all are
+#'   manipulated). (For `afex_aov` models, when `TRUE`, the observed variables
+#'   are extracted automatically from the fitted model, if they were provided
+#'   during fitting.) CIs are not available for generalized indices. See
+#'   details.
 #' @param verbose Toggle warnings and messages on or off.
 #' @inheritParams chisq_to_phi
 #' @param ... Arguments passed to or from other methods.
@@ -71,6 +73,44 @@
 #' analogous to adjusted R2 (Allen, 2017, p. 382), and has been found to be less
 #' biased (Carroll & Nordholm, 1975).
 #'
+#' ## Generalized Eta and Omega Squared
+#' Generalized indices (Olejnik & Algina, 2003) keep the variance of observed
+#' (measured, non-manipulated) factors and of subjects in the denominator, so
+#' that values are comparable across between-subjects and repeated-measures
+#' designs. Let \eqn{M} be the set of effects that involve an observed
+#' variable, and let \eqn{\delta = 0} if the effect involves an observed
+#' variable and 1 otherwise. Generalized Eta Squared is
+#' \eqn{SS_{effect} / (\delta SS_{effect} + \sum_{M} SS_{M} + \sum
+#' SS_{error})}, where the last sum runs over all error terms (the residuals,
+#' or the subject and subject-by-effect terms of repeated-measures designs).
+#' \cr\cr
+#' Generalized Omega Squared (Olejnik & Algina, 2003, Equation 7) is
+#' \eqn{SS^*_{effect} / (\delta SS^*_{effect} + \sum_{M} SS^*_{M} + N
+#' MS_{cells})}, where \eqn{SS^*_{x} = SS_{x} - df_{x} MS_{error(x)}},
+#' \eqn{MS_{error(x)}} is the mean square of the error term used to test
+#' \eqn{x}, \eqn{N} is the number of observations, and \eqn{MS_{cells}} is the
+#' pooled mean square of all error terms (their summed sums of squares divided
+#' by their summed degrees of freedom). In between-subjects designs, both
+#' \eqn{MS_{error(x)}} and \eqn{MS_{cells}} are the residual mean square. In
+#' repeated-measures designs, \eqn{MS_{cells}} estimates the variance due to
+#' subjects, subject-by-effect interactions, and error, which assumes one
+#' observation per subject in each cell of the design (aggregate trial-level
+#' data before fitting the model). Negative estimates are truncated at 0. When
+#' all factors are observed, generalized Omega Squared equals (non-partial)
+#' Omega Squared. For ANOVA tables without sums of squares, a warning is given
+#' and the non-generalized estimate is returned.
+#' \cr\cr
+#' CIs are computed by inverting the non-central *F* distribution of the
+#' effect's *F* test. Its noncentrality parameter determines the partial
+#' indices. The denominators of generalized indices also contain the variance
+#' of observed factors and of subjects, which this parameter does not
+#' determine. Therefore, CI bounds are `NA` for generalized indices (with a
+#' warning). In one-way between-subjects designs, the generalized index equals
+#' the non-partial index, which is returned with its CI. In between-subjects
+#' designs without observed variables, generalized indices equal partial
+#' indices, so `partial = TRUE` gives the same estimates with CIs. Generalized
+#' Epsilon Squared is not implemented, because no published formula exists.
+#'
 #' ## Cohen's f
 #' Cohen's f can take on values between zero, when the population means are all
 #' equal, and an indefinitely large number as standard deviation of means
@@ -112,6 +152,7 @@
 #' eta_squared(model, partial = FALSE)
 #' eta_squared(model, generalized = "cyl_f")
 #' omega_squared(model)
+#' omega_squared(model, generalized = "cyl_f")
 #' epsilon_squared(model)
 #' cohens_f(model)
 #'
@@ -238,6 +279,7 @@ eta_squared <- function(
   }
   attr(out, "approximate") <- isTRUE(attr(out, "approximate", exact = TRUE))
   .warn_type1(out, verbose)
+  .warn_generalized_ci(out, verbose)
   return(out)
 }
 
@@ -246,6 +288,7 @@ eta_squared <- function(
 omega_squared <- function(
   model,
   partial = TRUE,
+  generalized = FALSE,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
@@ -256,6 +299,7 @@ omega_squared <- function(
     model,
     type = "omega",
     partial = partial,
+    generalized = generalized,
     ci = ci,
     alternative = alternative,
     verbose = verbose,
@@ -272,6 +316,7 @@ omega_squared <- function(
   }
   attr(out, "approximate") <- isTRUE(attr(out, "approximate", exact = TRUE))
   .warn_type1(out, verbose)
+  .warn_generalized_ci(out, verbose)
   return(out)
 }
 
@@ -365,7 +410,7 @@ cohens_f <- function(
     colnames(res)[colnames(res) == es_name] <- "Cohens_f2"
   }
 
-  if (!is.null(ci)) {
+  if ("CI_low" %in% colnames(res)) {
     res$CI_low <- res$CI_low / (1 - res$CI_low)
     res$CI_high <- res$CI_high / (1 - res$CI_high)
   }
@@ -484,6 +529,10 @@ cohens_f_squared <- function(
   verbose = TRUE
 ) {
   type <- match.arg(type)
+  if (type == "epsilon") {
+    # Generalized Epsilon Squared is not implemented.
+    generalized <- FALSE
+  }
   aov_table <- as.data.frame(aov_table)
 
   # Clean up data ---
@@ -537,6 +586,7 @@ cohens_f_squared <- function(
       )
     }
     partial <- FALSE
+    generalized <- FALSE
     anova_type <- NA
   }
 
@@ -544,22 +594,7 @@ cohens_f_squared <- function(
   if (type == "eta") {
     # nolint
     if (isTRUE(generalized) || is.character(generalized)) {
-      ## copied from afex
-      obs <- logical(nrow(aov_table))
-      if (is.character(generalized)) {
-        for (o in generalized) {
-          oi <- grepl(paste0("\\b", o, "\\b"), aov_table$Parameter)
-
-          if (!any(oi)) {
-            insight::format_error(sprintf(
-              "Observed variable not in data: %s",
-              o
-            ))
-          }
-
-          obs <- obs | oi
-        }
-      }
+      obs <- .observed_terms(aov_table$Parameter, generalized)
       obs_SSn1 <- sum(aov_table$Sum_Squares * obs)
       obs_SSn2 <- aov_table$Sum_Squares * obs
 
@@ -576,7 +611,16 @@ cohens_f_squared <- function(
       aov_table$Eta2 <- aov_table$Sum_Squares / values$Sum_Squares_total
     }
   } else if (type == "omega") {
-    if (isTRUE(partial)) {
+    if (isTRUE(generalized) || is.character(generalized)) {
+      # between-subjects: every effect is tested against MS_error = MS_cells
+      aov_table$Omega2_generalized <- .omega2_generalized(
+        aov_table,
+        MS_error = values$Mean_Square_residuals,
+        obs = .observed_terms(aov_table$Parameter, generalized),
+        N = values$n,
+        MS_cells = values$Mean_Square_residuals
+      )
+    } else if (isTRUE(partial)) {
       aov_table$Omega2_partial <-
         (aov_table$Sum_Squares - aov_table$df * values$Mean_Square_residuals) /
         (aov_table$Sum_Squares +
@@ -605,7 +649,13 @@ cohens_f_squared <- function(
   out <- aov_table
 
   # Add CIs ---
-  if (!is.null(ci)) {
+  if (is.null(ci)) {
+    alternative <- NULL
+  } else if (isTRUE(generalized) || is.character(generalized)) {
+    # The noncentrality of the F test does not determine generalized indices.
+    out[c("CI", "CI_low", "CI_high")] <- list(ci, NA_real_, NA_real_)
+    alternative <- NULL
+  } else {
     # based on MBESS::ci.R2
     ES <- pmax(0, out[[ncol(out)]])
     f <- (ES / out$df) / ((1 - ES) / df_error)
@@ -621,8 +671,6 @@ cohens_f_squared <- function(
       )[-1]
 
     out[c("CI", "CI_low", "CI_high")] <- CI_tab[c("CI", "CI_low", "CI_high")]
-  } else {
-    alternative <- NULL
   }
 
   # Clean up output ---
@@ -635,6 +683,7 @@ cohens_f_squared <- function(
         "Eta2_generalized",
         "Omega2",
         "Omega2_partial",
+        "Omega2_generalized",
         "Epsilon2",
         "Epsilon2_partial",
         if (!is.null(ci)) c("CI", "CI_low", "CI_high")
@@ -670,6 +719,10 @@ cohens_f_squared <- function(
   verbose = TRUE
 ) {
   type <- match.arg(type)
+  if (type == "epsilon") {
+    # Generalized Epsilon Squared is not implemented.
+    generalized <- FALSE
+  }
   aov_table <- as.data.frame(aov_table)
 
   # Clean up data ---
@@ -719,22 +772,7 @@ cohens_f_squared <- function(
   if (type == "eta") {
     # nolint
     if (isTRUE(generalized) || is.character(generalized)) {
-      ## copied from afex
-      obs <- logical(nrow(aov_table))
-      if (is.character(generalized)) {
-        for (o in generalized) {
-          oi <- grepl(paste0("\\b", o, "\\b"), aov_table$Parameter)
-
-          if (!any(oi)) {
-            insight::format_error(sprintf(
-              "Observed variable not in data: %s",
-              o
-            ))
-          }
-
-          obs <- obs | oi
-        }
-      }
+      obs <- .observed_terms(aov_table$Parameter, generalized)
       obs_SSn1 <- sum(aov_table$Sum_Squares * obs)
       obs_SSn2 <- aov_table$Sum_Squares * obs
 
@@ -756,8 +794,21 @@ cohens_f_squared <- function(
     Sum_Squares_Subjects <- SSS_values$Sum_Squares_residuals
     Mean_Squares_Subjects <- SSS_values$Mean_Square_residuals
 
-    # implemented from https://www.jasonfinley.com/tools/OmegaSquaredQuickRef_JRF_3-31-13.pdf/
-    if (isTRUE(partial)) {
+    if (isTRUE(generalized) || is.character(generalized)) {
+      # Each effect is tested against the error term of its stratum. MS_cells
+      # pools all error terms (subjects and subject-by-effect interactions).
+      n_strata <- vapply(values, "[[", numeric(1), "n")
+      SS_cells <- vapply(values, "[[", numeric(1), "Sum_Squares_residuals")
+      df_cells <- vapply(values, "[[", numeric(1), "df_residuals")
+      aov_table$Omega2_generalized <- .omega2_generalized(
+        aov_table,
+        MS_error = Mean_Square_residuals,
+        obs = .observed_terms(aov_table$Parameter, generalized),
+        N = sum(n_strata - 1) + 1,
+        MS_cells = sum(SS_cells) / sum(df_cells)
+      )
+    } else if (isTRUE(partial)) {
+      # implemented from https://www.jasonfinley.com/tools/OmegaSquaredQuickRef_JRF_3-31-13.pdf/
       aov_table$Omega2_partial <-
         (aov_table$Sum_Squares - aov_table$df * Mean_Square_residuals) /
         (aov_table$Sum_Squares +
@@ -788,7 +839,13 @@ cohens_f_squared <- function(
   out <- aov_table
 
   # Add CIs ---
-  if (!is.null(ci)) {
+  if (is.null(ci)) {
+    alternative <- NULL
+  } else if (isTRUE(generalized) || is.character(generalized)) {
+    # The noncentrality of the F test does not determine generalized indices.
+    out[c("CI", "CI_low", "CI_high")] <- list(ci, NA_real_, NA_real_)
+    alternative <- NULL
+  } else {
     # based on MBESS::ci.R2
     ES <- pmax(0, out[[ncol(out)]])
     f <- (ES / out$df) / ((1 - ES) / df_residuals)
@@ -804,8 +861,6 @@ cohens_f_squared <- function(
       )[-1]
 
     out[c("CI", "CI_low", "CI_high")] <- CI_tab[c("CI", "CI_low", "CI_high")]
-  } else {
-    alternative <- NULL
   }
 
   # Clean up output ---
@@ -819,6 +874,7 @@ cohens_f_squared <- function(
         "Eta2_partial",
         "Omega2",
         "Omega2_partial",
+        "Omega2_generalized",
         "Epsilon2",
         "Epsilon2_partial",
         if (!is.null(ci)) c("CI", "CI_low", "CI_high")
@@ -1134,6 +1190,46 @@ cohens_f_squared <- function(
 
 
 # Utils -------------------------------------------------------------------
+
+#' @keywords internal
+.omega2_generalized <- function(aov_table, MS_error, obs, N, MS_cells) {
+  # Olejnik & Algina (2003), Eq. 7. SS_var / N estimates the variance of an
+  # effect, and MS_cells estimates the variance of subjects and error.
+  SS_var <- aov_table$Sum_Squares - aov_table$df * MS_error
+  pmax(0, SS_var / (SS_var * (!obs) + sum(SS_var * obs) + N * MS_cells))
+}
+
+#' @keywords internal
+.warn_generalized_ci <- function(out, verbose = TRUE) {
+  generalized <- attr(out, "generalized", exact = TRUE)
+  if (
+    isTRUE(verbose) &&
+      (isTRUE(generalized) || is.character(generalized)) &&
+      "CI" %in% colnames(out)
+  ) {
+    insight::format_warning(
+      "CIs are not available for generalized effect sizes; CI bounds are `NA`.",
+      "See the section 'Generalized Eta and Omega Squared' in `?eta_squared`."
+    )
+  }
+  invisible()
+}
+
+#' @keywords internal
+.observed_terms <- function(terms, generalized) {
+  # Which terms involve an observed variable? (adapted from afex)
+  obs <- logical(length(terms))
+  if (is.character(generalized)) {
+    for (o in generalized) {
+      oi <- grepl(paste0("\\b", o, "\\b"), terms)
+      if (!any(oi)) {
+        insight::format_error(sprintf("Observed variable not in data: %s", o))
+      }
+      obs <- obs | oi
+    }
+  }
+  obs
+}
 
 #' @keywords internal
 .values_aov <- function(params, group = FALSE) {

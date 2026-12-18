@@ -13,11 +13,7 @@
   ...
 ) {
   type <- match.arg(type)
-  if (
-    type == "eta" &&
-      isTRUE(generalized) &&
-      length(attr(model$anova_table, "observed"))
-  ) {
+  if (isTRUE(generalized) && length(attr(model$anova_table, "observed"))) {
     generalized <- attr(model$anova_table, "observed")
   }
 
@@ -342,6 +338,8 @@
     verbose = verbose,
     ...
   )
+  # cbind() drops the attributes, so keep them first
+  saved_attr <- attributes(params[[1]])
 
   params <- lapply(names(params), function(nm) {
     cbind(Response = nm, params[[nm]])
@@ -350,11 +348,11 @@
   rownames(out) <- NULL
   out$Response <- as.character(out$Response)
 
-  attr(out, "generalized") <- attr(params[[1]], "generalized")
-  attr(out, "ci") <- attr(params[[1]], "ci", exact = TRUE)
+  attr(out, "generalized") <- saved_attr[["generalized"]]
+  attr(out, "ci") <- saved_attr[["ci"]]
   attr(out, "anova_type") <- anova_type
   attr(out, "approximate") <- FALSE
-  attr(out, "alternative") <- if (is.numeric(attr(out, "ci"))) alternative
+  attr(out, "alternative") <- saved_attr[["alternative"]]
   out
 }
 

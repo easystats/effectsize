@@ -100,10 +100,10 @@ test_that("print | effectsize_anova", {
     fixed = TRUE
   )
 
-  e2 <- eta_squared(a, generalized = "gear")
+  e2 <- eta_squared(a, generalized = "gear", verbose = FALSE)
   expect_output(print(e2), regexp = "Observed variables: gear", fixed = TRUE)
 
-  e3 <- eta_squared(a, generalized = TRUE)
+  e3 <- eta_squared(a, generalized = TRUE, verbose = FALSE)
   expect_output(print(e3), regexp = "Observed variables: All", fixed = TRUE)
 
   skip_if_not_installed("car")

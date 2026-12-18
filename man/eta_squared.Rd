@@ -22,6 +22,7 @@ eta_squared(
 omega_squared(
   model,
   partial = TRUE,
+  generalized = FALSE,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
@@ -81,11 +82,13 @@ table can be extracted. See details.}
 \item{partial}{If \code{TRUE}, return partial indices.}
 
 \item{generalized}{A character vector of observed (non-manipulated) variables
-to be used in the estimation of a generalized Eta Squared. Can also be
-\code{TRUE}, in which case generalized Eta Squared is estimated assuming \emph{none}
-of the variables are observed (all are manipulated). (For \code{afex_aov}
-models, when \code{TRUE}, the observed variables are extracted automatically
-from the fitted model, if they were provided during fitting.}
+to be used in the estimation of a generalized Eta Squared or Omega Squared
+(Olejnik & Algina, 2003). Can also be \code{TRUE}, in which case the generalized
+index is estimated assuming \emph{none} of the variables are observed (all are
+manipulated). (For \code{afex_aov} models, when \code{TRUE}, the observed variables
+are extracted automatically from the fitted model, if they were provided
+during fitting.) CIs are not available for generalized indices. See
+details.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -179,6 +182,46 @@ analogous to adjusted R2 (Allen, 2017, p. 382), and has been found to be less
 biased (Carroll & Nordholm, 1975).
 }
 
+\subsection{Generalized Eta and Omega Squared}{
+
+Generalized indices (Olejnik & Algina, 2003) keep the variance of observed
+(measured, non-manipulated) factors and of subjects in the denominator, so
+that values are comparable across between-subjects and repeated-measures
+designs. Let \eqn{M} be the set of effects that involve an observed
+variable, and let \eqn{\delta = 0} if the effect involves an observed
+variable and 1 otherwise. Generalized Eta Squared is
+\eqn{SS_{effect} / (\delta SS_{effect} + \sum_{M} SS_{M} + \sum
+SS_{error})}, where the last sum runs over all error terms (the residuals,
+or the subject and subject-by-effect terms of repeated-measures designs).
+\cr\cr
+Generalized Omega Squared (Olejnik & Algina, 2003, Equation 7) is
+\eqn{SS^*_{effect} / (\delta SS^*_{effect} + \sum_{M} SS^*_{M} + N
+MS_{cells})}, where \eqn{SS^*_{x} = SS_{x} - df_{x} MS_{error(x)}},
+\eqn{MS_{error(x)}} is the mean square of the error term used to test
+\eqn{x}, \eqn{N} is the number of observations, and \eqn{MS_{cells}} is the
+pooled mean square of all error terms (their summed sums of squares divided
+by their summed degrees of freedom). In between-subjects designs, both
+\eqn{MS_{error(x)}} and \eqn{MS_{cells}} are the residual mean square. In
+repeated-measures designs, \eqn{MS_{cells}} estimates the variance due to
+subjects, subject-by-effect interactions, and error, which assumes one
+observation per subject in each cell of the design (aggregate trial-level
+data before fitting the model). Negative estimates are truncated at 0. When
+all factors are observed, generalized Omega Squared equals (non-partial)
+Omega Squared. For ANOVA tables without sums of squares, a warning is given
+and the non-generalized estimate is returned.
+\cr\cr
+CIs are computed by inverting the non-central \emph{F} distribution of the
+effect's \emph{F} test. Its noncentrality parameter determines the partial
+indices. The denominators of generalized indices also contain the variance
+of observed factors and of subjects, which this parameter does not
+determine. Therefore, CI bounds are \code{NA} for generalized indices (with a
+warning). In one-way between-subjects designs, the generalized index equals
+the non-partial index, which is returned with its CI. In between-subjects
+designs without observed variables, generalized indices equal partial
+indices, so \code{partial = TRUE} gives the same estimates with CIs. Generalized
+Epsilon Squared is not implemented, because no published formula exists.
+}
+
 \subsection{Cohen's f}{
 
 Cohen's f can take on values between zero, when the population means are all
@@ -259,6 +302,7 @@ model <- aov(mpg ~ am_f * cyl_f, data = mtcars)
 eta_squared(model, partial = FALSE)
 eta_squared(model, generalized = "cyl_f")
 omega_squared(model)
+omega_squared(model, generalized = "cyl_f")
 epsilon_squared(model)
 cohens_f(model)
 
