@@ -19,6 +19,10 @@
 - `cohens_w()`, `pearsons_c()`, `fei()`, `chisq_to_cohens_w()`, `chisq_to_pearsons_c()` and `chisq_to_fei()` now adjust for small-sample bias by default. Set `adjust = FALSE` to retain the unadjusted values and column names (#588).
 - `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
 
+## Changes
+
+- The confidence intervals of `rank_biserial()` and `cliffs_delta()` change, and so do the non-parametric CIs of `p_superiority()`, `vd_a()` and `wmw_odds()`, which are transformations of them (#500). With `zeros = "pratt"`, the one sample and paired samples CIs keep the zero differences, as the estimate does. The previous intervals used the variance under the null hypothesis and undercovered. Two samples now use Fisher's *z* with the Brunner-Munzel variance and a *t* quantile (a Newcombe score interval if the variance is zero). One sample and paired samples use the jackknife variance of the U-statistic and a *t* quantile. The simulation study is in `WIP/rb_coverage/`. The bootstrap CIs of `cohens_u1()`, `cohens_u2()`, `cohens_u3()` and `p_overlap()` are unchanged.
+
 ## Bug fixes
 
 - Common language effect sizes now use consistent classes for plotting with `see` (#709).
