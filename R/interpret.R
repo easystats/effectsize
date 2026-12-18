@@ -304,10 +304,13 @@ interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
     phi = ,
     phi_adjusted = ,
     Pearsons_c = ,
+    Pearsons_c_adjusted = ,
     Cohens_w = ,
+    Cohens_w_adjusted = ,
     Tschuprows_t = ,
     Tschuprows_t_adjusted = ,
-    Fei = interpret_fei(value, rules = rules),
+    Fei = ,
+    Fei_adjusted = interpret_fei(value, rules = rules),
 
     ## xtab 2x2
     Cohens_h = interpret_cohens_d(value, rules = rules),
@@ -319,6 +322,9 @@ interpret.effectsize_table <- function(x, rules, transform = NULL, ...) {
 
     ## xtab dep
     Cohens_g = interpret_cohens_g(value, rules = rules),
+
+    ## difference between correlations
+    Cohens_q = interpret_cohens_q(value, rules = rules),
 
     ## anova
     Eta2 = ,

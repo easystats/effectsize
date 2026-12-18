@@ -113,6 +113,21 @@ test_that("interpret_cohens_d", {
   expect_error(interpret_cohens_d(0.6, "DUPA"), "must be")
 })
 
+test_that("interpret_cohens_q", {
+  expect_identical(interpret_cohens_q(0.05)[1], "very small")
+  expect_identical(
+    interpret_cohens_q(c(0.1, 0.3, 0.5, -0.6, -0.29))[1:5],
+    c("small", "medium", "large", "large", "small")
+  )
+  expect_identical(interpret_cohens_q(0.6, rules(0.5, c("A", "B")))[1], "B")
+  expect_error(interpret_cohens_q(0.6, "DUPA"), "must be")
+
+  # q from two correlations, and rules of interpret_cohens_d()
+  q <- atanh(0.5) - atanh(0.3)
+  expect_identical(interpret_cohens_q(q)[1], "small")
+  expect_identical(interpret_cohens_d(q, rules = "sawilowsky2009")[1], "small")
+})
+
 test_that("interpret_cohens_g", {
   expect_identical(interpret_cohens_g(0.021)[1], "very small")
   expect_identical(

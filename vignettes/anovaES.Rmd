@@ -25,9 +25,17 @@ knitr::opts_chunk$set(comment = ">", warning = FALSE)
 set.seed(1)
 
 
+.can_load <- function(pkg) {
+  isTRUE(tryCatch(
+    requireNamespace(pkg, quietly = TRUE),
+    error = function(e) FALSE
+  ))
+}
+
 .eval_if_requireNamespace <- function(...) {
   pkgs <- c(...)
-  knitr::opts_chunk$get("eval") && all(sapply(pkgs, requireNamespace, quietly = TRUE))
+  knitr::opts_chunk$get("eval") &&
+    all(vapply(pkgs, .can_load, TRUE))
 }
 
 knitr::opts_chunk$set(eval = .eval_if_requireNamespace("effectsize", "afex"))
@@ -281,10 +289,10 @@ before using it to estimate explained variance measures.
 Let's fit our model:
 
 ```{r, eval = .eval_if_requireNamespace("rstanarm", "bayestestR", "car")}
-library(rstanarm)
-
-m_bayes <- stan_glm(value ~ gender + phase + treatment,
-  data = obk.long, family = gaussian(),
+m_bayes <- rstanarm::stan_glm(
+  value ~ gender + phase + treatment,
+  data = obk.long,
+  family = gaussian(),
   refresh = 0
 )
 ```
