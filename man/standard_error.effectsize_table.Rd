@@ -19,3 +19,9 @@
 \description{
 See \code{\link[parameters:standard_error]{parameters::standard_error()}} and \code{\link[parameters:ci]{parameters::ci()}} for details.
 }
+\details{
+For some effect sizes that the SE is given on a transformed scale (e.g., for
+the odds-ratio the standard error is given for the \emph{log} odds-ratio). In
+these cases the name of the transformation is given as \code{attr(, "transform")}
+and a warning is printed (unless \code{verbose = FALSE}).
+}

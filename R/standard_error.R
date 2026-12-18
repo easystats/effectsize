@@ -2,6 +2,13 @@
 #'
 #' See [parameters::standard_error()] and [parameters::ci()] for details.
 #'
+#' @details
+#' For some effect sizes that the SE is given on a transformed scale (e.g., for
+#' the odds-ratio the standard error is given for the _log_ odds-ratio). In
+#' these cases the name of the transformation is given as `attr(, "transform")`
+#' and a warning is printed (unless `verbose = FALSE`).
+#'
+#'
 #' @param model,x An object returned by one of the effect size functions in this package.
 #' @inheritParams parameters::standard_error
 #' @inheritParams bayestestR::ci
@@ -12,6 +19,13 @@
 #' @export
 standard_error.effectsize_table <- function(model, verbose = TRUE, ...) {
   se <- attr(model, "SE", exact = TRUE)
+  transform <- attr(se, "transform", exact = TRUE)
+
+  if (verbose && !is.null(transform)) {
+    insight::format_warning(
+      sprintf("Standard errors are reported on the %s scale. ", transform)
+    )
+  }
 
   if (is.null(se)) {
     if (isTRUE(verbose)) {
@@ -31,10 +45,12 @@ standard_error.effectsize_table <- function(model, verbose = TRUE, ...) {
       !is_effectsize_name(colnames(model)) & !grepl("^CI", colnames(model)),
       drop = FALSE
     ]
-    as.data.frame(model)
+    out <- as.data.frame(model)
   } else {
-    data.frame(Parameter = colnames(model)[1], SE = se)
+    out <- data.frame(Parameter = colnames(model)[1], SE = se)
   }
+  attr(out, "transform") <- transform
+  out
 }
 
 #' @export
