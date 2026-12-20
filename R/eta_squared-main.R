@@ -361,6 +361,7 @@ epsilon_squared <- function(
 #' @param method What effect size should be used as the basis for Cohen's *f*?
 #' @param model2 Optional second model for Cohen's f (/squared). If specified,
 #'   returns the effect size for R-squared-change between the two models.
+#' @export
 cohens_f_squared <- function(
   model,
   partial = TRUE,
@@ -372,15 +373,17 @@ cohens_f_squared <- function(
   verbose = TRUE,
   ...
 ) {
+  cl <- match.call()
   .Deprecated_arg(
-    match.call(),
+    cl,
     old = "squared",
     msg = "Use `cohens_f()` instead."
   )
+  cl$squared <- NULL
 
   alternative <- .match.alt(alternative, FALSE)
   if (!is.null(model2)) {
-    return(.cohens_f_delta(
+    return(.cohens_f2_delta(
       model,
       model2,
       ci = ci,
@@ -390,22 +393,14 @@ cohens_f_squared <- function(
   }
 
   method <- match.arg(method)
-  f <- switch(
+  cl$method <- NULL
+  cl[[1]] <- switch(
     method,
-    eta = eta_squared,
-    omega = omega_squared,
-    epsilon = epsilon_squared
+    eta = quote(eta_squared),
+    omega = quote(omega_squared),
+    epsilon = quote(epsilon_squared)
   )
-
-  res <- f(
-    model,
-    partial = partial,
-    generalized = generalized,
-    ci = ci,
-    alternative = alternative,
-    verbose = verbose,
-    ...
-  )
+  res <- eval.parent(cl)
 
   es_name <- get_effectsize_name(colnames(res))
   i <- intersect(colnames(res), c(es_name, "CI_low", "CI_high"))
@@ -413,7 +408,7 @@ cohens_f_squared <- function(
 
   colnames(res)[colnames(res) == es_name] <- gsub(
     method,
-    "Cohens_f2",
+    "Cohens_f",
     es_name,
     ignore.case = TRUE
   )
@@ -438,7 +433,6 @@ cohens_f_squared <- function(
 }
 
 #' @rdname eta_squared
-#' @export
 #' @export
 cohens_f <- function(
   model,
@@ -477,7 +471,7 @@ cohens_f <- function(
 
 
 #' @keywords internal
-.cohens_f_delta <- function(
+.cohens_f2_delta <- function(
   model,
   model2,
   ci = 0.95,
@@ -492,18 +486,18 @@ cohens_f <- function(
       !insight::model_info(model2)$is_linear
   ) {
     insight::format_error(
-      "Cohen's f for R2-change only supported for fixed effect linear models."
+      "Cohen's f/f2 for R2-change only supported for fixed effect linear models."
     )
   }
 
   # Anova
   ANOVA <- stats::anova(model, model2)
-  out <- F_to_f(
+  out <- F_to_f2(
     ANOVA[2, "F"],
     abs(ANOVA[2, "Df"]),
     min(ANOVA["Res.Df"]),
     ci = ci,
-    alternative = alternative,
+    alternative = alternative
   )
 
   R2d <- performance::r2(model)[[1]] - performance::r2(model2)[[1]]

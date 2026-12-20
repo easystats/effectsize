@@ -50,8 +50,10 @@ es_info <- tibble::tribble(
   "Omega2_generalized", "Omega2 (generalized)", "\u03C9\u00b2 (generalized)", "onetail", 0, 1, 0,
   "Cohens_f", "Cohen's f", NA, "onetail", 0, Inf, 0,
   "Cohens_f_partial", "Cohen's f (partial)", NA, "onetail", 0, Inf, 0,
+  "Cohens_f_generalized", "Cohen's f (generalized)", NA, "onetail", 0, Inf, 0,
   "Cohens_f2", "Cohen's f2", "Cohen's f\u00b2", "onetail", 0, Inf, 0,
   "Cohens_f2_partial", "Cohen's f2 (partial)", "Cohen's f\u00b2 (partial)", "onetail", 0, Inf, 0,
+  "Cohens_f2_generalized", "Cohen's f2 (generalized)", "Cohen's f\u00b2 (generalized)", "onetail", 0, Inf, 0,
 
   ## Rank
   "r_rank_biserial", "r (rank biserial)", NA, "twotail", -1, 1, 0,
@@ -77,7 +79,7 @@ es_info <- tibble::tribble(
   "Std_Coefficient", "Coefficient (std.)", NA, "twotail", -Inf, Inf, 0,
   "Std_Odds_ratio", "Odds Ratio (std.)", NA, "twotail", 0, Inf, 1,
   "Std_Risk_ratio", "Risk Ratio (std.)", NA, "twotail", 0, Inf, 1,
-  "Std_IRR", "IRR (std.)", "twotail", NA, 0, Inf, 1,
+  "Std_IRR", "IRR (std.)", NA, "twotail", 0, Inf, 1,
   "Std_Median", "Median (std.)", NA, "twotail", -Inf, Inf, 0,
   "Std_Mean", "Mean (std.)", NA, "twotail", -Inf, Inf, 0,
   "Std_MAP", "MAP (std.)", NA, "twotail", -Inf, Inf, 0

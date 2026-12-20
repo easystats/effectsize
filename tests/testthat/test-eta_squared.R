@@ -38,63 +38,64 @@ test_that("aov", {
 
   # eta
   expect_equal(
-    eta_squared(fit, partial = FALSE)$Eta2,
+    eta_squared(fit, partial = FALSE, verbose = FALSE)$Eta2,
     c(0.618, 0.046, 0.000),
     tolerance = 0.01
   )
   expect_equal(
-    eta_squared(fit, partial = TRUE)$Eta2_partial,
+    eta_squared(fit, partial = TRUE, verbose = FALSE)$Eta2_partial,
     c(0.649, 0.121, 0.001),
     tolerance = 0.01
   )
 
   # omega
   expect_equal(
-    omega_squared(fit, partial = FALSE)$Omega2,
+    omega_squared(fit, partial = FALSE, verbose = FALSE)$Omega2,
     c(0.612, 0.043, 0),
     tolerance = 0.01
   )
   expect_equal(
-    omega_squared(fit, partial = TRUE)$Omega2_partial,
+    omega_squared(fit, partial = TRUE, verbose = FALSE)$Omega2_partial,
     c(0.638, 0.112, 0),
     tolerance = 0.01
   )
 
   # epsilon
   expect_equal(
-    epsilon_squared(fit, partial = FALSE)$Epsilon2,
+    epsilon_squared(fit, partial = FALSE, verbose = FALSE)$Epsilon2,
     c(0.614, 0.044, 0),
     tolerance = 0.001
   )
   expect_equal(
-    epsilon_squared(fit, partial = TRUE)$Epsilon2_partial,
+    epsilon_squared(fit, partial = TRUE, verbose = FALSE)$Epsilon2_partial,
     c(0.644, 0.115, 0),
     tolerance = 0.01
   )
 
   # Cohen's f/f2
   expect_equal(
-    cohens_f_squared(fit, partial = FALSE)$Cohens_f2,
+    cohens_f_squared(fit, partial = FALSE, verbose = FALSE)$Cohens_f2,
     c(1.623, 0.049, 0.000),
     tolerance = 0.001
   )
   expect_equal(
-    cohens_f_squared(fit, partial = TRUE)$Cohens_f2_partial,
+    cohens_f_squared(fit, partial = TRUE, verbose = FALSE)$Cohens_f2_partial,
     c(1.850, 0.139, 0.001),
     tolerance = 0.001
   )
   expect_equal(
-    cohens_f(fit, partial = FALSE)$Cohens_f,
+    cohens_f(fit, partial = FALSE, verbose = FALSE)$Cohens_f,
     c(1.273, 0.220, 0.021),
     tolerance = 0.01
   )
   expect_equal(
-    cohens_f(fit, partial = TRUE)$Cohens_f_partial,
+    cohens_f(fit, partial = TRUE, verbose = FALSE)$Cohens_f_partial,
     c(1.360, 0.373, 0.036),
     tolerance = 0.001
   )
-  expect_equal(cohens_f(fit, squared = TRUE), cohens_f_squared(fit))
-  expect_equal(cohens_f_squared(fit, squared = FALSE), cohens_f(fit))
+  # Warn of deprecated squared argument
+  expect_warning(cohens_f(fit, squared = TRUE), "cohens_f_squared()")
+  expect_warning(cohens_f_squared(fit, squared = FALSE), "cohens_f()")
 
   #### One way-between
   expect_message(eta_squared(aov(mpg ~ factor(gear), mtcars)))
@@ -237,7 +238,7 @@ test_that("Cohen's f - R2 change", {
   m2 <- lm(salary ~ xtra_hours + n_comps, data = hardlyworking)
 
   fsD <- cohens_f_squared(m1, model2 = m2)[, 1:4]
-  fs <- cohens_f_squared(m2)[-1, -1] # this ONLY works because of the default type-I errors!!!!
+  fs <- cohens_f_squared(m2, verbose = FALSE)[-1, -1] # this ONLY works because of the default type-I errors!!!!
   rownames(fsD) <- rownames(fs) <- 1
   expect_equal(fsD, fs, tolerance = 0.01, ignore_attr = TRUE)
 
@@ -1096,8 +1097,7 @@ test_that("generalized omega | afex", {
   set.seed(42)
   d <- expand.grid(id = factor(1:12), time = factor(1:3))
   d$group <- factor(as.integer(d$id) > 6)
-  d$y <- rnorm(36) + as.integer(d$time) + as.integer(d$group) +
-    rnorm(12)[d$id]
+  d$y <- rnorm(36) + as.integer(d$time) + as.integer(d$group) + rnorm(12)[d$id]
 
   a <- suppressMessages(afex::aov_car(
     y ~ group * time + Error(id / time),

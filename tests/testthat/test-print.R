@@ -85,7 +85,7 @@ test_that("print | effectsize_difference", {
 test_that("print | effectsize_anova", {
   a <- aov(mpg ~ cyl + gear, mtcars)
 
-  e1 <- eta_squared(a)
+  e1 <- eta_squared(a, verbose = FALSE)
   expect_output(print(e1), regexp = "(Type I)", fixed = TRUE)
   expect_output(print(e1), regexp = "Eta2 (partial)", fixed = TRUE)
   expect_output(
