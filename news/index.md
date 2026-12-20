@@ -1,5 +1,119 @@
 # Changelog
 
+## effectsize (development version)
+
+### New features
+
+- Several effectsizes now store the standard error of the effect size in
+  the `"SE"` attribute, extractable with
+  [`parameters::standard_error()`](https://easystats.github.io/parameters/reference/standard_error.html)
+  ([\#425](https://github.com/easystats/effectsize/issues/425)).
+- [`ci()`](https://easystats.github.io/bayestestR/reference/ci.html) now
+  supports `effectsize_table` objects
+  ([\#425](https://github.com/easystats/effectsize/issues/425)).
+- New
+  [`interpret_cohens_q()`](https://easystats.github.io/effectsize/reference/interpret_cohens_q.md)
+  to interpret Cohen’s *q*, the difference between two Fisher
+  *z*-transformed correlations
+  ([\#477](https://github.com/easystats/effectsize/issues/477)).
+- New functions for working with `rules`:
+  - [`transform()`](https://rdrr.io/r/base/transform.html) method for
+    rules (and lists of rules), allowing to applied transformed rules.
+  - New `rules_list` class for lists of rules `c(rule1, rules2, ...)`.
+  - New print method for rules and rules lists.
+- [`t_to_d()`](https://easystats.github.io/effectsize/reference/t_to_r.md)
+  gains `n1` and `n2` arguments (independent group sizes) to compute
+  Cohen’s *d* as from `t` statistic
+  ([\#212](https://github.com/easystats/effectsize/issues/212)).
+- [`rank_biserial()`](https://easystats.github.io/effectsize/reference/rank_biserial.md)
+  gains a `zeros` for one sample and paired samples cases. Set
+  `zeros = "pratt"` to keep zero differences (Pratt, 1959) instead of
+  dropping them
+  ([\#502](https://github.com/easystats/effectsize/issues/502)).
+- [`eta_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
+  and related ANOVA effect sizes warn when effect sizes are based on
+  Type I (sequential) sums of squares for models with more than one term
+  ([\#526](https://github.com/easystats/effectsize/issues/526)). Use
+  `verbose = FALSE` to silence the warning.
+- [`kendalls_w()`](https://easystats.github.io/effectsize/reference/rank_epsilon_squared.md),
+  [`rank_epsilon_squared()`](https://easystats.github.io/effectsize/reference/rank_epsilon_squared.md)
+  and
+  [`rank_eta_squared()`](https://easystats.github.io/effectsize/reference/rank_epsilon_squared.md)
+  compute confidence intervals from noncentral distributions
+  ([\#493](https://github.com/easystats/effectsize/issues/493),
+  [\#494](https://github.com/easystats/effectsize/issues/494)). The
+  `iterations` argument is deprecated and ignored.
+
+### Breaking Changes
+
+- [`cohens_w()`](https://easystats.github.io/effectsize/reference/phi.md),
+  [`pearsons_c()`](https://easystats.github.io/effectsize/reference/phi.md),
+  [`fei()`](https://easystats.github.io/effectsize/reference/phi.md),
+  [`chisq_to_cohens_w()`](https://easystats.github.io/effectsize/reference/chisq_to_phi.md),
+  [`chisq_to_pearsons_c()`](https://easystats.github.io/effectsize/reference/chisq_to_phi.md)
+  and
+  [`chisq_to_fei()`](https://easystats.github.io/effectsize/reference/chisq_to_phi.md)
+  now adjust for small-sample bias by default. Set `adjust = FALSE` to
+  retain the unadjusted values and column names
+  ([\#588](https://github.com/easystats/effectsize/issues/588)).
+- [`format_standardize()`](https://easystats.github.io/effectsize/reference/effectsize_deprecated.md)
+  has been deprecated in favor of
+  [`insight::format_standardize()`](https://easystats.github.io/insight/reference/format_standardize.html).
+
+### Bug fixes
+
+- Common language effect sizes now use consistent classes for plotting
+  with `see`
+  ([\#709](https://github.com/easystats/effectsize/issues/709)).
+- Confidence bounds based on the noncentral *F* and chi-squared
+  distributions are computed exactly; CIs of
+  [`F_to_eta2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
+  and related functions (e.g.,
+  [`eta_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)),
+  and of
+  [`chisq_to_phi()`](https://easystats.github.io/effectsize/reference/chisq_to_phi.md)
+  and related functions (e.g.,
+  [`cramers_v()`](https://easystats.github.io/effectsize/reference/phi.md))
+  can shift slightly.
+- Improved compatibility with R 4.0
+  ([\#739](https://github.com/easystats/effectsize/issues/739))
+- `nnet()` correctly returns two sided CIs (thanks
+  [@soodoku](https://github.com/soodoku))
+- [`cohens_f()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
+  respects `generalized` argument (thanks
+  [@soodoku](https://github.com/soodoku))
+- [`r_to_oddsratio()`](https://easystats.github.io/effectsize/reference/d_to_r.md)
+  properly respects `n` related arguments (thanks
+  [@soodoku](https://github.com/soodoku))
+- [`means_ratio()`](https://easystats.github.io/effectsize/reference/means_ratio.md)
+  correctly computes SEs and one sided CIs (thanks
+  [@soodoku](https://github.com/soodoku) &
+  [@chenyangsu](https://github.com/chenyangsu))
+- `glass_delta(paired = TRUE)` gives an informative error instead of
+  failing with a duplicated-argument error
+  ([\#740](https://github.com/easystats/effectsize/issues/740)).
+- [`interpret()`](https://easystats.github.io/effectsize/reference/interpret.md)
+  and `interpret_*()` functions return `NA` for `NA` input
+  ([\#740](https://github.com/easystats/effectsize/issues/740)).
+- `rank_biserial(x, y, paired = TRUE)` gives the same CIs as
+  `rank_biserial(x - y)`
+  ([\#716](https://github.com/easystats/effectsize/issues/716))
+- [`effectsize()`](https://easystats.github.io/effectsize/reference/effectsize.md)
+  for `htest` objects with the `formula` + `data` arguments no longer
+  fails for some tests and variable names.
+- Effect sizes that rely on bootstrap for confidence intervals (e.g.,
+  non-parametric common language effect sizes) no longer error or drop
+  the CI columns when all bootstrap estimates are equal or all are `NA`
+  (easystats/report#454).
+- [`effectsize()`](https://easystats.github.io/effectsize/reference/effectsize.md)
+  for `kruskal.test(x, g)` no longer fails with a numeric `g`.
+- [`cohens_u2()`](https://easystats.github.io/effectsize/reference/p_superiority.md),
+  [`cohens_u3()`](https://easystats.github.io/effectsize/reference/p_superiority.md)
+  and
+  [`p_overlap()`](https://easystats.github.io/effectsize/reference/p_superiority.md)
+  with `parametric = FALSE` compute one sided CIs with the adjusted
+  confidence level and store `alternative` and `mu` in the output.
+
 ## effectsize 1.0.3
 
 CRAN release: 2026-07-07

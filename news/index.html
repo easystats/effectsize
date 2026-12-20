@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">effectsize</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,6 +74,64 @@
       <small>Source: <a href="https://github.com/easystats/effectsize/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="effectsize-development-version">effectsize (development version)<a class="anchor" aria-label="anchor" href="#effectsize-development-version"></a></h2>
+<div class="section level3">
+<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<ul><li>Several effectsizes now store the standard error of the effect size in the <code>"SE"</code> attribute, extractable with <code><a href="https://easystats.github.io/parameters/reference/standard_error.html" class="external-link">parameters::standard_error()</a></code> (<a href="https://github.com/easystats/effectsize/issues/425" class="external-link">#425</a>).</li>
+<li>
+<code><a href="https://easystats.github.io/bayestestR/reference/ci.html" class="external-link">ci()</a></code> now supports <code>effectsize_table</code> objects (<a href="https://github.com/easystats/effectsize/issues/425" class="external-link">#425</a>).</li>
+<li>New <code><a href="../reference/interpret_cohens_q.html">interpret_cohens_q()</a></code> to interpret Cohen’s <em>q</em>, the difference between two Fisher <em>z</em>-transformed correlations (<a href="https://github.com/easystats/effectsize/issues/477" class="external-link">#477</a>).</li>
+<li>New functions for working with <code>rules</code>:
+<ul><li>
+<code><a href="https://rdrr.io/r/base/transform.html" class="external-link">transform()</a></code> method for rules (and lists of rules), allowing to applied transformed rules.</li>
+<li>New <code>rules_list</code> class for lists of rules <code>c(rule1, rules2, ...)</code>.</li>
+<li>New print method for rules and rules lists.</li>
+</ul></li>
+<li>
+<code><a href="../reference/t_to_r.html">t_to_d()</a></code> gains <code>n1</code> and <code>n2</code> arguments (independent group sizes) to compute Cohen’s <em>d</em> as from <code>t</code> statistic (<a href="https://github.com/easystats/effectsize/issues/212" class="external-link">#212</a>).</li>
+<li>
+<code><a href="../reference/rank_biserial.html">rank_biserial()</a></code> gains a <code>zeros</code> for one sample and paired samples cases. Set <code>zeros = "pratt"</code> to keep zero differences (Pratt, 1959) instead of dropping them (<a href="https://github.com/easystats/effectsize/issues/502" class="external-link">#502</a>).</li>
+<li>
+<code><a href="../reference/eta_squared.html">eta_squared()</a></code> and related ANOVA effect sizes warn when effect sizes are based on Type I (sequential) sums of squares for models with more than one term (<a href="https://github.com/easystats/effectsize/issues/526" class="external-link">#526</a>). Use <code>verbose = FALSE</code> to silence the warning.</li>
+<li>
+<code><a href="../reference/rank_epsilon_squared.html">kendalls_w()</a></code>, <code><a href="../reference/rank_epsilon_squared.html">rank_epsilon_squared()</a></code> and <code><a href="../reference/rank_epsilon_squared.html">rank_eta_squared()</a></code> compute confidence intervals from noncentral distributions (<a href="https://github.com/easystats/effectsize/issues/493" class="external-link">#493</a>, <a href="https://github.com/easystats/effectsize/issues/494" class="external-link">#494</a>). The <code>iterations</code> argument is deprecated and ignored.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="breaking-changes-development-version">Breaking Changes<a class="anchor" aria-label="anchor" href="#breaking-changes-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/phi.html">cohens_w()</a></code>, <code><a href="../reference/phi.html">pearsons_c()</a></code>, <code><a href="../reference/phi.html">fei()</a></code>, <code><a href="../reference/chisq_to_phi.html">chisq_to_cohens_w()</a></code>, <code><a href="../reference/chisq_to_phi.html">chisq_to_pearsons_c()</a></code> and <code><a href="../reference/chisq_to_phi.html">chisq_to_fei()</a></code> now adjust for small-sample bias by default. Set <code>adjust = FALSE</code> to retain the unadjusted values and column names (<a href="https://github.com/easystats/effectsize/issues/588" class="external-link">#588</a>).</li>
+<li>
+<code><a href="../reference/effectsize_deprecated.html">format_standardize()</a></code> has been deprecated in favor of <code><a href="https://easystats.github.io/insight/reference/format_standardize.html" class="external-link">insight::format_standardize()</a></code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
+<ul><li>Common language effect sizes now use consistent classes for plotting with <code>see</code> (<a href="https://github.com/easystats/effectsize/issues/709" class="external-link">#709</a>).</li>
+<li>Confidence bounds based on the noncentral <em>F</em> and chi-squared distributions are computed exactly; CIs of <code><a href="../reference/F_to_eta2.html">F_to_eta2()</a></code> and related functions (e.g., <code><a href="../reference/eta_squared.html">eta_squared()</a></code>), and of <code><a href="../reference/chisq_to_phi.html">chisq_to_phi()</a></code> and related functions (e.g., <code><a href="../reference/phi.html">cramers_v()</a></code>) can shift slightly.</li>
+<li>Improved compatibility with R 4.0 (<a href="https://github.com/easystats/effectsize/issues/739" class="external-link">#739</a>)</li>
+<li>
+<code>nnet()</code> correctly returns two sided CIs (thanks <a href="https://github.com/soodoku" class="external-link">@soodoku</a>)</li>
+<li>
+<code><a href="../reference/eta_squared.html">cohens_f()</a></code> respects <code>generalized</code> argument (thanks <a href="https://github.com/soodoku" class="external-link">@soodoku</a>)</li>
+<li>
+<code><a href="../reference/d_to_r.html">r_to_oddsratio()</a></code> properly respects <code>n</code> related arguments (thanks <a href="https://github.com/soodoku" class="external-link">@soodoku</a>)</li>
+<li>
+<code><a href="../reference/means_ratio.html">means_ratio()</a></code> correctly computes SEs and one sided CIs (thanks <a href="https://github.com/soodoku" class="external-link">@soodoku</a> &amp; <a href="https://github.com/chenyangsu" class="external-link">@chenyangsu</a>)</li>
+<li>
+<code>glass_delta(paired = TRUE)</code> gives an informative error instead of failing with a duplicated-argument error (<a href="https://github.com/easystats/effectsize/issues/740" class="external-link">#740</a>).</li>
+<li>
+<code><a href="../reference/interpret.html">interpret()</a></code> and <code>interpret_*()</code> functions return <code>NA</code> for <code>NA</code> input (<a href="https://github.com/easystats/effectsize/issues/740" class="external-link">#740</a>).</li>
+<li>
+<code>rank_biserial(x, y, paired = TRUE)</code> gives the same CIs as <code>rank_biserial(x - y)</code> (<a href="https://github.com/easystats/effectsize/issues/716" class="external-link">#716</a>)</li>
+<li>
+<code><a href="../reference/effectsize.html">effectsize()</a></code> for <code>htest</code> objects with the <code>formula</code> + <code>data</code> arguments no longer fails for some tests and variable names.</li>
+<li>Effect sizes that rely on bootstrap for confidence intervals (e.g., non-parametric common language effect sizes) no longer error or drop the CI columns when all bootstrap estimates are equal or all are <code>NA</code> (easystats/report#454).</li>
+<li>
+<code><a href="../reference/effectsize.html">effectsize()</a></code> for <code>kruskal.test(x, g)</code> no longer fails with a numeric <code>g</code>.</li>
+<li>
+<code><a href="../reference/p_superiority.html">cohens_u2()</a></code>, <code><a href="../reference/p_superiority.html">cohens_u3()</a></code> and <code><a href="../reference/p_superiority.html">p_overlap()</a></code> with <code>parametric = FALSE</code> compute one sided CIs with the adjusted confidence level and store <code>alternative</code> and <code>mu</code> in the output.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.3" id="effectsize-103">effectsize 1.0.3<a class="anchor" aria-label="anchor" href="#effectsize-103"></a></h2><p class="text-muted">CRAN release: 2026-07-07</p>
 <div class="section level3">
