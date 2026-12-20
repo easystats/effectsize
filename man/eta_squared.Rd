@@ -186,7 +186,6 @@ that values are comparable across between-subjects and repeated-measures
 designs. Let \eqn{M} be the set of effects that involve an observed
 variable, and let \eqn{\delta = 0} if the effect involves an observed
 variable and 1 otherwise.
-\cr\cr
 \itemize{
 \item \strong{Generalized Eta Squared} is \eqn{SS_{effect} / (\delta SS_{effect} +
   \sum_{M} SS_{M} + \sum SS_{error})}, where the last sum runs over all error
@@ -204,25 +203,22 @@ repeated-measures designs, \eqn{MS_{cells}} estimates the variance due to
 subjects, subject-by-effect interactions, and error, which assumes one
 observation per subject in each cell of the design (aggregate trial-level
 data before fitting the model). Negative estimates are truncated at 0.
-\cr\cr
-(\strong{Generalized Epsilon Squared} is not implemented - no published formula exists).
-\cr\cr
+\item \strong{Generalized Epsilon Squared} is not implemented (no published formula
+exists).
+}
+
 Generalized indices equal other indices in some designs: when all factors are
 observed, or in one-way between-subjects designs, they equal the non-partial
 indices; in between-subjects designs without observed variables, they equal
 the partial indices (so \code{partial = TRUE} gives the same estimates).
-\cr\cr
+
 Generalized indices require sums of squares for all terms in the model. If
 these are not available, a warning is given and the non-generalized estimate
 is returned.
-\cr\cr
-The computation of generalized indices requires sums of squares for all terms in the model.
-If these are not available, a warning is given and the non-generalized estimate is returned.
-\cr\cr
+
 CIs are not supported for generalized indices (bounds are \code{NA}, with a
 warning) because they depend on variance components that the \emph{F} test does
 not capture.
-}
 }
 
 \subsection{Cohen's f}{
