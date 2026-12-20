@@ -25,10 +25,17 @@ options(knitr.kable.NA = "")
 
 set.seed(747)
 
+.can_load <- function(pkg) {
+  isTRUE(tryCatch(
+    requireNamespace(pkg, quietly = TRUE),
+    error = function(e) FALSE
+  ))
+}
+
 .eval_if_requireNamespace <- function(...) {
   pkgs <- c(...)
   knitr::opts_chunk$get("eval") &&
-    all(sapply(pkgs, requireNamespace, quietly = TRUE))
+    all(vapply(pkgs, .can_load, TRUE))
 }
 ```
 

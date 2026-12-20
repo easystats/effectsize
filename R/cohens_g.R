@@ -86,6 +86,7 @@ cohens_g <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
   P <- sum(pmax(a, b)) / (sum(a) + sum(b))
   g <- P - 0.5
+  se <- sqrt(P * (1 - P) / (sum(a) + sum(b)))
 
   out <- data.frame(Cohens_g = g)
 
@@ -115,6 +116,7 @@ cohens_g <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
   class(out) <- c("effectsize_table", "see_effectsize_table", class(out))
   attr(out, "ci") <- ci
+  attr(out, "SE") <- se
   attr(out, "ci_method") <- ci_method
   attr(out, "approximate") <- FALSE
   attr(out, "alternative") <- alternative

@@ -23,10 +23,17 @@ options(digits = 3)
 
 set.seed(7)
 
+.can_load <- function(pkg) {
+  isTRUE(tryCatch(
+    requireNamespace(pkg, quietly = TRUE),
+    error = function(e) FALSE
+  ))
+}
+
 .eval_if_requireNamespace <- function(...) {
   pkgs <- c(...)
   knitr::opts_chunk$get("eval") &&
-    all(vapply(pkgs, requireNamespace, TRUE, quietly = TRUE))
+    all(vapply(pkgs, .can_load, TRUE))
 }
 ```
 
