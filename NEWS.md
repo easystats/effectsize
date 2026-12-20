@@ -1,4 +1,4 @@
-# effectsize (dev)
+# effectsize (development version)
 
 ## New features
 
