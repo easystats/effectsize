@@ -79,37 +79,42 @@
 #' that values are comparable across between-subjects and repeated-measures
 #' designs. Let \eqn{M} be the set of effects that involve an observed
 #' variable, and let \eqn{\delta = 0} if the effect involves an observed
-#' variable and 1 otherwise. Generalized Eta Squared is
-#' \eqn{SS_{effect} / (\delta SS_{effect} + \sum_{M} SS_{M} + \sum
-#' SS_{error})}, where the last sum runs over all error terms (the residuals,
-#' or the subject and subject-by-effect terms of repeated-measures designs).
+#' variable and 1 otherwise.
 #' \cr\cr
-#' Generalized Omega Squared (Olejnik & Algina, 2003, Equation 7) is
-#' \eqn{SS^*_{effect} / (\delta SS^*_{effect} + \sum_{M} SS^*_{M} + N
-#' MS_{cells})}, where \eqn{SS^*_{x} = SS_{x} - df_{x} MS_{error(x)}},
-#' \eqn{MS_{error(x)}} is the mean square of the error term used to test
-#' \eqn{x}, \eqn{N} is the number of observations, and \eqn{MS_{cells}} is the
-#' pooled mean square of all error terms (their summed sums of squares divided
-#' by their summed degrees of freedom). In between-subjects designs, both
-#' \eqn{MS_{error(x)}} and \eqn{MS_{cells}} are the residual mean square. In
-#' repeated-measures designs, \eqn{MS_{cells}} estimates the variance due to
-#' subjects, subject-by-effect interactions, and error, which assumes one
-#' observation per subject in each cell of the design (aggregate trial-level
-#' data before fitting the model). Negative estimates are truncated at 0. When
-#' all factors are observed, generalized Omega Squared equals (non-partial)
-#' Omega Squared. For ANOVA tables without sums of squares, a warning is given
-#' and the non-generalized estimate is returned.
+#' - **Generalized Eta Squared** is \eqn{SS_{effect} / (\delta SS_{effect} +
+#'   \sum_{M} SS_{M} + \sum SS_{error})}, where the last sum runs over all error
+#'   terms (the residuals, or the subject and subject-by-effect terms of
+#'   repeated-measures designs).
+#' - **Generalized Omega Squared** (Olejnik & Algina, 2003, Equation 7) is
+#'   \eqn{SS^*_{effect} / (\delta SS^*_{effect} + \sum_{M} SS^*_{M} + N
+#'   MS_{cells})}, where \eqn{SS^*_{x} = SS_{x} - df_{x} MS_{error(x)}},
+#'   \eqn{MS_{error(x)}} is the mean square of the error term used to test
+#'   \eqn{x}, \eqn{N} is the number of observations, and \eqn{MS_{cells}} is the
+#'   pooled mean square of all error terms (their summed sums of squares divided
+#'   by their summed degrees of freedom). In between-subjects designs, both
+#'   \eqn{MS_{error(x)}} and \eqn{MS_{cells}} are the residual mean square. In
+#'   repeated-measures designs, \eqn{MS_{cells}} estimates the variance due to
+#'   subjects, subject-by-effect interactions, and error, which assumes one
+#'   observation per subject in each cell of the design (aggregate trial-level
+#'   data before fitting the model). Negative estimates are truncated at 0.
 #' \cr\cr
-#' CIs are computed by inverting the non-central *F* distribution of the
-#' effect's *F* test. Its noncentrality parameter determines the partial
-#' indices. The denominators of generalized indices also contain the variance
-#' of observed factors and of subjects, which this parameter does not
-#' determine. Therefore, CI bounds are `NA` for generalized indices (with a
-#' warning). In one-way between-subjects designs, the generalized index equals
-#' the non-partial index, which is returned with its CI. In between-subjects
-#' designs without observed variables, generalized indices equal partial
-#' indices, so `partial = TRUE` gives the same estimates with CIs. Generalized
-#' Epsilon Squared is not implemented, because no published formula exists.
+#' (**Generalized Epsilon Squared** is not implemented - no published formula exists).
+#' \cr\cr
+#' Generalized indices equal other indices in some designs: when all factors are
+#' observed, or in one-way between-subjects designs, they equal the non-partial
+#' indices; in between-subjects designs without observed variables, they equal
+#' the partial indices (so `partial = TRUE` gives the same estimates).
+#' \cr\cr
+#' Generalized indices require sums of squares for all terms in the model. If
+#' these are not available, a warning is given and the non-generalized estimate
+#' is returned.
+#' \cr\cr
+#' The computation of generalized indices requires sums of squares for all terms in the model.
+#' If these are not available, a warning is given and the non-generalized estimate is returned.
+#' \cr\cr
+#' CIs are not supported for generalized indices (bounds are `NA`, with a
+#' warning) because they depend on variance components that the *F* test does
+#' not capture.
 #'
 #' ## Cohen's f
 #' Cohen's f can take on values between zero, when the population means are all
@@ -359,12 +364,10 @@ epsilon_squared <- function(
 #' @param method What effect size should be used as the basis for Cohen's *f*?
 #' @param model2 Optional second model for Cohen's f (/squared). If specified,
 #'   returns the effect size for R-squared-change between the two models.
-#' @export
-cohens_f <- function(
+cohens_f_squared <- function(
   model,
   partial = TRUE,
   generalized = FALSE,
-  squared = FALSE,
   method = c("eta", "omega", "epsilon"),
   model2 = NULL,
   ci = 0.95,
@@ -372,12 +375,17 @@ cohens_f <- function(
   verbose = TRUE,
   ...
 ) {
+  .Deprecated_arg(
+    match.call(),
+    old = "squared",
+    msg = "Use `cohens_f()` instead."
+  )
+
   alternative <- .match.alt(alternative, FALSE)
   if (!is.null(model2)) {
     return(.cohens_f_delta(
       model,
       model2,
-      squared = squared,
       ci = ci,
       alternative = alternative,
       verbose = verbose
@@ -403,25 +411,15 @@ cohens_f <- function(
   )
 
   es_name <- get_effectsize_name(colnames(res))
-  res[[es_name]] <- res[[es_name]] / (1 - res[[es_name]])
-  if (grepl("_partial", es_name, fixed = TRUE)) {
-    colnames(res)[colnames(res) == es_name] <- "Cohens_f2_partial"
-  } else {
-    colnames(res)[colnames(res) == es_name] <- "Cohens_f2"
-  }
+  i <- intersect(colnames(res), c(es_name, "CI_low", "CI_high"))
+  res[i] <- lapply(res[i], eta2_to_f2)
 
-  if ("CI_low" %in% colnames(res)) {
-    res$CI_low <- res$CI_low / (1 - res$CI_low)
-    res$CI_high <- res$CI_high / (1 - res$CI_high)
-  }
-
-  if (!squared) {
-    i <- colnames(res) %in%
-      c("Cohens_f2", "Cohens_f2_partial", "CI_low", "CI_high")
-    res[i] <- sqrt(res[i])
-    colnames(res)[colnames(res) %in% c("Cohens_f2", "Cohens_f2_partial")] <-
-      if ("Cohens_f2" %in% colnames(res)) "Cohens_f" else "Cohens_f_partial"
-  }
+  colnames(res)[colnames(res) == es_name] <- gsub(
+    method,
+    "Cohens_f2",
+    es_name,
+    ignore.case = TRUE
+  )
 
   if ("CI" %in% colnames(res)) {
     attr(res, "ci_method") <- list(method = "ncp", distribution = "F")
@@ -444,11 +442,11 @@ cohens_f <- function(
 
 #' @rdname eta_squared
 #' @export
-cohens_f_squared <- function(
+#' @export
+cohens_f <- function(
   model,
   partial = TRUE,
   generalized = FALSE,
-  squared = TRUE,
   method = c("eta", "omega", "epsilon"),
   model2 = NULL,
   ci = 0.95,
@@ -456,18 +454,28 @@ cohens_f_squared <- function(
   verbose = TRUE,
   ...
 ) {
-  cohens_f(
-    model,
-    partial = partial,
-    generalized = generalized,
-    squared = squared,
-    method = method,
-    model2 = model2,
-    ci = ci,
-    alternative = alternative,
-    verbose = verbose,
-    ...
+  cl <- match.call()
+  .Deprecated_arg(
+    cl,
+    old = "squared",
+    msg = "Use `cohens_f_squared()` instead."
   )
+  cl$squared <- NULL
+
+  cl[[1]] <- quote(cohens_f_squared)
+  out <- eval.parent(cl)
+
+  colnames(out) <- gsub(
+    "Cohens_f2",
+    "Cohens_f",
+    colnames(out),
+    ignore.case = TRUE
+  )
+
+  es_name <- get_effectsize_name(colnames(out))
+  i <- intersect(colnames(out), c(es_name, "CI_low", "CI_high"))
+  out[i] <- lapply(out[i], sqrt)
+  out
 }
 
 
@@ -475,7 +483,6 @@ cohens_f_squared <- function(
 .cohens_f_delta <- function(
   model,
   model2,
-  squared = FALSE,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE
@@ -500,7 +507,6 @@ cohens_f_squared <- function(
     min(ANOVA["Res.Df"]),
     ci = ci,
     alternative = alternative,
-    squared = squared
   )
 
   R2d <- performance::r2(model)[[1]] - performance::r2(model2)[[1]]
@@ -678,14 +684,7 @@ cohens_f_squared <- function(
     colnames(out) %in%
       c(
         "Parameter",
-        "Eta2",
-        "Eta2_partial",
-        "Eta2_generalized",
-        "Omega2",
-        "Omega2_partial",
-        "Omega2_generalized",
-        "Epsilon2",
-        "Epsilon2_partial",
+        get_effectsize_name(colnames(out)),
         if (!is.null(ci)) c("CI", "CI_low", "CI_high")
       ),
     drop = FALSE
@@ -869,14 +868,7 @@ cohens_f_squared <- function(
       c(
         "Group",
         "Parameter",
-        "Eta2",
-        "Eta2_generalized",
-        "Eta2_partial",
-        "Omega2",
-        "Omega2_partial",
-        "Omega2_generalized",
-        "Epsilon2",
-        "Epsilon2_partial",
+        get_effectsize_name(colnames(out)),
         if (!is.null(ci)) c("CI", "CI_low", "CI_high")
       ),
     drop = FALSE
@@ -1201,16 +1193,17 @@ cohens_f_squared <- function(
 
 #' @keywords internal
 .warn_generalized_ci <- function(out, verbose = TRUE) {
-  generalized <- attr(out, "generalized", exact = TRUE)
-  if (
-    isTRUE(verbose) &&
+  if (isTRUE(verbose)) {
+    generalized <- attr(out, "generalized", exact = TRUE)
+    if (
       (isTRUE(generalized) || is.character(generalized)) &&
-      "CI" %in% colnames(out)
-  ) {
-    insight::format_warning(
-      "CIs are not available for generalized effect sizes; CI bounds are `NA`.",
-      "See the section 'Generalized Eta and Omega Squared' in `?eta_squared`."
-    )
+        "CI" %in% colnames(out)
+    ) {
+      insight::format_warning(
+        "CIs are not available for generalized effect sizes; CI bounds are `NA`.",
+        "See the section 'Generalized Eta and Omega Squared' in `?eta_squared`."
+      )
+    }
   }
   invisible()
 }
