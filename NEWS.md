@@ -2,7 +2,7 @@
 
 ## New features
 
-- `omega_squared()` gains a `generalized` argument for generalized Omega squared (Olejnik & Algina, 2003) in between-subjects and repeated-measures designs (`aov`, `lm`, `aovlist`, `afex_aov`, and ANOVA tables with sums of squares) (#42).
+- `omega_squared()` gains a `generalized` argument for generalized Omega squared (Olejnik & Algina, 2003) (#42).
 - New functions for working with `rules`:
   - `transform()` method for rules (and lists of rules), allowing to applied transformed rules.
   - New `rules_list` class for lists of rules `c(rule1, rules2, ...)`.
@@ -15,7 +15,7 @@
 ## Breaking Changes
 
 - `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
-- Generalized indices (`eta_squared(generalized = )`, `omega_squared(generalized = )`) have `NA` CI bounds, with a warning. The non-central *F* distribution of an effect's *F* test does not determine generalized indices, so the previous CIs of generalized Eta squared did not have their nominal coverage. In one-way between-subjects designs, where generalized indices equal the non-generalized ones, the non-generalized index is returned with its CI (#42).
+- Generalized indices (`eta_squared(generalized = )`, `omega_squared(generalized = )`) do return `NA` CI bounds, with a warning; The non-central *F* distribution of an effect's *F* test does not determine generalized indices, so the previous CIs of generalized Eta squared did not have their nominal coverage (#42).
 
 ## Bug fixes
 
