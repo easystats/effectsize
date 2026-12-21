@@ -85,8 +85,7 @@ to be used in the estimation of a generalized Eta Squared or Omega Squared
 index is estimated assuming \emph{none} of the variables are observed (all are
 manipulated). (For \code{afex_aov} models, when \code{TRUE}, the observed variables
 are extracted automatically from the fitted model, if they were provided
-during fitting.) CIs are not available for generalized indices. See
-details.}
+during fitting.) See details for when CIs are available.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -216,9 +215,16 @@ Generalized indices require sums of squares for all terms in the model. If
 these are not available, a warning is given and the non-generalized estimate
 is returned.
 
-CIs are not supported for generalized indices (bounds are \code{NA}, with a
-warning) because they depend on variance components that the \emph{F} test does
-not capture.
+In between-subjects designs with one residual term, a generalized estimate
+uses the partial interval when no other model term involves an observed
+variable and the generalized and partial formulas coincide. For a stratified
+analysis, both conditions can hold for eta squared in a single stratum with a
+between-subjects error term. For omega squared in such a stratum, this also
+requires a single estimable effect. Other generalized estimates have \code{NA}
+bounds and give a warning because the \emph{F} test does not determine the
+additional variance components.
+Intervals for non-partial indices in designs with multiple factors use an
+approximation.
 }
 
 \subsection{Cohen's f}{

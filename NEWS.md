@@ -17,8 +17,7 @@
 
 ## Breaking Changes
 
-- `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
-- Generalized indices (`eta_squared(generalized = )`, `omega_squared(generalized = )`) do return `NA` CI bounds, with a warning; The non-central *F* distribution of an effect's *F* test does not determine generalized indices, so the previous CIs of generalized Eta squared did not have their nominal coverage (#42).
+- Generalized eta squared and omega squared use partial confidence intervals where the formulas coincide. Other generalized estimates return `NA` bounds and warn (#42).
 - `cohens_w()`, `pearsons_c()`, `fei()`, `chisq_to_cohens_w()`, `chisq_to_pearsons_c()` and `chisq_to_fei()` now adjust for small-sample bias by default. Set `adjust = FALSE` to retain the unadjusted values and column names (#588).
 - `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
 

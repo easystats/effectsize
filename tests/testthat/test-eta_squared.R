@@ -1063,6 +1063,7 @@ test_that("generalized omega | repeated measures (Olejnik & Algina, 2003)", {
     SSv_p / (SS_p + Ns * MS_SA + (Ns - 1) * (K - 1) * MS_BSA),
     tolerance = 1e-10
   )
+  expect_true(all(is.na(c(g4$CI_low, g4$CI_high))))
 
   # all observed equals (non-partial) Omega squared
   m3 <- aov(
@@ -1111,6 +1112,92 @@ test_that("generalized omega | afex", {
     omega_squared(m, generalized = "group", verbose = FALSE)$Omega2_generalized,
     tolerance = 1e-10
   )
+})
+
+test_that("generalized effect sizes use partial CIs for equivalent terms", {
+  m <- aov(mpg ~ factor(am) * factor(cyl), data = mtcars)
+  additive <- aov(mpg ~ factor(am) + factor(cyl), data = mtcars)
+  estimators <- list(Eta2 = eta_squared, Omega2 = omega_squared)
+
+  for (name in names(estimators)) {
+    estimate <- estimators[[name]]
+    partial <- estimate(m, alternative = "two.sided", verbose = FALSE)
+    warnings <- testthat::capture_warnings(
+      estimate(m, generalized = TRUE, alternative = "two.sided")
+    )
+    expect_false(any(grepl("generalized", warnings, fixed = TRUE)))
+    generalized <- estimate(
+      m,
+      generalized = TRUE,
+      alternative = "two.sided",
+      verbose = FALSE
+    )
+
+    expect_equal(
+      generalized[[paste0(name, "_generalized")]],
+      partial[[paste0(name, "_partial")]],
+      tolerance = 1e-10
+    )
+    expect_equal(generalized$CI_low, partial$CI_low, tolerance = 1e-10)
+    expect_equal(generalized$CI_high, partial$CI_high, tolerance = 1e-10)
+    expect_identical(attr(generalized, "alternative"), "two.sided")
+
+    partial <- estimate(additive, alternative = "two.sided", verbose = FALSE)
+    warnings <- testthat::capture_warnings(
+      estimate(additive, generalized = "cyl", alternative = "two.sided")
+    )
+    expect_identical(sum(grepl("generalized", warnings, fixed = TRUE)), 1L)
+    generalized <- estimate(
+      additive,
+      generalized = "cyl",
+      alternative = "two.sided",
+      verbose = FALSE
+    )
+    expect_equal(
+      generalized[[paste0(name, "_generalized")]][2L],
+      partial[[paste0(name, "_partial")]][2L],
+      tolerance = 1e-10
+    )
+    expect_equal(generalized$CI_low, c(NA_real_, partial$CI_low[2L]), tolerance = 1e-10)
+    expect_equal(generalized$CI_high, c(NA_real_, partial$CI_high[2L]), tolerance = 1e-10)
+    expect_identical(attr(generalized, "alternative"), "two.sided")
+  }
+})
+
+test_that("generalized effect sizes use partial CIs in one between-subjects stratum", {
+  d <- transform(mtcars, cyl_f = factor(cyl), am_f = factor(am))
+  d$id <- factor(seq_len(nrow(d)))
+  one <- aov(mpg ~ cyl_f + Error(id), data = d)
+  additive <- aov(mpg ~ cyl_f + am_f + Error(id), data = d)
+
+  partial <- omega_squared(one, alternative = "two.sided", verbose = FALSE)
+  warnings <- testthat::capture_warnings(
+    omega_squared(one, generalized = "cyl_f", alternative = "two.sided")
+  )
+  expect_false(any(grepl("generalized", warnings, fixed = TRUE)))
+  generalized <- omega_squared(
+    one,
+    generalized = "cyl_f",
+    alternative = "two.sided",
+    verbose = FALSE
+  )
+  expect_equal(generalized$Omega2_generalized, partial$Omega2_partial, tolerance = 1e-10)
+  expect_equal(generalized$CI_low, partial$CI_low, tolerance = 1e-10)
+  expect_equal(generalized$CI_high, partial$CI_high, tolerance = 1e-10)
+
+  partial <- eta_squared(additive, alternative = "two.sided", verbose = FALSE)
+  generalized <- eta_squared(
+    additive,
+    generalized = TRUE,
+    alternative = "two.sided",
+    verbose = FALSE
+  )
+  expect_equal(generalized$Eta2_generalized, partial$Eta2_partial, tolerance = 1e-10)
+  expect_equal(generalized$CI_low, partial$CI_low, tolerance = 1e-10)
+  expect_equal(generalized$CI_high, partial$CI_high, tolerance = 1e-10)
+
+  generalized <- omega_squared(additive, generalized = TRUE, verbose = FALSE)
+  expect_true(all(is.na(c(generalized$CI_low, generalized$CI_high))))
 })
 
 test_that("generalized | CIs are NA with one warning", {

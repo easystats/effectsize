@@ -249,6 +249,7 @@
 
     # Set attributes ---
     attr(out, "generalized") <- saved_attr$generalized
+    attr(out, "generalized_ci_incomplete") <- saved_attr$generalized_ci_incomplete
     attr(out, "ci") <- saved_attr$ci
     attr(out, "alternative") <- saved_attr$alternative
     attr(out, "anova_type") <- attr(model, "anova_type")
@@ -349,6 +350,7 @@
   out$Response <- as.character(out$Response)
 
   attr(out, "generalized") <- saved_attr[["generalized"]]
+  attr(out, "generalized_ci_incomplete") <- saved_attr[["generalized_ci_incomplete"]]
   attr(out, "ci") <- saved_attr[["ci"]]
   attr(out, "anova_type") <- anova_type
   attr(out, "approximate") <- FALSE
