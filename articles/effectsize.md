@@ -217,16 +217,18 @@ partial version (\eta^2_p), as well as the generalized \eta^2_G (Cohen
 `` #>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or ``\
 `` #>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in ``\
 `` #>   `?eta_squared`. ``\
+`` #> Warning: CIs for generalized effect sizes have `NA` bounds where the partial ``\
+`#>   interval does not apply.`\
+`` #>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`. ``\
 `#> # Effect Size for ANOVA (Type I)`\
 `#> `\
-`#> Group      | Parameter | η² (generalized) |       95% CI`\
-`#> --------------------------------------------------------`\
-`#> Chick      |      Diet |             0.04 | [0.00, 1.00]`\
-`#> Chick:Time |      Time |             0.74 | [0.71, 1.00]`\
-`#> Chick:Time | Diet:Time |             0.03 | [0.00, 1.00]`\
+`#> Group      | Parameter | η² (generalized) | 95% CI`\
+`#> --------------------------------------------------`\
+`#> Chick      |      Diet |             0.04 |       `\
+`#> Chick:Time |      Time |             0.74 |       `\
+`#> Chick:Time | Diet:Time |             0.03 |       `\
 `#> `\
-`#> - Observed variables: Time`\
-`#> - One-sided CIs: upper bound fixed at [1.00].`
+`#> - Observed variables: Time`
 
 **effectsize** also offers \epsilon^2_p
 ([`epsilon_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md))

@@ -344,14 +344,13 @@ their variance would be present in such a design).
 
     > # Effect Size for ANOVA (Type III)
     > 
-    > Parameter        | η² (generalized) |       95% CI
-    > --------------------------------------------------
-    > treatment        |             0.21 | [0.08, 1.00]
-    > gender           |             0.10 | [0.02, 1.00]
-    > treatment:gender |             0.18 | [0.06, 1.00]
+    > Parameter        | η² (generalized) | 95% CI
+    > --------------------------------------------
+    > treatment        |             0.21 |       
+    > gender           |             0.10 |       
+    > treatment:gender |             0.18 |       
     > 
     > - Observed variables: gender
-    > - One-sided CIs: upper bound fixed at [1.00].
 
 \eta^2_G is useful in repeated-measures designs, as it can estimate what
 a *within-subject* effect size would have been had that predictor been
@@ -493,7 +492,21 @@ before using it to estimate explained variance measures.
 Let’s fit our model:
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(`[`"rstanarm"`](https://mc-stan.org/rstanarm/)`, character.only ``=`` ``TRUE``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`"rstanarm"`](https://mc-stan.org/rstanarm/)`, character.only ``=`` ``TRUE``)`
+
+    > Loading required package: Rcpp
+
+    > This is rstanarm version 2.32.2
+
+    > - See https://mc-stan.org/rstanarm/articles/priors for changes to default priors!
+
+    > - Default priors may change, so it's safest to specify priors, even if equivalent to the defaults.
+
+    > - For execution on a local, multicore CPU with excess RAM we recommend calling
+
+    >   options(mc.cores = parallel::detectCores())
+
+\
 `m_bayes`` ``<-`` ``stan_glm``(`\
 `  ``value`` ``~`` ``gender`` ``+`` ``phase`` ``+`` ``treatment``,`\
 `  data ``=`` ``obk.long``,`\
@@ -516,11 +529,28 @@ and *SS*-type:
 `  verbose ``=`` ``FALSE`\
 `)`\
 \
-[`head`](https://rdrr.io/r/utils/head.html)`(``pes_posterior``)`\
+[`head`](https://rdrr.io/r/utils/head.html)`(``pes_posterior``)`
+
+    >   gender  phase treatment
+    > 1  0.194 0.1694     0.065
+    > 2  0.260 0.0268     0.248
+    > 3  0.004 0.0161     0.186
+    > 4  0.149 0.1023     0.392
+    > 5  0.014 0.1156     0.406
+    > 6  0.025 0.0097     0.364
+
 \
 `bayestestR``::`[`describe_posterior`](https://easystats.github.io/bayestestR/reference/describe_posterior.html)`(``pes_posterior``,`\
 `  rope_range ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0.1``)``, test ``=`` ``"rope"`\
 `)`
+
+    > Summary of Posterior Distribution
+    > 
+    > Parameter | Median |       95% CI |         ROPE | % in ROPE
+    > ------------------------------------------------------------
+    > gender    |   0.07 | [0.00, 0.27] | [0.00, 0.10] |    64.56%
+    > phase     |   0.05 | [0.00, 0.20] | [0.00, 0.10] |    83.54%
+    > treatment |   0.26 | [0.04, 0.47] | [0.00, 0.10] |     7.17%
 
 Compare to:
 
@@ -528,6 +558,16 @@ Compare to:
 `m_ML`` ``<-`` `[`lm`](https://rdrr.io/r/stats/lm.html)`(``value`` ``~`` ``gender`` ``+`` ``phase`` ``+`` ``treatment``, data ``=`` ``obk.long``)`\
 \
 [`eta_squared`](https://easystats.github.io/effectsize/reference/eta_squared.md)`(``car``::`[`Anova`](https://rdrr.io/pkg/car/man/Anova.html)`(``m_ML``, type ``=`` ``3``)``)`
+
+    > # Effect Size for ANOVA (Type III)
+    > 
+    > Parameter | η² (partial) |       95% CI
+    > ---------------------------------------
+    > gender    |         0.07 | [0.01, 1.00]
+    > phase     |         0.01 | [0.00, 1.00]
+    > treatment |         0.26 | [0.12, 1.00]
+    > 
+    > - One-sided CIs: upper bound fixed at [1.00].
 
 ## For Ordinal Outcomes
 

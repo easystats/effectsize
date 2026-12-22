@@ -118,6 +118,7 @@ details.</p>
 <span><span class="fu">omega_squared</span><span class="op">(</span></span>
 <span>  <span class="va">model</span>,</span>
 <span>  partial <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  generalized <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  alternative <span class="op">=</span> <span class="st">"greater"</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -133,11 +134,10 @@ details.</p>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">cohens_f</span><span class="op">(</span></span>
+<span><span class="fu">cohens_f_squared</span><span class="op">(</span></span>
 <span>  <span class="va">model</span>,</span>
 <span>  partial <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  generalized <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  squared <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eta"</span>, <span class="st">"omega"</span>, <span class="st">"epsilon"</span><span class="op">)</span>,</span>
 <span>  model2 <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
@@ -146,11 +146,10 @@ details.</p>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">cohens_f_squared</span><span class="op">(</span></span>
+<span><span class="fu">cohens_f</span><span class="op">(</span></span>
 <span>  <span class="va">model</span>,</span>
 <span>  partial <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  generalized <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  squared <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"eta"</span>, <span class="st">"omega"</span>, <span class="st">"epsilon"</span><span class="op">)</span>,</span>
 <span>  model2 <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci <span class="op">=</span> <span class="fl">0.95</span>,</span>
@@ -186,11 +185,12 @@ table can be extracted. See details.</p></dd>
 
 <dt id="arg-generalized">generalized<a class="anchor" aria-label="anchor" href="#arg-generalized"></a></dt>
 <dd><p>A character vector of observed (non-manipulated) variables
-to be used in the estimation of a generalized Eta Squared. Can also be
-<code>TRUE</code>, in which case generalized Eta Squared is estimated assuming <em>none</em>
-of the variables are observed (all are manipulated). (For <code>afex_aov</code>
-models, when <code>TRUE</code>, the observed variables are extracted automatically
-from the fitted model, if they were provided during fitting.</p></dd>
+to be used in the estimation of a generalized Eta Squared or Omega Squared
+(Olejnik &amp; Algina, 2003). Can also be <code>TRUE</code>, in which case the generalized
+index is estimated assuming <em>none</em> of the variables are observed (all are
+manipulated). (For <code>afex_aov</code> models, when <code>TRUE</code>, the observed variables
+are extracted automatically from the fitted model, if they were provided
+during fitting.) See details for when CIs are available.</p></dd>
 
 
 <dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
@@ -213,10 +213,6 @@ allowed (e.g., <code>"g"</code>, <code>"l"</code>, <code>"two"</code>...). See <
 <dd><p>Arguments passed to or from other methods.</p><ul><li><p>Can be <code>include_intercept = TRUE</code> to include the effect size for the intercept (when it is included in the ANOVA table).</p></li>
 <li><p>For Bayesian models, arguments passed to <code>ss_function</code>.</p></li>
 </ul></dd>
-
-
-<dt id="arg-squared">squared<a class="anchor" aria-label="anchor" href="#arg-squared"></a></dt>
-<dd><p>Return Cohen's <em>f</em> or Cohen's <em>f</em>-squared?</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
@@ -295,6 +291,50 @@ biased (Carroll &amp; Nordholm, 1975).</p>
 </div>
 
 <div class="section">
+<h3 id="generalized-eta-and-omega-squared">Generalized Eta and Omega Squared<a class="anchor" aria-label="anchor" href="#generalized-eta-and-omega-squared"></a></h3>
+
+
+<p>Generalized indices (Olejnik &amp; Algina, 2003) keep the variance of observed
+(measured, non-manipulated) factors and of subjects in the denominator, so
+that values are comparable across between-subjects and repeated-measures
+designs. Let \(M\) be the set of effects that involve an observed
+variable, and let \(\delta = 0\) if the effect involves an observed
+variable and 1 otherwise.</p><ul><li><p><strong>Generalized Eta Squared</strong> is \(SS_{effect} / (\delta SS_{effect} +
+  \sum_{M} SS_{M} + \sum SS_{error})\), where the last sum runs over all error
+terms (the residuals, or the subject and subject-by-effect terms of
+repeated-measures designs).</p></li>
+<li><p><strong>Generalized Omega Squared</strong> (Olejnik &amp; Algina, 2003, Equation 7) is
+\(SS^*_{effect} / (\delta SS^*_{effect} + \sum_{M} SS^*_{M} + N
+  MS_{cells})\), where \(SS^*_{x} = SS_{x} - df_{x} MS_{error(x)}\),
+\(MS_{error(x)}\) is the mean square of the error term used to test
+\(x\), \(N\) is the number of observations, and \(MS_{cells}\) is the
+pooled mean square of all error terms (their summed sums of squares divided
+by their summed degrees of freedom). In between-subjects designs, both
+\(MS_{error(x)}\) and \(MS_{cells}\) are the residual mean square. In
+repeated-measures designs, \(MS_{cells}\) estimates the variance due to
+subjects, subject-by-effect interactions, and error, which assumes one
+observation per subject in each cell of the design (aggregate trial-level
+data before fitting the model). Negative estimates are truncated at 0.</p></li>
+<li><p><strong>Generalized Epsilon Squared</strong> is not implemented (no published formula
+exists).</p></li>
+</ul><p>Generalized indices equal other indices in some designs: when all factors are
+observed, or in one-way between-subjects designs, they equal the non-partial
+indices; in between-subjects designs without observed variables, they equal
+the partial indices (so <code>partial = TRUE</code> gives the same estimates).</p>
+<p>Generalized indices require sums of squares for all terms in the model. If
+these are not available, a warning is given and the non-generalized estimate
+is returned.</p>
+<p>In between-subjects designs with one residual term, a generalized estimate
+uses the partial interval when no other model term involves an observed
+variable and the generalized and partial formulas coincide. For a stratified
+analysis, both conditions can hold for eta squared in a single stratum with a
+between-subjects error term. For omega squared in such a stratum, this also
+requires a single estimable effect. Other generalized estimates have <code>NA</code>
+bounds and give a warning because the <em>F</em> test does not determine the
+additional variance components.</p>
+</div>
+
+<div class="section">
 <h3 id="cohen-s-f">Cohen's f<a class="anchor" aria-label="anchor" href="#cohen-s-f"></a></h3>
 
 
@@ -323,6 +363,11 @@ effect size in the sample data). See <code><a href="https://mc-stan.org/rstantoo
 more info.</p>
 </div>
 
+    </div>
+    <div class="section level2">
+    <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
+    <p>Intervals for non-partial indices in designs with multiple factors use an
+approximation.</p>
     </div>
     <div class="section level2">
     <h2 id="confidence-compatibility-intervals-cis-">Confidence (Compatibility) Intervals (CIs)<a class="anchor" aria-label="anchor" href="#confidence-compatibility-intervals-cis-"></a></h2>
@@ -440,16 +485,18 @@ Psychological Methods, 9, 164-182.</p></li>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   `?eta_squared`.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>CIs for generalized effect sizes have `NA` bounds where the partial</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   interval does not apply.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Effect Size for ANOVA (Type I)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter  | Eta2 (generalized) |       95% CI</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> am_f       |               0.36 | [0.13, 1.00]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> cyl_f      |               0.63 | [0.42, 1.00]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> am_f:cyl_f |               0.04 | [0.00, 1.00]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter  | Eta2 (generalized) | 95% CI</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> am_f       |               0.36 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cyl_f      |               0.63 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> am_f:cyl_f |               0.04 |       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Observed variables: cyl_f</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>
 <span class="r-in"><span><span class="fu">omega_squared</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Effect sizes are based on Type I (sequential) sums of squares, which</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   depend on the order of the terms in the model.</span>
@@ -465,6 +512,24 @@ Psychological Methods, 9, 164-182.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> am_f:cyl_f |             0.02 | [0.00, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>
+<span class="r-in"><span><span class="fu">omega_squared</span><span class="op">(</span><span class="va">model</span>, generalized <span class="op">=</span> <span class="st">"cyl_f"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Effect sizes are based on Type I (sequential) sums of squares, which</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   depend on the order of the terms in the model.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   `?eta_squared`.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>CIs for generalized effect sizes have `NA` bounds where the partial</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   interval does not apply.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Effect Size for ANOVA (Type I)</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter  | Omega2 (generalized) | 95% CI</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> am_f       |                 0.35 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> cyl_f      |                 0.59 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> am_f:cyl_f |             9.53e-03 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Observed variables: cyl_f</span></span>
 <span class="r-in"><span><span class="fu">epsilon_squared</span><span class="op">(</span><span class="va">model</span><span class="op">)</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Effect sizes are based on Type I (sequential) sums of squares, which</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   depend on the order of the terms in the model.</span>
@@ -579,20 +644,22 @@ Psychological Methods, 9, 164-182.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>
 <span class="r-in"><span><span class="fu">eta_squared</span><span class="op">(</span><span class="va">model</span>, generalized <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="co"># observed vars are pulled from the afex model.</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>CIs for generalized effect sizes have `NA` bounds where the partial</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   interval does not apply.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Effect Size for ANOVA (Type III)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter         | Eta2 (generalized) |       95% CI</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gender            |               0.03 | [0.00, 1.00]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> phase             |               0.15 | [0.00, 1.00]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gender:phase      |           3.53e-34 | [0.00, 1.00]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> hour              |               0.10 | [0.00, 1.00]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gender:hour       |           2.36e-03 | [0.00, 1.00]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> phase:hour        |               0.01 | [0.00, 1.00]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> gender:phase:hour |           6.54e-03 | [0.00, 1.00]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Parameter         | Eta2 (generalized) | 95% CI</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -----------------------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gender            |               0.03 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phase             |               0.15 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gender:phase      |           3.53e-34 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> hour              |               0.10 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gender:hour       |           2.36e-03 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phase:hour        |               0.01 |       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> gender:phase:hour |           6.54e-03 |       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Observed variables: gender</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="cn">FALSE</span><span class="op">)</span> <span class="op">{</span> <span class="co"># require("lmerTest") &amp;&amp; require("lme4") &amp;&amp; FALSE</span></span></span>
 <span class="r-in"><span><span class="co">## Approx. effect sizes for mixed models</span></span></span>
 <span class="r-in"><span><span class="co">## -------------------------------------</span></span></span>

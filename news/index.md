@@ -4,6 +4,10 @@
 
 ### New features
 
+- [`omega_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
+  gains a `generalized` argument for generalized Omega squared (Olejnik
+  & Algina, 2003)
+  ([\#42](https://github.com/easystats/effectsize/issues/42)).
 - Several effectsizes now store the standard error of the effect size in
   the `"SE"` attribute, extractable with
   [`parameters::standard_error()`](https://easystats.github.io/parameters/reference/standard_error.html)
@@ -46,6 +50,10 @@
 
 ### Breaking Changes
 
+- Generalized eta squared and omega squared use partial confidence
+  intervals where the formulas coincide. Other generalized estimates
+  return `NA` bounds and warn
+  ([\#42](https://github.com/easystats/effectsize/issues/42)).
 - [`cohens_w()`](https://easystats.github.io/effectsize/reference/phi.md),
   [`pearsons_c()`](https://easystats.github.io/effectsize/reference/phi.md),
   [`fei()`](https://easystats.github.io/effectsize/reference/phi.md),
@@ -62,6 +70,9 @@
 
 ### Bug fixes
 
+- ANOVA effect sizes of multivariate (`maov`, `mlm`) models keep the
+  `ci`, `alternative` and `generalized` attributes, so their printed
+  footers are complete.
 - Common language effect sizes now use consistent classes for plotting
   with `see`
   ([\#709](https://github.com/easystats/effectsize/issues/709)).

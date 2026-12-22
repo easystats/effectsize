@@ -26,6 +26,7 @@ eta_squared(
 omega_squared(
   model,
   partial = TRUE,
+  generalized = FALSE,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
@@ -41,11 +42,10 @@ epsilon_squared(
   ...
 )
 
-cohens_f(
+cohens_f_squared(
   model,
   partial = TRUE,
   generalized = FALSE,
-  squared = FALSE,
   method = c("eta", "omega", "epsilon"),
   model2 = NULL,
   ci = 0.95,
@@ -54,11 +54,10 @@ cohens_f(
   ...
 )
 
-cohens_f_squared(
+cohens_f(
   model,
   partial = TRUE,
   generalized = FALSE,
-  squared = TRUE,
   method = c("eta", "omega", "epsilon"),
   model2 = NULL,
   ci = 0.95,
@@ -94,11 +93,13 @@ eta_squared_posterior(
 - generalized:
 
   A character vector of observed (non-manipulated) variables to be used
-  in the estimation of a generalized Eta Squared. Can also be `TRUE`, in
-  which case generalized Eta Squared is estimated assuming *none* of the
-  variables are observed (all are manipulated). (For `afex_aov` models,
-  when `TRUE`, the observed variables are extracted automatically from
-  the fitted model, if they were provided during fitting.
+  in the estimation of a generalized Eta Squared or Omega Squared
+  (Olejnik & Algina, 2003). Can also be `TRUE`, in which case the
+  generalized index is estimated assuming *none* of the variables are
+  observed (all are manipulated). (For `afex_aov` models, when `TRUE`,
+  the observed variables are extracted automatically from the fitted
+  model, if they were provided during fitting.) See details for when CIs
+  are available.
 
 - ci:
 
@@ -124,10 +125,6 @@ eta_squared_posterior(
     intercept (when it is included in the ANOVA table).
 
   - For Bayesian models, arguments passed to `ss_function`.
-
-- squared:
-
-  Return Cohen's *f* or Cohen's *f*-squared?
 
 - method:
 
@@ -207,6 +204,57 @@ Though Omega is the more popular choice (Albers and Lakens, 2018),
 Epsilon is analogous to adjusted R2 (Allen, 2017, p. 382), and has been
 found to be less biased (Carroll & Nordholm, 1975).
 
+### Generalized Eta and Omega Squared
+
+Generalized indices (Olejnik & Algina, 2003) keep the variance of
+observed (measured, non-manipulated) factors and of subjects in the
+denominator, so that values are comparable across between-subjects and
+repeated-measures designs. Let \\(M\\) be the set of effects that
+involve an observed variable, and let \\(\delta = 0\\) if the effect
+involves an observed variable and 1 otherwise.
+
+- **Generalized Eta Squared** is \\(SS\_{effect} / (\delta
+  SS\_{effect} + \sum\_{M} SS\_{M} + \sum SS\_{error})\\), where the
+  last sum runs over all error terms (the residuals, or the subject and
+  subject-by-effect terms of repeated-measures designs).
+
+- **Generalized Omega Squared** (Olejnik & Algina, 2003, Equation 7) is
+  \\(SS^\*\_{effect} / (\delta SS^\*\_{effect} + \sum\_{M} SS^\*\_{M} +
+  N MS\_{cells})\\), where \\(SS^\*\_{x} = SS\_{x} - df\_{x}
+  MS\_{error(x)}\\), \\(MS\_{error(x)}\\) is the mean square of the
+  error term used to test \\(x\\), \\(N\\) is the number of
+  observations, and \\(MS\_{cells}\\) is the pooled mean square of all
+  error terms (their summed sums of squares divided by their summed
+  degrees of freedom). In between-subjects designs, both
+  \\(MS\_{error(x)}\\) and \\(MS\_{cells}\\) are the residual mean
+  square. In repeated-measures designs, \\(MS\_{cells}\\) estimates the
+  variance due to subjects, subject-by-effect interactions, and error,
+  which assumes one observation per subject in each cell of the design
+  (aggregate trial-level data before fitting the model). Negative
+  estimates are truncated at 0.
+
+- **Generalized Epsilon Squared** is not implemented (no published
+  formula exists).
+
+Generalized indices equal other indices in some designs: when all
+factors are observed, or in one-way between-subjects designs, they equal
+the non-partial indices; in between-subjects designs without observed
+variables, they equal the partial indices (so `partial = TRUE` gives the
+same estimates).
+
+Generalized indices require sums of squares for all terms in the model.
+If these are not available, a warning is given and the non-generalized
+estimate is returned.
+
+In between-subjects designs with one residual term, a generalized
+estimate uses the partial interval when no other model term involves an
+observed variable and the generalized and partial formulas coincide. For
+a stratified analysis, both conditions can hold for eta squared in a
+single stratum with a between-subjects error term. For omega squared in
+such a stratum, this also requires a single estimable effect. Other
+generalized estimates have `NA` bounds and give a warning because the
+*F* test does not determine the additional variance components.
+
 ### Cohen's f
 
 Cohen's f can take on values between zero, when the population means are
@@ -231,6 +279,11 @@ the population level effect size as implied by the posterior model (and
 not the effect size in the sample data). See
 [`rstantools::posterior_predict()`](https://mc-stan.org/rstantools/reference/posterior_predict.html)
 for more info.
+
+## Note
+
+Intervals for non-partial indices in designs with multiple factors use
+an approximation.
 
 ## Confidence (Compatibility) Intervals (CIs)
 
@@ -357,16 +410,18 @@ eta_squared(model, generalized = "cyl_f")
 #>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
 #>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
 #>   `?eta_squared`.
+#> Warning: CIs for generalized effect sizes have `NA` bounds where the partial
+#>   interval does not apply.
+#>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
-#> Parameter  | Eta2 (generalized) |       95% CI
-#> ----------------------------------------------
-#> am_f       |               0.36 | [0.13, 1.00]
-#> cyl_f      |               0.63 | [0.42, 1.00]
-#> am_f:cyl_f |               0.04 | [0.00, 1.00]
+#> Parameter  | Eta2 (generalized) | 95% CI
+#> ----------------------------------------
+#> am_f       |               0.36 |       
+#> cyl_f      |               0.63 |       
+#> am_f:cyl_f |               0.04 |       
 #> 
 #> - Observed variables: cyl_f
-#> - One-sided CIs: upper bound fixed at [1.00].
 omega_squared(model)
 #> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
 #>   depend on the order of the terms in the model.
@@ -382,6 +437,24 @@ omega_squared(model)
 #> am_f:cyl_f |             0.02 | [0.00, 1.00]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
+omega_squared(model, generalized = "cyl_f")
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
+#> Warning: CIs for generalized effect sizes have `NA` bounds where the partial
+#>   interval does not apply.
+#>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.
+#> # Effect Size for ANOVA (Type I)
+#> 
+#> Parameter  | Omega2 (generalized) | 95% CI
+#> ------------------------------------------
+#> am_f       |                 0.35 |       
+#> cyl_f      |                 0.59 |       
+#> am_f:cyl_f |             9.53e-03 |       
+#> 
+#> - Observed variables: cyl_f
 epsilon_squared(model)
 #> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
 #>   depend on the order of the terms in the model.
@@ -496,20 +569,22 @@ omega_squared(model)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 eta_squared(model, generalized = TRUE) # observed vars are pulled from the afex model.
+#> Warning: CIs for generalized effect sizes have `NA` bounds where the partial
+#>   interval does not apply.
+#>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.
 #> # Effect Size for ANOVA (Type III)
 #> 
-#> Parameter         | Eta2 (generalized) |       95% CI
-#> -----------------------------------------------------
-#> gender            |               0.03 | [0.00, 1.00]
-#> phase             |               0.15 | [0.00, 1.00]
-#> gender:phase      |           3.53e-34 | [0.00, 1.00]
-#> hour              |               0.10 | [0.00, 1.00]
-#> gender:hour       |           2.36e-03 | [0.00, 1.00]
-#> phase:hour        |               0.01 | [0.00, 1.00]
-#> gender:phase:hour |           6.54e-03 | [0.00, 1.00]
+#> Parameter         | Eta2 (generalized) | 95% CI
+#> -----------------------------------------------
+#> gender            |               0.03 |       
+#> phase             |               0.15 |       
+#> gender:phase      |           3.53e-34 |       
+#> hour              |               0.10 |       
+#> gender:hour       |           2.36e-03 |       
+#> phase:hour        |               0.01 |       
+#> gender:phase:hour |           6.54e-03 |       
 #> 
 #> - Observed variables: gender
-#> - One-sided CIs: upper bound fixed at [1.00].
 if (FALSE) { # require("lmerTest") && require("lme4") && FALSE
 ## Approx. effect sizes for mixed models
 ## -------------------------------------

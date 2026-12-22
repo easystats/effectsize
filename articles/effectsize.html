@@ -335,16 +335,18 @@ generalized <span class="math inline">\eta^2_G</span> <span class="citation">(Co
 <span><span class="co">#&gt;   Consider Type II or III sums of squares, e.g., with `car::Anova()` or</span></span>
 <span><span class="co">#&gt;   `afex::aov_car()`. See the section 'Type of Sums of Squares' in</span></span>
 <span><span class="co">#&gt;   `?eta_squared`.</span></span>
+<span><span class="co">#&gt; Warning: CIs for generalized effect sizes have `NA` bounds where the partial</span></span>
+<span><span class="co">#&gt;   interval does not apply.</span></span>
+<span><span class="co">#&gt;   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.</span></span>
 <span><span class="co">#&gt; # Effect Size for ANOVA (Type I)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Group      | Parameter | η² (generalized) |       95% CI</span></span>
-<span><span class="co">#&gt; --------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Chick      |      Diet |             0.04 | [0.00, 1.00]</span></span>
-<span><span class="co">#&gt; Chick:Time |      Time |             0.74 | [0.71, 1.00]</span></span>
-<span><span class="co">#&gt; Chick:Time | Diet:Time |             0.03 | [0.00, 1.00]</span></span>
+<span><span class="co">#&gt; Group      | Parameter | η² (generalized) | 95% CI</span></span>
+<span><span class="co">#&gt; --------------------------------------------------</span></span>
+<span><span class="co">#&gt; Chick      |      Diet |             0.04 |       </span></span>
+<span><span class="co">#&gt; Chick:Time |      Time |             0.74 |       </span></span>
+<span><span class="co">#&gt; Chick:Time | Diet:Time |             0.03 |       </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; - Observed variables: Time</span></span>
-<span><span class="co">#&gt; - One-sided CIs: upper bound fixed at [1.00].</span></span></code></pre></div>
+<span><span class="co">#&gt; - Observed variables: Time</span></span></code></pre></div>
 <p><strong>effectsize</strong> also offers <span class="math inline">\epsilon^2_p</span> (<code><a href="../reference/eta_squared.html">epsilon_squared()</a></code>)
 and <span class="math inline">\omega^2_p</span>
 (<code><a href="../reference/eta_squared.html">omega_squared()</a></code>), which are less biased estimates of the
