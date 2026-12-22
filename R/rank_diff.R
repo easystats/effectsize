@@ -37,53 +37,34 @@
 #' than *all* the values of the first sample).
 #' \cr\cr
 #' Cliff's *delta* is an alias to the rank-biserial correlation in the two sample case.
-#' \cr\cr
-#' For the one sample and paired samples cases, zero differences are discarded
-#' by default. With `zeros = "pratt"` they are retained in the ranking and
-#' count toward the maximal rank sum (Pratt, 1959). See examples.
 #'
-#' # Ties
+#' # Ties and Zeros
+#'
 #' When tied values occur, they are each given the average of the ranks that
 #' would have been given had no ties occurred. This results in an effect size of
 #' reduced magnitude. A correction has been applied for Kendall's *W*.
 #'
+#' For the one sample and paired samples cases in [rank_biserial()], zero differences
+#' are discarded by default. With `zeros = "pratt"` they are retained in the ranking and
+#' count toward the maximal rank sum (Pratt, 1959). See examples.
+#'
 #' # Confidence (Compatibility) Intervals (CIs)
+#'
 #' Confidence intervals are computed on Fisher's *z* scale, `atanh(r)`, and back-transformed with `tanh()`.
 #'
-#' **Two independent samples.** The estimand is \eqn{r = 2p - 1}, where \eqn{p
-#' = P(X > Y) + 0.5 P(X = Y)} and `X` is the first sample. The variance of the
-#' estimate \eqn{\hat{p}} is the Brunner-Munzel placement variance,
-#' \eqn{\widehat{Var}(u)/n_1 + \widehat{Var}(v)/n_2}, where \eqn{u} and
-#' \eqn{v} are the placement values of the two samples (Brunner & Munzel,
-#' 2000; Neubert & Brunner, 2007). The interval uses the delta method for
-#' Fisher's *z* and a *t* quantile with the Brunner-Munzel (Satterthwaite)
-#' degrees of freedom. If the variance estimate is zero (complete separation
-#' of the samples, or all values tied), the score interval of Newcombe (2006,
-#' method 5) is returned.
+#' For **two independent samples**, the variance of the \eqn{\hat{p}} ([the
+#' probability of superiority][p_superiority()]) is the Brunner-Munzel placement
+#'  variance (Brunner & Munzel, 2000; Neubert & Brunner, 2007). The interval
+#' uses the delta method for Fisher's *z* and a *t* quantile with the
+#' Brunner-Munzel (Satterthwaite) degrees of freedom. If the variance estimate
+#' is zero (complete separation of the samples, or all values tied), the score
+#' interval of Newcombe (2006, method 5) is returned.
 #'
-#' **One sample and paired samples.** The differences \eqn{D} used for the CI
-#' are the differences used for the estimate: with `zeros = "drop"` the zero
-#' differences are removed, and with `zeros = "pratt"` they are kept and count
-#' in `n` (the signed rank sum with ranked zeros equals the signed count of all
-#' Walsh averages, so zeros enter the U-statistic with their zero sign). The
-#' estimand is \eqn{r = 2\theta - 1}, where \eqn{\theta = P(D_i + D_j > 0) +
-#' 0.5 P(D_i + D_j = 0)}, \eqn{i \ne j}, for these differences.
-#' The estimator sums over all Walsh averages, including \eqn{i = j}, and is
-#' therefore slightly biased towards `2 P(D > 0) - 1` in small samples. The
-#' variance is the jackknife variance of the U-statistic,
-#' \eqn{4 \widehat{Var}(h) (n - 1)^2 / (n (n - 2)^2)}, where \eqn{h_i} is the
-#' Hajek projection (the Hajek variance times \eqn{((n - 1) / (n - 2))^2};
-#' Hoeffding, 1948; Lee, 1990). The interval uses a *t* quantile with `n - 1`
-#' degrees of freedom. If the variance estimate is zero (or `n = 2`), a Wilson
-#' score interval for \eqn{\theta} is returned.
-#'
-#' These intervals replace the previous normal-approximation intervals, whose
-#' variance was computed under the null hypothesis and which undercovered
-#' (effectsize#500). In a simulation study (`WIP/rb_coverage/` in the package
-#' sources), the new intervals reach nominal coverage for most, but not all,
-#' conditions. Coverage can remain below nominal for very small samples, strongly
-#' unequal variances in unbalanced designs, and large effects with heavy tails or
-#' skew.
+#' For **one sample and paired samples**, the variance is the jackknife variance
+#' of the U-statistic (Hoeffding, 1948; Lee, 1990). The interval uses a *t*
+#' quantile with `n - 1` degrees of freedom. If the variance estimate is zero
+#' (or `n = 2`), a Wilson score interval is returned. The sample size `n` is
+#' respects `zeros = "drop"` or `zeros = "pratt"` (see above).
 #'
 #' The Common Language Effect Sizes that are transformations of the rank-biserial
 #' correlation (`p_superiority(parametric = FALSE)`, `vd_a()`, `wmw_odds()`, see
@@ -390,13 +371,24 @@ cliffs_delta <- function(
   z2 <- stats::qnorm(1 - (1 - ci.level) / 2)^2
   m <- (n1 + n2) / 2 - 1
   g <- function(th) {
-    v <- th * (1 - th) / (n1 * n2) * (1 + m * (1 - th) / (2 - th) + m * th / (1 + th))
+    v <- th *
+      (1 - th) /
+      (n1 * n2) *
+      (1 + m * (1 - th) / (2 - th) + m * th / (1 + th))
     (p - th)^2 - z2 * v
   }
   # g() is 0 at th = 0 and 1: keep the search intervals away from them.
   eps <- 1e-9
-  lo <- if (p <= 0) 0 else stats::uniroot(g, c(0, min(p, 1 - eps)), tol = 1e-12)$root
-  hi <- if (p >= 1) 1 else stats::uniroot(g, c(max(p, eps), 1), tol = 1e-12)$root
+  lo <- if (p <= 0) {
+    0
+  } else {
+    stats::uniroot(g, c(0, min(p, 1 - eps)), tol = 1e-12)$root
+  }
+  hi <- if (p >= 1) {
+    1
+  } else {
+    stats::uniroot(g, c(max(p, eps), 1), tol = 1e-12)$root
+  }
   2 * c(lo, hi) - 1
 }
 

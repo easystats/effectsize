@@ -94,54 +94,32 @@ dominance of the fist sample (\emph{all} values of the second sample are smaller
 than \emph{all} the values of the first sample).
 \cr\cr
 Cliff's \emph{delta} is an alias to the rank-biserial correlation in the two sample case.
-\cr\cr
-For the one sample and paired samples cases, zero differences are discarded
-by default. With \code{zeros = "pratt"} they are retained in the ranking and
-count toward the maximal rank sum (Pratt, 1959). See examples.
 }
-\section{Ties}{
+\section{Ties and Zeros}{
 When tied values occur, they are each given the average of the ranks that
 would have been given had no ties occurred. This results in an effect size of
 reduced magnitude. A correction has been applied for Kendall's \emph{W}.
+
+For the one sample and paired samples cases in \code{\link[=rank_biserial]{rank_biserial()}}, zero differences
+are discarded by default. With \code{zeros = "pratt"} they are retained in the ranking and
+count toward the maximal rank sum (Pratt, 1959). See examples.
 }
 
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Confidence intervals are computed on Fisher's \emph{z} scale, \code{atanh(r)}, and back-transformed with \code{tanh()}.
 
-\strong{Two independent samples.} The estimand is \eqn{r = 2p - 1}, where \eqn{p
-= P(X > Y) + 0.5 P(X = Y)} and \code{X} is the first sample. The variance of the
-estimate \eqn{\hat{p}} is the Brunner-Munzel placement variance,
-\eqn{\widehat{Var}(u)/n_1 + \widehat{Var}(v)/n_2}, where \eqn{u} and
-\eqn{v} are the placement values of the two samples (Brunner & Munzel,
-2000; Neubert & Brunner, 2007). The interval uses the delta method for
-Fisher's \emph{z} and a \emph{t} quantile with the Brunner-Munzel (Satterthwaite)
-degrees of freedom. If the variance estimate is zero (complete separation
-of the samples, or all values tied), the score interval of Newcombe (2006,
-method 5) is returned.
+For \strong{two independent samples}, the variance of the \eqn{\hat{p}} (\link[=p_superiority]{the probability of superiority}) is the Brunner-Munzel placement
+variance (Brunner & Munzel, 2000; Neubert & Brunner, 2007). The interval
+uses the delta method for Fisher's \emph{z} and a \emph{t} quantile with the
+Brunner-Munzel (Satterthwaite) degrees of freedom. If the variance estimate
+is zero (complete separation of the samples, or all values tied), the score
+interval of Newcombe (2006, method 5) is returned.
 
-\strong{One sample and paired samples.} The differences \eqn{D} used for the CI
-are the differences used for the estimate: with \code{zeros = "drop"} the zero
-differences are removed, and with \code{zeros = "pratt"} they are kept and count
-in \code{n} (the signed rank sum with ranked zeros equals the signed count of all
-Walsh averages, so zeros enter the U-statistic with their zero sign). The
-estimand is \eqn{r = 2\theta - 1}, where \eqn{\theta = P(D_i + D_j > 0) +
-0.5 P(D_i + D_j = 0)}, \eqn{i \ne j}, for these differences.
-The estimator sums over all Walsh averages, including \eqn{i = j}, and is
-therefore slightly biased towards \verb{2 P(D > 0) - 1} in small samples. The
-variance is the jackknife variance of the U-statistic,
-\eqn{4 \widehat{Var}(h) (n - 1)^2 / (n (n - 2)^2)}, where \eqn{h_i} is the
-Hajek projection (the Hajek variance times \eqn{((n - 1) / (n - 2))^2};
-Hoeffding, 1948; Lee, 1990). The interval uses a \emph{t} quantile with \code{n - 1}
-degrees of freedom. If the variance estimate is zero (or \code{n = 2}), a Wilson
-score interval for \eqn{\theta} is returned.
-
-These intervals replace the previous normal-approximation intervals, whose
-variance was computed under the null hypothesis and which undercovered
-(effectsize#500). In a simulation study (\verb{WIP/rb_coverage/} in the package
-sources), the new intervals reach nominal coverage for most, but not all,
-conditions. Coverage can remain below nominal for very small samples, strongly
-unequal variances in unbalanced designs, and large effects with heavy tails or
-skew.
+For \strong{one sample and paired samples}, the variance is the jackknife variance
+of the U-statistic (Hoeffding, 1948; Lee, 1990). The interval uses a \emph{t}
+quantile with \code{n - 1} degrees of freedom. If the variance estimate is zero
+(or \code{n = 2}), a Wilson score interval is returned. The sample size \code{n} is
+respects \code{zeros = "drop"} or \code{zeros = "pratt"} (see above).
 
 The Common Language Effect Sizes that are transformations of the rank-biserial
 correlation (\code{p_superiority(parametric = FALSE)}, \code{vd_a()}, \code{wmw_odds()}, see

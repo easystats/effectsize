@@ -130,10 +130,14 @@ effect size (Steiger, 2004).
 For additional details on estimation and troubleshooting, see \link{effectsize_CIs}.
 }
 
-\section{Ties}{
+\section{Ties and Zeros}{
 When tied values occur, they are each given the average of the ranks that
 would have been given had no ties occurred. This results in an effect size of
 reduced magnitude. A correction has been applied for Kendall's \emph{W}.
+
+For the one sample and paired samples cases in \code{\link[=rank_biserial]{rank_biserial()}}, zero differences
+are discarded by default. With \code{zeros = "pratt"} they are retained in the ranking and
+count toward the maximal rank sum (Pratt, 1959). See examples.
 }
 
 \section{CIs and Significance Tests}{
