@@ -38,63 +38,64 @@ test_that("aov", {
 
   # eta
   expect_equal(
-    eta_squared(fit, partial = FALSE)$Eta2,
+    eta_squared(fit, partial = FALSE, verbose = FALSE)$Eta2,
     c(0.618, 0.046, 0.000),
     tolerance = 0.01
   )
   expect_equal(
-    eta_squared(fit, partial = TRUE)$Eta2_partial,
+    eta_squared(fit, partial = TRUE, verbose = FALSE)$Eta2_partial,
     c(0.649, 0.121, 0.001),
     tolerance = 0.01
   )
 
   # omega
   expect_equal(
-    omega_squared(fit, partial = FALSE)$Omega2,
+    omega_squared(fit, partial = FALSE, verbose = FALSE)$Omega2,
     c(0.612, 0.043, 0),
     tolerance = 0.01
   )
   expect_equal(
-    omega_squared(fit, partial = TRUE)$Omega2_partial,
+    omega_squared(fit, partial = TRUE, verbose = FALSE)$Omega2_partial,
     c(0.638, 0.112, 0),
     tolerance = 0.01
   )
 
   # epsilon
   expect_equal(
-    epsilon_squared(fit, partial = FALSE)$Epsilon2,
+    epsilon_squared(fit, partial = FALSE, verbose = FALSE)$Epsilon2,
     c(0.614, 0.044, 0),
     tolerance = 0.001
   )
   expect_equal(
-    epsilon_squared(fit, partial = TRUE)$Epsilon2_partial,
+    epsilon_squared(fit, partial = TRUE, verbose = FALSE)$Epsilon2_partial,
     c(0.644, 0.115, 0),
     tolerance = 0.01
   )
 
   # Cohen's f/f2
   expect_equal(
-    cohens_f_squared(fit, partial = FALSE)$Cohens_f2,
+    cohens_f_squared(fit, partial = FALSE, verbose = FALSE)$Cohens_f2,
     c(1.623, 0.049, 0.000),
     tolerance = 0.001
   )
   expect_equal(
-    cohens_f_squared(fit, partial = TRUE)$Cohens_f2_partial,
+    cohens_f_squared(fit, partial = TRUE, verbose = FALSE)$Cohens_f2_partial,
     c(1.850, 0.139, 0.001),
     tolerance = 0.001
   )
   expect_equal(
-    cohens_f(fit, partial = FALSE)$Cohens_f,
+    cohens_f(fit, partial = FALSE, verbose = FALSE)$Cohens_f,
     c(1.273, 0.220, 0.021),
     tolerance = 0.01
   )
   expect_equal(
-    cohens_f(fit, partial = TRUE)$Cohens_f_partial,
+    cohens_f(fit, partial = TRUE, verbose = FALSE)$Cohens_f_partial,
     c(1.360, 0.373, 0.036),
     tolerance = 0.001
   )
-  expect_equal(cohens_f(fit, squared = TRUE), cohens_f_squared(fit))
-  expect_equal(cohens_f_squared(fit, squared = FALSE), cohens_f(fit))
+  # Warn of deprecated squared argument
+  expect_warning(cohens_f(fit, squared = TRUE), "cohens_f_squared()")
+  expect_warning(cohens_f_squared(fit, squared = FALSE), "cohens_f()")
 
   #### One way-between
   expect_message(eta_squared(aov(mpg ~ factor(gear), mtcars)))
@@ -237,7 +238,7 @@ test_that("Cohen's f - R2 change", {
   m2 <- lm(salary ~ xtra_hours + n_comps, data = hardlyworking)
 
   fsD <- cohens_f_squared(m1, model2 = m2)[, 1:4]
-  fs <- cohens_f_squared(m2)[-1, -1] # this ONLY works because of the default type-I errors!!!!
+  fs <- cohens_f_squared(m2, verbose = FALSE)[-1, -1] # this ONLY works because of the default type-I errors!!!!
   rownames(fsD) <- rownames(fs) <- 1
   expect_equal(fsD, fs, tolerance = 0.01, ignore_attr = TRUE)
 
@@ -256,17 +257,15 @@ test_that("cohens_f() and cohens_f_squared() forward generalized", {
   df$cyl_f <- factor(df$cyl)
   mod <- aov(mpg ~ am_f * cyl_f, data = df)
 
-  eta_gen <- eta_squared(mod, generalized = "cyl_f", ci = 0.95)
-  f_gen <- cohens_f(mod, generalized = "cyl_f", ci = 0.95)
-  f2_gen <- cohens_f_squared(mod, generalized = "cyl_f", ci = 0.95)
+  eta_gen <- eta_squared(mod, generalized = "cyl_f", verbose = FALSE)
+  f_gen <- cohens_f(mod, generalized = "cyl_f", verbose = FALSE)
+  f2_gen <- cohens_f_squared(mod, generalized = "cyl_f", verbose = FALSE)
 
   expect_equal(f_gen$Cohens_f, eta2_to_f(eta_gen$Eta2_generalized))
-  expect_equal(f_gen$CI_low, eta2_to_f(eta_gen$CI_low))
-  expect_equal(f_gen$CI_high, eta2_to_f(eta_gen$CI_high))
-
   expect_equal(f2_gen$Cohens_f2, eta2_to_f2(eta_gen$Eta2_generalized))
-  expect_equal(f2_gen$CI_low, eta2_to_f2(eta_gen$CI_low))
-  expect_equal(f2_gen$CI_high, eta2_to_f2(eta_gen$CI_high))
+  # no CIs for generalized indices
+  expect_true(all(is.na(c(f_gen$CI_low, f_gen$CI_high))))
+  expect_true(all(is.na(c(f2_gen$CI_low, f2_gen$CI_high))))
 })
 
 # generalized Eta -------------------------------------------------------------
@@ -321,7 +320,7 @@ test_that("generalized | within-mixed", {
     )
   )
 
-  ef <- eta_squared(m$aov, generalized = "gender")
+  ef <- eta_squared(m$aov, generalized = "gender", verbose = FALSE)
   af <- anova(m, es = "ges", observed = "gender")
   expect_equal(
     ef$Eta2_generalized,
@@ -346,7 +345,7 @@ test_that("generalized | within-mixed", {
   )
   expect_equal(ef$Eta2_generalized, af$ges, tolerance = 0.1)
 
-  ef <- eta_squared(m$aov, generalized = TRUE)
+  ef <- eta_squared(m$aov, generalized = TRUE, verbose = FALSE)
   af <- anova(m, es = "ges", observed = NULL)
   expect_equal(
     ef$Eta2_generalized,
@@ -516,7 +515,7 @@ test_that("afex | within-mixed", {
     )
   )
 
-  x <- eta_squared(mod, generalized = TRUE)
+  x <- eta_squared(mod, generalized = TRUE, verbose = FALSE)
   a <- anova(mod, observed = "gender")
   expect_equal(a$ges, x$Eta2_generalized)
 
@@ -758,7 +757,7 @@ test_that("car MVM", {
     )
   })
   expect_equal(
-    sort(eta_squared(mod$Anova, generalized = "gender")[[2]]),
+    sort(eta_squared(mod$Anova, generalized = "gender", verbose = FALSE)[[2]]),
     sort(mod$anova_table$ges)
   )
 })
@@ -914,6 +913,346 @@ test_that("ets_squared | rms", {
   b_lm <- car::Anova(lm(mpg ~ cyl + am, data = mtcars), type = 2L)
   out_lm <- eta_squared(b_lm)
   expect_equal(out[1:2, ], out_lm, ignore_attr = TRUE)
+})
+
+# generalized Omega -----------------------------------------------------------
+test_that("generalized omega | between (Olejnik & Algina, 2003, Eq. 7)", {
+  d <- mtcars
+  d$am_f <- factor(d$am)
+  d$cyl_f <- factor(d$cyl)
+  d$gear_f <- factor(d$gear)
+  m <- aov(mpg ~ am_f * cyl_f * gear_f, data = d)
+
+  tab <- as.data.frame(summary(m)[[1]])
+  tab$term <- trimws(rownames(tab))
+  err <- tab[tab$term == "Residuals", ]
+  tab <- tab[tab$term != "Residuals", ]
+  MSE <- err[["Mean Sq"]]
+  N <- nrow(d)
+
+  # reference: direct transcription of Eq. 7 with explicit variance terms
+  ref <- function(observed) {
+    SSv <- tab[["Sum Sq"]] - tab$Df * MSE
+    is_obs <- Reduce(
+      `|`,
+      lapply(observed, grepl, x = tab$term),
+      logical(nrow(tab))
+    )
+    pmax(0, SSv / ((!is_obs) * SSv + sum(SSv[is_obs]) + N * MSE))
+  }
+
+  res <- omega_squared(m, generalized = "cyl_f", verbose = FALSE)
+  expect_equal(res$Omega2_generalized, ref("cyl_f"), tolerance = 1e-10)
+  expect_true(all(is.na(c(res$CI_low, res$CI_high))))
+  expect_identical(attr(res, "generalized"), "cyl_f")
+
+  res <- omega_squared(m, generalized = c("cyl_f", "gear_f"), verbose = FALSE)
+  expect_equal(
+    res$Omega2_generalized,
+    ref(c("cyl_f", "gear_f")),
+    tolerance = 1e-10
+  )
+
+  # all manipulated
+  res <- omega_squared(m, generalized = TRUE, verbose = FALSE)
+  expect_equal(res$Omega2_generalized, ref(character()), tolerance = 1e-10)
+
+  expect_error(
+    omega_squared(m, generalized = "nope", verbose = FALSE),
+    "Observed variable"
+  )
+
+  # defaults unchanged
+  expect_true("Omega2_partial" %in% colnames(omega_squared(m, verbose = FALSE)))
+  expect_false(anyNA(omega_squared(m, verbose = FALSE)$CI_low))
+})
+
+test_that("generalized omega | one-way equals omega", {
+  m <- aov(mpg ~ factor(cyl), data = mtcars)
+  expect_message(omega_squared(m, generalized = TRUE), "equivalent")
+  g <- omega_squared(m, generalized = TRUE, verbose = FALSE)
+  expect_equal(
+    g,
+    omega_squared(m, partial = FALSE, verbose = FALSE),
+    ignore_attr = "anova_type"
+  )
+  expect_false(anyNA(g$CI_low))
+})
+
+test_that("generalized omega | all measured equals omega in between designs", {
+  d <- mtcars
+  d$am_f <- factor(d$am)
+  d$cyl_f <- factor(d$cyl)
+  m <- aov(mpg ~ am_f * cyl_f, data = d)
+  # all effects measured: denominator is total variance, as for omega2
+  g <- omega_squared(m, generalized = c("am_f", "cyl_f"), verbose = FALSE)
+  o <- omega_squared(m, partial = FALSE, verbose = FALSE)
+  expect_equal(g$Omega2_generalized, o$Omega2, tolerance = 1e-8)
+})
+
+test_that("generalized omega | repeated measures (Olejnik & Algina, 2003)", {
+  skip_if_not_installed("afex")
+  data(obk.long, package = "afex")
+  d <- aggregate(value ~ id + treatment + phase, data = obk.long, FUN = mean)
+  N <- nrow(d)
+  strata <- function(model) {
+    s <- summary(model)
+    out <- lapply(s, function(x) {
+      x <- as.data.frame(x[[1]])
+      x$term <- trimws(rownames(x))
+      x
+    })
+    stats::setNames(out, sub("Error: ", "", names(s), fixed = TRUE))
+  }
+
+  # one-way: (SS_A - df_A MS_AxS) / (SS_T + MS_S)
+  m1 <- aov(value ~ phase + Error(id / phase), data = d)
+  s1 <- strata(m1)
+  SS_S <- s1$id[["Sum Sq"]]
+  MS_S <- s1$id[["Mean Sq"]]
+  SS_A <- s1$`id:phase`[["Sum Sq"]][1]
+  df_A <- s1$`id:phase`$Df[1]
+  SS_AS <- s1$`id:phase`[["Sum Sq"]][2]
+  MS_AS <- s1$`id:phase`[["Mean Sq"]][2]
+  ref1 <- (SS_A - df_A * MS_AS) / (SS_S + SS_A + SS_AS + MS_S)
+  g1 <- omega_squared(m1, generalized = TRUE, verbose = FALSE)
+  expect_equal(g1$Omega2_generalized, ref1, tolerance = 1e-10)
+  expect_true(all(is.na(c(g1$CI_low, g1$CI_high))))
+  g1 <- omega_squared(m1, generalized = "phase", verbose = FALSE)
+  expect_equal(g1$Omega2_generalized, ref1, tolerance = 1e-10)
+
+  # mixed: treatment (between) x phase (within)
+  m2 <- aov(value ~ treatment * phase + Error(id / phase), data = d)
+  s2 <- strata(m2)
+  MS_SA <- s2$id[["Mean Sq"]][2]
+  MS_BSA <- s2$`id:phase`[["Mean Sq"]][3]
+  SS_t <- s2$id[["Sum Sq"]][1]
+  SS_p <- s2$`id:phase`[["Sum Sq"]][1]
+  SS_tp <- s2$`id:phase`[["Sum Sq"]][2]
+  SSv_t <- SS_t - s2$id$Df[1] * MS_SA
+  SSv_p <- SS_p - s2$`id:phase`$Df[1] * MS_BSA
+  SSv_tp <- SS_tp - s2$`id:phase`$Df[2] * MS_BSA
+  MS_cells <- (s2$id[["Sum Sq"]][2] + s2$`id:phase`[["Sum Sq"]][3]) /
+    (s2$id$Df[2] + s2$`id:phase`$Df[3])
+
+  # Eq. 7, treatment observed
+  ref2 <- c(
+    SSv_t / (SSv_t + SSv_tp + N * MS_cells),
+    SSv_p / (SSv_p + SSv_t + SSv_tp + N * MS_cells),
+    SSv_tp / (SSv_t + SSv_tp + N * MS_cells)
+  )
+  g2 <- omega_squared(m2, generalized = "treatment", verbose = FALSE)
+  expect_equal(g2$Omega2_generalized, ref2, tolerance = 1e-10)
+
+  # Eq. 7, phase observed
+  ref3 <- c(
+    SSv_t / (SSv_t + SSv_p + SSv_tp + N * MS_cells),
+    SSv_p / (SSv_p + SSv_tp + N * MS_cells),
+    SSv_tp / (SSv_p + SSv_tp + N * MS_cells)
+  )
+  g3 <- omega_squared(m2, generalized = "phase", verbose = FALSE)
+  expect_equal(g3$Omega2_generalized, ref3, tolerance = 1e-10)
+
+  # all manipulated, within factor B with K levels and N_s subjects:
+  # (SS_B - df_B MS_BxS/A) / (SS_B + N_s MS_S/A + (N_s - 1)(K - 1) MS_BxS/A)
+  Ns <- nlevels(d$id)
+  K <- nlevels(d$phase)
+  g4 <- omega_squared(m2, generalized = TRUE, verbose = FALSE)
+  expect_equal(
+    g4$Omega2_generalized[2],
+    SSv_p / (SS_p + Ns * MS_SA + (Ns - 1) * (K - 1) * MS_BSA),
+    tolerance = 1e-10
+  )
+  expect_true(all(is.na(c(g4$CI_low, g4$CI_high))))
+
+  # all observed equals (non-partial) Omega squared
+  m3 <- aov(
+    value ~ treatment * gender * phase * hour + Error(id / (phase * hour)),
+    data = obk.long
+  )
+  expect_equal(
+    omega_squared(
+      m3,
+      generalized = c("treatment", "gender", "phase", "hour"),
+      verbose = FALSE
+    )$Omega2_generalized,
+    omega_squared(m3, partial = FALSE, verbose = FALSE)$Omega2,
+    tolerance = 1e-10
+  )
+
+  # between-subjects designs: aovlist gives the same values as aov
+  d_b <- aggregate(value ~ id + treatment + gender, data = obk.long, FUN = mean)
+  m_aov <- aov(value ~ treatment * gender, data = d_b)
+  m_strata <- aov(value ~ treatment * gender + Error(id), data = d_b)
+  g_aov <- omega_squared(m_aov, generalized = "gender", verbose = FALSE)
+  g_strata <- omega_squared(m_strata, generalized = "gender", verbose = FALSE)
+  expect_equal(
+    g_strata$Omega2_generalized,
+    g_aov$Omega2_generalized,
+    tolerance = 1e-10
+  )
+})
+
+test_that("generalized omega | afex", {
+  skip_if_not_installed("afex")
+  set.seed(42)
+  d <- expand.grid(id = factor(1:12), time = factor(1:3))
+  d$group <- factor(as.integer(d$id) > 6)
+  d$y <- rnorm(36) + as.integer(d$time) + as.integer(d$group) + rnorm(12)[d$id]
+
+  a <- suppressMessages(afex::aov_car(
+    y ~ group * time + Error(id / time),
+    data = d,
+    observed = "group"
+  ))
+  m <- aov(y ~ group * time + Error(id / time), data = d)
+  # observed variables are taken from the afex model
+  expect_equal(
+    omega_squared(a, generalized = TRUE, verbose = FALSE)$Omega2_generalized,
+    omega_squared(m, generalized = "group", verbose = FALSE)$Omega2_generalized,
+    tolerance = 1e-10
+  )
+})
+
+test_that("generalized effect sizes use partial CIs for equivalent terms", {
+  m <- aov(mpg ~ factor(am) * factor(cyl), data = mtcars)
+  additive <- aov(mpg ~ factor(am) + factor(cyl), data = mtcars)
+  estimators <- list(Eta2 = eta_squared, Omega2 = omega_squared)
+
+  for (name in names(estimators)) {
+    estimate <- estimators[[name]]
+    partial <- estimate(m, alternative = "two.sided", verbose = FALSE)
+    warnings <- testthat::capture_warnings(
+      estimate(m, generalized = TRUE, alternative = "two.sided")
+    )
+    expect_false(any(grepl("generalized", warnings, fixed = TRUE)))
+    generalized <- estimate(
+      m,
+      generalized = TRUE,
+      alternative = "two.sided",
+      verbose = FALSE
+    )
+
+    expect_equal(
+      generalized[[paste0(name, "_generalized")]],
+      partial[[paste0(name, "_partial")]],
+      tolerance = 1e-10
+    )
+    expect_equal(generalized$CI_low, partial$CI_low, tolerance = 1e-10)
+    expect_equal(generalized$CI_high, partial$CI_high, tolerance = 1e-10)
+    expect_identical(attr(generalized, "alternative"), "two.sided")
+
+    partial <- estimate(additive, alternative = "two.sided", verbose = FALSE)
+    warnings <- testthat::capture_warnings(
+      estimate(additive, generalized = "cyl", alternative = "two.sided")
+    )
+    expect_identical(sum(grepl("generalized", warnings, fixed = TRUE)), 1L)
+    generalized <- estimate(
+      additive,
+      generalized = "cyl",
+      alternative = "two.sided",
+      verbose = FALSE
+    )
+    expect_equal(
+      generalized[[paste0(name, "_generalized")]][2L],
+      partial[[paste0(name, "_partial")]][2L],
+      tolerance = 1e-10
+    )
+    expect_equal(generalized$CI_low, c(NA_real_, partial$CI_low[2L]), tolerance = 1e-10)
+    expect_equal(generalized$CI_high, c(NA_real_, partial$CI_high[2L]), tolerance = 1e-10)
+    expect_identical(attr(generalized, "alternative"), "two.sided")
+  }
+})
+
+test_that("generalized effect sizes use partial CIs in one between-subjects stratum", {
+  d <- transform(mtcars, cyl_f = factor(cyl), am_f = factor(am))
+  d$id <- factor(seq_len(nrow(d)))
+  one <- aov(mpg ~ cyl_f + Error(id), data = d)
+  additive <- aov(mpg ~ cyl_f + am_f + Error(id), data = d)
+
+  partial <- omega_squared(one, alternative = "two.sided", verbose = FALSE)
+  warnings <- testthat::capture_warnings(
+    omega_squared(one, generalized = "cyl_f", alternative = "two.sided")
+  )
+  expect_false(any(grepl("generalized", warnings, fixed = TRUE)))
+  generalized <- omega_squared(
+    one,
+    generalized = "cyl_f",
+    alternative = "two.sided",
+    verbose = FALSE
+  )
+  expect_equal(generalized$Omega2_generalized, partial$Omega2_partial, tolerance = 1e-10)
+  expect_equal(generalized$CI_low, partial$CI_low, tolerance = 1e-10)
+  expect_equal(generalized$CI_high, partial$CI_high, tolerance = 1e-10)
+
+  partial <- eta_squared(additive, alternative = "two.sided", verbose = FALSE)
+  generalized <- eta_squared(
+    additive,
+    generalized = TRUE,
+    alternative = "two.sided",
+    verbose = FALSE
+  )
+  expect_equal(generalized$Eta2_generalized, partial$Eta2_partial, tolerance = 1e-10)
+  expect_equal(generalized$CI_low, partial$CI_low, tolerance = 1e-10)
+  expect_equal(generalized$CI_high, partial$CI_high, tolerance = 1e-10)
+
+  generalized <- omega_squared(additive, generalized = TRUE, verbose = FALSE)
+  expect_true(all(is.na(c(generalized$CI_low, generalized$CI_high))))
+})
+
+test_that("generalized | CIs are NA with one warning", {
+  m <- aov(mpg ~ factor(am) * factor(cyl), data = mtcars)
+  for (f in list(eta_squared, omega_squared)) {
+    w <- testthat::capture_warnings(f(m, generalized = "cyl"))
+    expect_identical(sum(grepl("generalized", w, fixed = TRUE)), 1L)
+    res <- f(m, generalized = "cyl", verbose = FALSE)
+    expect_true(all(is.na(c(res$CI_low, res$CI_high))))
+    expect_null(attr(res, "alternative"))
+    expect_no_warning(f(m, generalized = "cyl", ci = NULL, verbose = FALSE))
+  }
+
+  # no generalized Epsilon squared: partial Epsilon squared keeps its CI
+  expect_identical(
+    cohens_f(m, method = "epsilon", generalized = "cyl", verbose = FALSE),
+    cohens_f(m, method = "epsilon", verbose = FALSE)
+  )
+
+  # maov: one warning for all responses
+  fit <- aov(cbind(mpg, disp) ~ factor(am) * factor(cyl), data = mtcars)
+  w <- testthat::capture_warnings(eta_squared(fit, generalized = "cyl"))
+  expect_identical(sum(grepl("generalized", w, fixed = TRUE)), 1L)
+  res <- eta_squared(fit, generalized = "cyl", verbose = FALSE)
+  expect_identical(attr(res, "generalized"), "cyl")
+
+  # one-way: generalized equals non-generalized, which keeps its CI
+  m1 <- aov(mpg ~ factor(cyl), data = mtcars)
+  expect_message(eta_squared(m1, generalized = TRUE), "equivalent")
+  e1 <- eta_squared(m1, generalized = TRUE, verbose = FALSE)
+  expect_equal(
+    e1,
+    eta_squared(m1, partial = FALSE, verbose = FALSE),
+    ignore_attr = "anova_type"
+  )
+  expect_false(anyNA(e1$CI_low))
+})
+
+test_that("cohens_f(method = 'omega') forwards generalized", {
+  d <- mtcars
+  d$am_f <- factor(d$am)
+  d$cyl_f <- factor(d$cyl)
+  m <- aov(mpg ~ am_f * cyl_f, data = d)
+  o <- omega_squared(m, generalized = "cyl_f", verbose = FALSE)
+  f2 <- cohens_f_squared(
+    m,
+    method = "omega",
+    generalized = "cyl_f",
+    verbose = FALSE
+  )
+  expect_equal(
+    f2$Cohens_f2,
+    o$Omega2_generalized / (1 - o$Omega2_generalized),
+    tolerance = 1e-10
+  )
 })
 
 # Type I warning (#526) ---------------------------------------------------
