@@ -223,8 +223,6 @@ between-subjects error term. For omega squared in such a stratum, this also
 requires a single estimable effect. Other generalized estimates have \code{NA}
 bounds and give a warning because the \emph{F} test does not determine the
 additional variance components.
-Intervals for non-partial indices in designs with multiple factors use an
-approximation.
 }
 
 \subsection{Cohen's f}{
@@ -251,6 +249,10 @@ population level effect size as implied by the posterior model (and not the
 effect size in the sample data). See \code{\link[rstantools:posterior_predict]{rstantools::posterior_predict()}} for
 more info.
 }
+}
+\note{
+Intervals for non-partial indices in designs with multiple factors use an
+approximation.
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are

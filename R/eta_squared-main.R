@@ -116,8 +116,6 @@
 #' requires a single estimable effect. Other generalized estimates have `NA`
 #' bounds and give a warning because the *F* test does not determine the
 #' additional variance components.
-#' Intervals for non-partial indices in designs with multiple factors use an
-#' approximation.
 #'
 #' ## Cohen's f
 #' Cohen's f can take on values between zero, when the population means are all
@@ -143,6 +141,9 @@
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`
+#'
+#' @note Intervals for non-partial indices in designs with multiple factors use an
+#' approximation.
 #'
 #' @seealso [F_to_eta2()]
 #' @family effect sizes for ANOVAs
@@ -667,7 +668,12 @@ cohens_f <- function(
     alternative <- NULL
   } else if (any(ci_available)) {
     out[c("CI", "CI_low", "CI_high")] <- .aov_ci(
-      out, df_error, ci, alternative, verbose, ci_available
+      out,
+      df_error,
+      ci,
+      alternative,
+      verbose,
+      ci_available
     )
   } else {
     out[c("CI", "CI_low", "CI_high")] <- list(ci, NA_real_, NA_real_)
@@ -693,9 +699,6 @@ cohens_f <- function(
   attr(out, "anova_type") <- anova_type
   attr(out, "approximate") <- FALSE
   attr(out, "alternative") <- alternative
-  if (!is.null(alternative) && !all(ci_available)) {
-    attr(out, "generalized_ci_incomplete") <- TRUE
-  }
   out
 }
 
@@ -751,7 +754,8 @@ cohens_f <- function(
 
   # Get all the correct SSs... ---
   residual <- aov_table$Parameter == "Residuals"
-  one_between_stratum <- length(values) == 1L && sum(residual) == 1L &&
+  one_between_stratum <- length(values) == 1L &&
+    sum(residual) == 1L &&
     names(values) %in% DV_names
   aov_table <- aov_table[!residual, , drop = FALSE]
   Sum_Squares_total <- sum(sapply(values, "[[", "Sum_Squares_total"))
@@ -845,7 +849,9 @@ cohens_f <- function(
 
   # Add CIs ---
   ci_available <- rep(!use_generalized, nrow(out))
-  if (use_generalized && one_between_stratum && isTRUE(all(df_residuals > 0L))) {
+  if (
+    use_generalized && one_between_stratum && isTRUE(all(df_residuals > 0L))
+  ) {
     ci_available <- sum(observed) - observed == 0L
     if (type == "omega") {
       # The adjusted generalized denominator must equal SS + SSE + MSE.
@@ -856,7 +862,12 @@ cohens_f <- function(
     alternative <- NULL
   } else if (any(ci_available)) {
     out[c("CI", "CI_low", "CI_high")] <- .aov_ci(
-      out, df_residuals, ci, alternative, verbose, ci_available
+      out,
+      df_residuals,
+      ci,
+      alternative,
+      verbose,
+      ci_available
     )
   } else {
     out[c("CI", "CI_low", "CI_high")] <- list(ci, NA_real_, NA_real_)
@@ -881,9 +892,6 @@ cohens_f <- function(
   attr(out, "ci") <- ci
   attr(out, "approximate") <- FALSE
   attr(out, "alternative") <- alternative
-  if (!is.null(alternative) && !all(ci_available)) {
-    attr(out, "generalized_ci_incomplete") <- TRUE
-  }
   out
 }
 
@@ -1222,12 +1230,10 @@ cohens_f <- function(
 .warn_generalized_ci <- function(out, verbose = TRUE) {
   if (isTRUE(verbose)) {
     generalized <- attr(out, "generalized", exact = TRUE)
-    intervals_incomplete <- is.null(attr(out, "alternative", exact = TRUE)) ||
-      isTRUE(attr(out, "generalized_ci_incomplete", exact = TRUE))
     if (
       (isTRUE(generalized) || is.character(generalized)) &&
         "CI" %in% colnames(out) &&
-        intervals_incomplete
+        any(is.na(out$CI_low) & is.na(out$CI_high))
     ) {
       insight::format_warning(
         "CIs for generalized effect sizes have `NA` bounds where the partial interval does not apply.",
