@@ -51,6 +51,7 @@
 #' # Confidence (Compatibility) Intervals (CIs)
 #'
 #' Confidence intervals are computed on Fisher's *z* scale, `atanh(r)`, and back-transformed with `tanh()`.
+#' (`WIP/rb_coverage/` in the package sources provides a simulation study of for the coverage of these methods.)
 #'
 #' For **two independent samples**, the variance of the \eqn{\hat{p}} ([the
 #' probability of superiority][p_superiority()]) is the Brunner-Munzel placement

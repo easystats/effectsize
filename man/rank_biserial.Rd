@@ -107,6 +107,7 @@ count toward the maximal rank sum (Pratt, 1959). See examples.
 
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Confidence intervals are computed on Fisher's \emph{z} scale, \code{atanh(r)}, and back-transformed with \code{tanh()}.
+(\verb{WIP/rb_coverage/} in the package sources provides a simulation study of for the coverage of these methods.)
 
 For \strong{two independent samples}, the variance of the \eqn{\hat{p}} (\link[=p_superiority]{the probability of superiority}) is the Brunner-Munzel placement
 variance (Brunner & Munzel, 2000; Neubert & Brunner, 2007). The interval
