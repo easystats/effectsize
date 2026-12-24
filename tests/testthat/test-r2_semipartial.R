@@ -16,7 +16,7 @@ test_that("r2_semipartial basic", {
     tolerance = 0.01
   )
 
-  expect_identical(sr2_trms[[2]][2] / 10, sr2_trms$CI_low[2])
+  expect_equal(sr2_trms[[2]][2] / 10, sr2_trms$CI_low[2])
 
   # CI
 

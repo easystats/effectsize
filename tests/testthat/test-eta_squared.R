@@ -1321,4 +1321,13 @@ test_that("Adjust non-partial lower CI (#770)", {
   expect_equal(es1$CI_low[-2], es2$CI_low[-2])
   expect_equal(es1$CI_low[-2], es1[[2]][-2] / 10)
   expect_gt(es1$CI_low[2], es2$CI_low[2])
+
+  set.seed(1)
+  d <- expand.grid(id = factor(1:20), time = factor(1:5))
+  d$y <- rnorm(20, sd = 5)[d$id] + 0.2 * as.numeric(d$time) + rnorm(100)
+  m <- aov(y ~ time + Error(id / time), data = d) # time: F(4, 76) = 3.20, p = .017
+
+  es3 <- eta_squared(m, partial = FALSE, alternative = "two.sided")
+  expect_equal(es3$CI_low, 0)
+  expect_equal(es3$CI_high, 0)
 })

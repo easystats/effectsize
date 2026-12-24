@@ -29,11 +29,13 @@
 #' options, please see the documentation for [parameters::dominance_analysis()].
 #'
 #' # Confidence (Compatibility) Intervals (CIs)
+#'
 #' Confidence intervals are based on the normal approximation as provided by Alf
 #' and Graf (1999). An adjustment to the lower bound of the CI is used, to
-#' improve the coverage properties of the CIs, according to Algina et al (2008):
-#' If the *F* test associated with the \eqn{sr^2} is significant (at `1-ci`
-#' level), but the lower bound of the CI is 0, it is set to a small value
+#' improve the coverage properties of the CIs and agreement with the _F_-test,
+#' according to Algina et al (2008): If the *F* test associated with the
+#' \eqn{sr^2} is significant (with respect to `ci` and the `alternative`
+#' hypothesis), but the lower bound of the CI is 0, it is set to a small value
 #' (arbitrarily to a 10th of the estimated \eqn{sr^2}); if the *F* test is not
 #' significant, the lower bound is set to 0. (Additionally, lower and upper
 #' bound are "fixed" so that they cannot be smaller than 0 or larger than 1.)

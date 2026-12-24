@@ -171,6 +171,7 @@
   }
 
   lb_is_zero <- out$CI_low == 0
+  ub_is_zero <- out$CI_high == 0
 
   switch(
     alternative,
@@ -182,7 +183,7 @@
     }
   )
 
-  miss <- !stats::complete.cases(lb_is_zero, is_sig)
+  miss <- !stats::complete.cases(lb_is_zero, ub_is_zero, is_sig)
 
   # Make lower bound 0 if not significant
   set_to_0 <- !miss & !is_sig & !lb_is_zero
@@ -190,8 +191,8 @@
     out$CI_low[set_to_0] <- 0
   }
 
-  # Make lower bound a small value if significant
-  set_to_small <- !miss & is_sig & lb_is_zero
+  # Make lower bound a small value if significant (only if ub is not 0)
+  set_to_small <- !miss & is_sig & lb_is_zero & !ub_is_zero
   if (any(set_to_small)) {
     i <- which(is_effectsize_name(colnames(out)))
     out$CI_low[set_to_small] <- out[set_to_small, i] * 0.1
