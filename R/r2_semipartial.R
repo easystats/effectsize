@@ -165,7 +165,8 @@ r2_semipartial.lm <- function(
       stats::anova(tot_mod, .mod)[2, "Pr(>F)"]
     })
 
-    out <- .limit_ci_lb(out, ci, p_comps, alternative)
+    out <- .limit_ci(out, alternative, 0, 1)
+    out <- .fix_ci_lb(out, ci, p_comps, alternative)
   } else {
     ci_method <- alternative <- NULL
   }

@@ -675,6 +675,18 @@ cohens_f <- function(
       verbose,
       ci_available
     )
+
+    if (!use_generalized && !isTRUE(partial)) {
+      # We might need to adjust CI lower bound
+      p_val <- .pval_from_ss_df(
+        out$Sum_Squares,
+        out$df,
+        values$Sum_Squares_residuals,
+        values$df_residuals
+      )
+
+      out <- .fix_ci_lb(out, ci, p_val, alternative)
+    }
   } else {
     out[c("CI", "CI_low", "CI_high")] <- list(ci, NA_real_, NA_real_)
     alternative <- NULL
@@ -869,6 +881,18 @@ cohens_f <- function(
       verbose,
       ci_available
     )
+
+    if (!use_generalized && !isTRUE(partial)) {
+      # We might need to adjust CI lower bound
+      p_val <- .pval_from_ss_df(
+        out$Sum_Squares,
+        out$df,
+        Sum_Squares_residuals,
+        df_residuals
+      )
+
+      out <- .fix_ci_lb(out, ci, p_val, alternative)
+    }
   } else {
     out[c("CI", "CI_low", "CI_high")] <- list(ci, NA_real_, NA_real_)
     alternative <- NULL
@@ -1322,4 +1346,10 @@ cohens_f <- function(
   }
 
   return(invisible())
+}
+
+#' @keywords internal
+.pval_from_ss_df <- function(ss_effect, df_effect, ss_error, df_error) {
+  Fval <- (ss_effect / df_effect) / (ss_error / df_error)
+  p_val <- stats::pf(Fval, df_effect, df_error, lower.tail = FALSE)
 }

@@ -164,10 +164,8 @@
 }
 
 #' @keywords internal
-.limit_ci_lb <- function(out, ci, p_val, alternative) {
-  out <- .limit_ci(out, alternative, 0, 1)
+.fix_ci_lb <- function(out, ci, p_val, alternative) {
   # Only fix lower bound if we're estimating it (so alternative is "greater" or "two.sided")
-
   if (alternative == "less") {
     return(out)
   }
