@@ -375,6 +375,8 @@ chisq_to_pearsons_c <- function(
   adjust = TRUE,
   ...
 ) {
+  alternative <- .match.alt(alternative, FALSE)
+
   res <- .chisq_to_generic_phi(
     chisq,
     n,
