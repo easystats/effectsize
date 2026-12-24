@@ -63,6 +63,16 @@
 #' *orthogonal factor weights* (e.g., `contr.sum`) and *centered covariates*,
 #' for sensible results. See examples and the `afex` package.
 #'
+#' ## CIs for Non-Partial Indices
+#'
+#' Intervals for non-partial indices (`partial = FALSE`) in designs with
+#' multiple factors use an approximation. Additionally, the lower bound of the
+#' CI is adjusted to 0 when the _F_-test associated with the effect size is not
+#' significant, and to a small non-zero value when it is significant - this
+#' improves the coverage properties of the CIs. See [r2_semipartial()].
+#'
+#' @section Available Effect Sizes:
+#'
 #' ## Un-Biased Estimate of Eta
 #' Both ***Omega*** and ***Epsilon*** are unbiased estimators of the
 #' population's ***Eta***, which is especially important is small samples. But
@@ -141,9 +151,6 @@
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`
-#'
-#' @note Intervals for non-partial indices in designs with multiple factors use an
-#' approximation.
 #'
 #' @seealso [F_to_eta2()]
 #' @family effect sizes for ANOVAs
