@@ -165,18 +165,7 @@ r2_semipartial.lm <- function(
       stats::anova(tot_mod, .mod)[2, "Pr(>F)"]
     })
 
-    is_sig <- p_comps < (1 - ci)
-    lb_is_zero <- out$CI_low == 0
-
-    if (!all(is_sig)) {
-      out$CI_low[!is_sig] <- 0
-    }
-
-    if (any(is_sig & lb_is_zero)) {
-      out$CI_low[is_sig & lb_is_zero] <- out[is_sig & lb_is_zero, 2] * 0.01
-    }
-
-    out <- .limit_ci(out, alternative, 0, 1)
+    out <- .limit_ci_lb(out, ci, p_comps, alternative)
   } else {
     ci_method <- alternative <- NULL
   }

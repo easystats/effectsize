@@ -23,6 +23,7 @@
 
 ## Bug fixes
 
+- `r2_semipartial()` return the adjusted lower bound as specified in the documentation (previously was often smaller by one order of magnitude).
 - ANOVA effect sizes of multivariate (`maov`, `mlm`) models keep the `ci`, `alternative` and `generalized` attributes, so their printed footers are complete.
 - Common language effect sizes now use consistent classes for plotting with `see` (#709).
 - Confidence bounds based on the noncentral *F* and chi-squared distributions are computed exactly; CIs of `F_to_eta2()` and related functions (e.g., `eta_squared()`), and of `chisq_to_phi()` and related functions (e.g., `cramers_v()`) can shift slightly.

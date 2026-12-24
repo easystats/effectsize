@@ -164,6 +164,42 @@
 }
 
 #' @keywords internal
+.limit_ci_lb <- function(out, ci, p_val, alternative) {
+  out <- .limit_ci(out, alternative, 0, 1)
+  # Only fix lower bound if we're estimating it (so alternative is "greater" or "two.sided")
+
+  if (alternative == "less") {
+    return(out)
+  }
+
+  lb_is_zero <- out$CI_low == 0
+
+  switch(
+    alternative,
+    "greater" = {
+      is_sig <- p_val < (1 - ci)
+    },
+    "two.sided" = {
+      is_sig <- p_val < (1 - ci) / 2
+    }
+  )
+
+  # Make lower bound 0 if not significant
+  if (any(!is_sig & !lb_is_zero)) {
+    out$CI_low[!is_sig & !lb_is_zero] <- 0
+  }
+
+  # Make lower bound a small value if significant
+  if (any(is_sig & lb_is_zero)) {
+    i <- which(is_effectsize_name(colnames(out)))
+    out$CI_low[is_sig & lb_is_zero] <- out[is_sig & lb_is_zero, i] * 0.1
+  }
+
+  out
+}
+
+
+#' @keywords internal
 .boot_percentile_ci <- function(R, ci.level) {
   # boot::boot.ci() drops non-finite bootstrap estimates, but returns NULL
   # when the remaining estimates are all equal and errors when none remain.
