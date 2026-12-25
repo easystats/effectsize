@@ -222,10 +222,13 @@ effect size (Steiger, 2004).
 For additional details on estimation and troubleshooting, see <a href="effectsize_CIs.html">effectsize_CIs</a>.</p>
     </div>
     <div class="section level2">
-    <h2 id="ties">Ties<a class="anchor" aria-label="anchor" href="#ties"></a></h2>
+    <h2 id="ties-and-zeros">Ties and Zeros<a class="anchor" aria-label="anchor" href="#ties-and-zeros"></a></h2>
     <p>When tied values occur, they are each given the average of the ranks that
 would have been given had no ties occurred. This results in an effect size of
 reduced magnitude. A correction has been applied for Kendall's <em>W</em>.</p>
+<p>For the one sample and paired samples cases in <code><a href="rank_biserial.html">rank_biserial()</a></code>, zero differences
+are discarded by default. With <code>zeros = "pratt"</code> they are retained in the ranking and
+count toward the maximal rank sum (Pratt, 1959). See examples.</p>
     </div>
     <div class="section level2">
     <h2 id="cis-and-significance-tests">CIs and Significance Tests<a class="anchor" aria-label="anchor" href="#cis-and-significance-tests"></a></h2>

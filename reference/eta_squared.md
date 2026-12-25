@@ -194,6 +194,17 @@ For type 3 sum of squares, it is generally recommended to fit models
 with *orthogonal factor weights* (e.g., `contr.sum`) and *centered
 covariates*, for sensible results. See examples and the `afex` package.
 
+### CIs for Non-Partial Indices
+
+Intervals for non-partial indices (`partial = FALSE`) in designs with
+multiple factors use an approximation. Additionally, the lower bound of
+the CI is adjusted to 0 when the *F*-test associated with the effect
+size is not significant, and to a small non-zero value when it is
+significant - this improves the coverage properties of the CIs. See
+[`r2_semipartial()`](https://easystats.github.io/effectsize/reference/r2_semipartial.md).
+
+## Available Effect Sizes
+
 ### Un-Biased Estimate of Eta
 
 Both ***Omega*** and ***Epsilon*** are unbiased estimators of the
@@ -279,11 +290,6 @@ the population level effect size as implied by the posterior model (and
 not the effect size in the sample data). See
 [`rstantools::posterior_predict()`](https://mc-stan.org/rstantools/reference/posterior_predict.html)
 for more info.
-
-## Note
-
-Intervals for non-partial indices in designs with multiple factors use
-an approximation.
 
 ## Confidence (Compatibility) Intervals (CIs)
 

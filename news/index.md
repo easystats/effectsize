@@ -4,6 +4,10 @@
 
 ### New features
 
+- `eta_squared(partial = FALSE)` (and related functions) now adjust the
+  lower bound to 0 when the effect size is not significant and to a
+  small non-zero value when it is significant
+  ([\#770](https://github.com/easystats/effectsize/issues/770)).
 - [`omega_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
   gains a `generalized` argument for generalized Omega squared (Olejnik
   & Algina, 2003)
@@ -68,8 +72,28 @@
   has been deprecated in favor of
   [`insight::format_standardize()`](https://easystats.github.io/insight/reference/format_standardize.html).
 
+### Changes
+
+- The confidence intervals of
+  [`rank_biserial()`](https://easystats.github.io/effectsize/reference/rank_biserial.md)
+  (and
+  [`cliffs_delta()`](https://easystats.github.io/effectsize/reference/rank_biserial.md))
+  have much better coverage properties by using Fisher’s *z* (the
+  previous intervals used the variance under the null hypothesis and
+  undercovered). This change also affects CIs of
+  `p_superiority(parametric = FALSE)`,
+  [`vd_a()`](https://easystats.github.io/effectsize/reference/p_superiority.md)
+  and
+  [`wmw_odds()`](https://easystats.github.io/effectsize/reference/p_superiority.md)
+  (which are transformations of them).
+  ([\#500](https://github.com/easystats/effectsize/issues/500))
+
 ### Bug fixes
 
+- [`r2_semipartial()`](https://easystats.github.io/effectsize/reference/r2_semipartial.md)
+  return the adjusted lower bound as specified in the documentation
+  (previously was often smaller by one order of magnitude), and only
+  when low bound is estimated.
 - ANOVA effect sizes of multivariate (`maov`, `mlm`) models keep the
   `ci`, `alternative` and `generalized` attributes, so their printed
   footers are complete.

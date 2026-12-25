@@ -104,6 +104,18 @@
 <dd><p>Arguments passed to or from other methods.</p></dd>
 
 </dl></div>
+    <div class="section level2">
+    <h2 id="standard-errors">Standard Errors<a class="anchor" aria-label="anchor" href="#standard-errors"></a></h2>
+    <p>For some effect sizes that the SE is given on a transformed scale (e.g., for
+the odds-ratio the standard error is given for the <em>log</em> odds-ratio). In
+these cases the name of the transformation is given as <code>attr(, "transform")</code>
+and a warning is printed (unless <code>verbose = FALSE</code>).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="confidence-intervals">Confidence Intervals<a class="anchor" aria-label="anchor" href="#confidence-intervals"></a></h2>
+    <p>The method used to compute the confidence intervals is given as
+<code>attr(, "ci_method")</code>.</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

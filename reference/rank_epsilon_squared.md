@@ -156,12 +156,18 @@ metric to obtain a confidence interval for the effect size (Steiger,
 For additional details on estimation and troubleshooting, see
 [effectsize_CIs](https://easystats.github.io/effectsize/reference/effectsize_CIs.md).
 
-## Ties
+## Ties and Zeros
 
 When tied values occur, they are each given the average of the ranks
 that would have been given had no ties occurred. This results in an
 effect size of reduced magnitude. A correction has been applied for
 Kendall's *W*.
+
+For the one sample and paired samples cases in
+[`rank_biserial()`](https://easystats.github.io/effectsize/reference/rank_biserial.md),
+zero differences are discarded by default. With `zeros = "pratt"` they
+are retained in the ranking and count toward the maximal rank sum
+(Pratt, 1959). See examples.
 
 ## CIs and Significance Tests
 

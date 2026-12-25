@@ -143,9 +143,10 @@ options, please see the documentation for <code><a href="https://easystats.githu
     <h2 id="confidence-compatibility-intervals-cis-">Confidence (Compatibility) Intervals (CIs)<a class="anchor" aria-label="anchor" href="#confidence-compatibility-intervals-cis-"></a></h2>
     <p>Confidence intervals are based on the normal approximation as provided by Alf
 and Graf (1999). An adjustment to the lower bound of the CI is used, to
-improve the coverage properties of the CIs, according to Algina et al (2008):
-If the <em>F</em> test associated with the \(sr^2\) is significant (at <code>1-ci</code>
-level), but the lower bound of the CI is 0, it is set to a small value
+improve the coverage properties of the CIs and agreement with the <em>F</em>-test,
+according to Algina et al (2008): If the <em>F</em> test associated with the
+\(sr^2\) is significant (with respect to <code>ci</code> and the <code>alternative</code>
+hypothesis), but the lower bound of the CI is 0, it is set to a small value
 (arbitrarily to a 10th of the estimated \(sr^2\)); if the <em>F</em> test is not
 significant, the lower bound is set to 0. (Additionally, lower and upper
 bound are "fixed" so that they cannot be smaller than 0 or larger than 1.)</p>
@@ -259,7 +260,7 @@ Modern Applied Statistical Methods, 7</em>(1), 2-10. <a href="https://doi.org/10
 <span class="r-in"><span><span class="fu">r2_semipartial</span><span class="op">(</span><span class="va">npk.aov</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Term |      sr2 |       95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> N    |     0.22 | [0.00, 1.00]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> N    |     0.22 | [0.02, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> P    | 9.59e-03 | [0.00, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> K    |     0.11 | [0.00, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

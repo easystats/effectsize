@@ -79,6 +79,8 @@
 <div class="section level3">
 <h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
 <ul><li>
+<code>eta_squared(partial = FALSE)</code> (and related functions) now adjust the lower bound to 0 when the effect size is not significant and to a small non-zero value when it is significant (<a href="https://github.com/easystats/effectsize/issues/770" class="external-link">#770</a>).</li>
+<li>
 <code><a href="../reference/eta_squared.html">omega_squared()</a></code> gains a <code>generalized</code> argument for generalized Omega squared (Olejnik &amp; Algina, 2003) (<a href="https://github.com/easystats/effectsize/issues/42" class="external-link">#42</a>).</li>
 <li>Several effectsizes now store the standard error of the effect size in the <code>"SE"</code> attribute, extractable with <code><a href="https://easystats.github.io/parameters/reference/standard_error.html" class="external-link">parameters::standard_error()</a></code> (<a href="https://github.com/easystats/effectsize/issues/425" class="external-link">#425</a>).</li>
 <li>
@@ -108,8 +110,14 @@
 <code><a href="../reference/effectsize_deprecated.html">format_standardize()</a></code> has been deprecated in favor of <code><a href="https://easystats.github.io/insight/reference/format_standardize.html" class="external-link">insight::format_standardize()</a></code>.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="changes-development-version">Changes<a class="anchor" aria-label="anchor" href="#changes-development-version"></a></h3>
+<ul><li>The confidence intervals of <code><a href="../reference/rank_biserial.html">rank_biserial()</a></code> (and <code><a href="../reference/rank_biserial.html">cliffs_delta()</a></code>) have much better coverage properties by using Fisher’s <em>z</em> (the previous intervals used the variance under the null hypothesis and undercovered). This change also affects CIs of <code>p_superiority(parametric = FALSE)</code>, <code><a href="../reference/p_superiority.html">vd_a()</a></code> and <code><a href="../reference/p_superiority.html">wmw_odds()</a></code> (which are transformations of them). (<a href="https://github.com/easystats/effectsize/issues/500" class="external-link">#500</a>)</li>
+</ul></div>
+<div class="section level3">
 <h3 id="bug-fixes-development-version">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-development-version"></a></h3>
-<ul><li>ANOVA effect sizes of multivariate (<code>maov</code>, <code>mlm</code>) models keep the <code>ci</code>, <code>alternative</code> and <code>generalized</code> attributes, so their printed footers are complete.</li>
+<ul><li>
+<code><a href="../reference/r2_semipartial.html">r2_semipartial()</a></code> return the adjusted lower bound as specified in the documentation (previously was often smaller by one order of magnitude), and only when low bound is estimated.</li>
+<li>ANOVA effect sizes of multivariate (<code>maov</code>, <code>mlm</code>) models keep the <code>ci</code>, <code>alternative</code> and <code>generalized</code> attributes, so their printed footers are complete.</li>
 <li>Common language effect sizes now use consistent classes for plotting with <code>see</code> (<a href="https://github.com/easystats/effectsize/issues/709" class="external-link">#709</a>).</li>
 <li>Confidence bounds based on the noncentral <em>F</em> and chi-squared distributions are computed exactly; CIs of <code><a href="../reference/F_to_eta2.html">F_to_eta2()</a></code> and related functions (e.g., <code><a href="../reference/eta_squared.html">eta_squared()</a></code>), and of <code><a href="../reference/chisq_to_phi.html">chisq_to_phi()</a></code> and related functions (e.g., <code><a href="../reference/phi.html">cramers_v()</a></code>) can shift slightly.</li>
 <li>Improved compatibility with R 4.0 (<a href="https://github.com/easystats/effectsize/issues/739" class="external-link">#739</a>)</li>

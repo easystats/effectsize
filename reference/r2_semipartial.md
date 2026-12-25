@@ -72,9 +72,10 @@ for
 
 Confidence intervals are based on the normal approximation as provided
 by Alf and Graf (1999). An adjustment to the lower bound of the CI is
-used, to improve the coverage properties of the CIs, according to Algina
-et al (2008): If the *F* test associated with the \\(sr^2\\) is
-significant (at `1-ci` level), but the lower bound of the CI is 0, it is
+used, to improve the coverage properties of the CIs and agreement with
+the *F*-test, according to Algina et al (2008): If the *F* test
+associated with the \\(sr^2\\) is significant (with respect to `ci` and
+the `alternative` hypothesis), but the lower bound of the CI is 0, it is
 set to a small value (arbitrarily to a 10th of the estimated
 \\(sr^2\\)); if the *F* test is not significant, the lower bound is set
 to 0. (Additionally, lower and upper bound are "fixed" so that they
@@ -196,7 +197,7 @@ eta_squared(npk.aov, partial = FALSE)
 r2_semipartial(npk.aov)
 #> Term |      sr2 |       95% CI
 #> ------------------------------
-#> N    |     0.22 | [0.00, 1.00]
+#> N    |     0.22 | [0.02, 1.00]
 #> P    | 9.59e-03 | [0.00, 1.00]
 #> K    |     0.11 | [0.00, 1.00]
 #> 

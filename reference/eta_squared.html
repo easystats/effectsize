@@ -278,6 +278,22 @@ for sensible results. See examples and the <code>afex</code> package.</p>
 </div>
 
 <div class="section">
+<h3 id="cis-for-non-partial-indices">CIs for Non-Partial Indices<a class="anchor" aria-label="anchor" href="#cis-for-non-partial-indices"></a></h3>
+
+
+<p>Intervals for non-partial indices (<code>partial = FALSE</code>) in designs with
+multiple factors use an approximation. Additionally, the lower bound of the
+CI is adjusted to 0 when the <em>F</em>-test associated with the effect size is not
+significant, and to a small non-zero value when it is significant - this
+improves the coverage properties of the CIs. See <code><a href="r2_semipartial.html">r2_semipartial()</a></code>.</p>
+</div>
+
+    </div>
+    <div class="section level2">
+    <h2 id="available-effect-sizes">Available Effect Sizes<a class="anchor" aria-label="anchor" href="#available-effect-sizes"></a></h2>
+
+
+<div class="section">
 <h3 id="un-biased-estimate-of-eta">Un-Biased Estimate of Eta<a class="anchor" aria-label="anchor" href="#un-biased-estimate-of-eta"></a></h3>
 
 
@@ -363,11 +379,6 @@ effect size in the sample data). See <code><a href="https://mc-stan.org/rstantoo
 more info.</p>
 </div>
 
-    </div>
-    <div class="section level2">
-    <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p>Intervals for non-partial indices in designs with multiple factors use an
-approximation.</p>
     </div>
     <div class="section level2">
     <h2 id="confidence-compatibility-intervals-cis-">Confidence (Compatibility) Intervals (CIs)<a class="anchor" aria-label="anchor" href="#confidence-compatibility-intervals-cis-"></a></h2>

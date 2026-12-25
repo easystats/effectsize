@@ -222,7 +222,7 @@ Wt <- wilcox.test(1:10, 7:20, mu = -3, alternative = "less", exact = FALSE)
 effectsize(Wt)
 #> r (rank biserial) |         95% CI
 #> ----------------------------------
-#> -0.65             | [-1.00, -0.36]
+#> -0.65             | [-1.00, -0.27]
 #> 
 #> - Deviation from a difference of -3.
 #> - One-sided CIs: lower bound fixed at [-1.00].

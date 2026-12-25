@@ -123,25 +123,58 @@ to `+1` complete dominance of the fist sample (*all* values of the
 second sample are smaller than *all* the values of the first sample).\
 \
 Cliff's *delta* is an alias to the rank-biserial correlation in the two
-sample case.\
-\
-For the one sample and paired samples cases, zero differences are
-discarded by default. With `zeros = "pratt"` they are retained in the
-ranking and count toward the maximal rank sum (Pratt, 1959). See
-examples.
+sample case.
 
-## Ties
+## Ties and Zeros
 
 When tied values occur, they are each given the average of the ranks
 that would have been given had no ties occurred. This results in an
 effect size of reduced magnitude. A correction has been applied for
 Kendall's *W*.
 
+For the one sample and paired samples cases in `rank_biserial()`, zero
+differences are discarded by default. With `zeros = "pratt"` they are
+retained in the ranking and count toward the maximal rank sum (Pratt,
+1959). See examples.
+
 ## Confidence (Compatibility) Intervals (CIs)
 
-Confidence intervals for the rank-biserial correlation (and Cliff's
-*delta*) are estimated using the normal approximation (via Fisher's
-transformation).
+Confidence intervals are computed on Fisher's *z* scale, `atanh(r)`, and
+back-transformed with
+[`tanh()`](https://rdrr.io/r/base/Hyperbolic.html). (`WIP/rb_coverage/`
+in the package sources provides a simulation study of for the coverage
+of these methods.)
+
+For **two independent samples**, the variance of the \\(\hat{p}\\) ([the
+probability of
+superiority](https://easystats.github.io/effectsize/reference/p_superiority.md))
+is the Brunner-Munzel placement variance (Brunner & Munzel, 2000;
+Neubert & Brunner, 2007). The interval uses the delta method for
+Fisher's *z* and a *t* quantile with the Brunner-Munzel (Satterthwaite)
+degrees of freedom. If the variance estimate is zero (complete
+separation of the samples, or all values tied), the score interval of
+Newcombe (2006, method 5) is returned.
+
+For **one sample and paired samples**, the variance is the jackknife
+variance of the U-statistic (Hoeffding, 1948; Lee, 1990). The interval
+uses a *t* quantile with `n - 1` degrees of freedom. If the variance
+estimate is zero (or `n = 2`), a Wilson score interval is returned. The
+sample size `n` is respects `zeros = "drop"` or `zeros = "pratt"` (see
+above).
+
+The Common Language Effect Sizes that are transformations of the
+rank-biserial correlation (`p_superiority(parametric = FALSE)`,
+[`vd_a()`](https://easystats.github.io/effectsize/reference/p_superiority.md),
+[`wmw_odds()`](https://easystats.github.io/effectsize/reference/p_superiority.md),
+see
+[`rb_to_p_superiority()`](https://easystats.github.io/effectsize/reference/diff_to_cles.md))
+inherit these intervals. The non-parametric
+[`cohens_u1()`](https://easystats.github.io/effectsize/reference/p_superiority.md),
+[`cohens_u2()`](https://easystats.github.io/effectsize/reference/p_superiority.md),
+[`cohens_u3()`](https://easystats.github.io/effectsize/reference/p_superiority.md)
+and
+[`p_overlap()`](https://easystats.github.io/effectsize/reference/p_superiority.md)
+use the bootstrap.
 
 ## CIs and Significance Tests
 
@@ -190,6 +223,23 @@ package](https://easystats.github.io/see/articles/effectsize.html).
 - Cliff, N. (1993). Dominance statistics: Ordinal analyses to answer
   ordinal questions. Psychological bulletin, 114(3), 494.
 
+- Brunner, E., & Munzel, U. (2000). The nonparametric Behrens-Fisher
+  problem: Asymptotic theory and a small-sample approximation.
+  Biometrical Journal, 42(1), 17-25.
+
+- Neubert, K., & Brunner, E. (2007). A studentized permutation test for
+  the non-parametric Behrens-Fisher problem. Computational Statistics &
+  Data Analysis, 51(10), 5192-5204.
+
+- Newcombe, R. G. (2006). Confidence intervals for an effect size
+  measure based on the Mann-Whitney statistic. Part 2: Asymptotic
+  methods and evaluation. Statistics in Medicine, 25(4), 559-573.
+
+- Hoeffding, W. (1948). A class of statistics with asymptotically normal
+  distribution. Annals of Mathematical Statistics, 19(3), 293-325.
+
+- Lee, A. J. (1990). U-statistics: Theory and practice. Marcel Dekker.
+
 - Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed
   rank procedures. Journal of the American Statistical Association,
   54(287), 655-667.
@@ -227,7 +277,7 @@ mtcars$cyl <- factor(mtcars$cyl)
 (rb <- rank_biserial(mpg ~ am, data = mtcars))
 #> r (rank biserial) |         95% CI
 #> ----------------------------------
-#> -0.66             | [-0.84, -0.36]
+#> -0.66             | [-0.88, -0.22]
 # Same as:
 # rank_biserial("mpg", "am", data = mtcars)
 # rank_biserial(mtcars$mpg[mtcars$am=="0"], mtcars$mpg[mtcars$am=="1"])
@@ -237,19 +287,19 @@ mtcars$cyl <- factor(mtcars$cyl)
 rank_biserial(mpg ~ am, data = mtcars, mu = -5)
 #> r (rank biserial) |        95% CI
 #> ---------------------------------
-#> -0.21             | [-0.56, 0.20]
+#> -0.21             | [-0.61, 0.27]
 #> 
 #> - Deviation from a difference of -5.
 print(rb, append_CLES = TRUE)
 #> r (rank biserial) |         95% CI
 #> ----------------------------------
-#> -0.66             | [-0.84, -0.36]
+#> -0.66             | [-0.88, -0.22]
 #> 
 #> 
 #> ## Common Language Effect Sizes:
 #> Pr(superiority) |       95% CI
 #> ------------------------------
-#> 0.17            | [0.08, 0.32]
+#> 0.17            | [0.06, 0.39]
 #> 
 #> - Non-parametric CLES
 
@@ -263,7 +313,7 @@ depression <- data.frame(first = x, second = y, change = y - x)
 rank_biserial(change ~ 1, data = depression)
 #> r (rank biserial) |         95% CI
 #> ----------------------------------
-#> -0.89             | [-0.98, -0.56]
+#> -0.89             | [-0.99, -0.19]
 
 # same as:
 # rank_biserial("change", data = depression)
@@ -273,20 +323,20 @@ rank_biserial(change ~ 1, data = depression)
 rank_biserial(change ~ 1, data = depression, mu = -0.5)
 #> r (rank biserial) |        95% CI
 #> ---------------------------------
-#> 0.11              | [-0.55, 0.69]
+#> 0.11              | [-0.73, 0.82]
 #> 
 #> - Deviation from a difference of -0.5.
 rank_biserial(change ~ 1, data = depression, zeros = "pratt") # keeps zeros
 #> r (rank biserial) |         95% CI
 #> ----------------------------------
-#> -0.84             | [-0.96, -0.46]
+#> -0.84             | [-0.98, -0.12]
 
 
 # Paired Samples ----------
 (rb <- rank_biserial(Pair(first, second) ~ 1, data = depression))
 #> r (rank biserial) |       95% CI
 #> --------------------------------
-#> 0.89              | [0.56, 0.98]
+#> 0.89              | [0.19, 0.99]
 
 # same as:
 # rank_biserial(depression$first, depression$second, paired = TRUE)
@@ -298,7 +348,7 @@ interpret_rank_biserial(0.78)
 interpret(rb, rules = "funder2019")
 #> r (rank biserial) |       95% CI | Interpretation
 #> -------------------------------------------------
-#> 0.89              | [0.56, 0.98] |     very large
+#> 0.89              | [0.19, 0.99] |     very large
 #> 
 #> - Interpretation rule: funder2019
 # }

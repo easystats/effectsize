@@ -200,22 +200,36 @@ sample are larger than <em>all</em> the values of the first sample) to <code>+1<
 dominance of the fist sample (<em>all</em> values of the second sample are smaller
 than <em>all</em> the values of the first sample).
 <br><br>
-Cliff's <em>delta</em> is an alias to the rank-biserial correlation in the two sample case.
-<br><br>
-For the one sample and paired samples cases, zero differences are discarded
-by default. With <code>zeros = "pratt"</code> they are retained in the ranking and
-count toward the maximal rank sum (Pratt, 1959). See examples.</p>
+Cliff's <em>delta</em> is an alias to the rank-biserial correlation in the two sample case.</p>
     </div>
     <div class="section level2">
-    <h2 id="ties">Ties<a class="anchor" aria-label="anchor" href="#ties"></a></h2>
+    <h2 id="ties-and-zeros">Ties and Zeros<a class="anchor" aria-label="anchor" href="#ties-and-zeros"></a></h2>
     <p>When tied values occur, they are each given the average of the ranks that
 would have been given had no ties occurred. This results in an effect size of
 reduced magnitude. A correction has been applied for Kendall's <em>W</em>.</p>
+<p>For the one sample and paired samples cases in <code>rank_biserial()</code>, zero differences
+are discarded by default. With <code>zeros = "pratt"</code> they are retained in the ranking and
+count toward the maximal rank sum (Pratt, 1959). See examples.</p>
     </div>
     <div class="section level2">
     <h2 id="confidence-compatibility-intervals-cis-">Confidence (Compatibility) Intervals (CIs)<a class="anchor" aria-label="anchor" href="#confidence-compatibility-intervals-cis-"></a></h2>
-    <p>Confidence intervals for the rank-biserial correlation (and Cliff's <em>delta</em>)
-are estimated using the normal approximation (via Fisher's transformation).</p>
+    <p>Confidence intervals are computed on Fisher's <em>z</em> scale, <code>atanh(r)</code>, and back-transformed with <code><a href="https://rdrr.io/r/base/Hyperbolic.html" class="external-link">tanh()</a></code>.
+(<code>WIP/rb_coverage/</code> in the package sources provides a simulation study of for the coverage of these methods.)</p>
+<p>For <strong>two independent samples</strong>, the variance of the \(\hat{p}\) (<a href="p_superiority.html">the probability of superiority</a>) is the Brunner-Munzel placement
+variance (Brunner &amp; Munzel, 2000; Neubert &amp; Brunner, 2007). The interval
+uses the delta method for Fisher's <em>z</em> and a <em>t</em> quantile with the
+Brunner-Munzel (Satterthwaite) degrees of freedom. If the variance estimate
+is zero (complete separation of the samples, or all values tied), the score
+interval of Newcombe (2006, method 5) is returned.</p>
+<p>For <strong>one sample and paired samples</strong>, the variance is the jackknife variance
+of the U-statistic (Hoeffding, 1948; Lee, 1990). The interval uses a <em>t</em>
+quantile with <code>n - 1</code> degrees of freedom. If the variance estimate is zero
+(or <code>n = 2</code>), a Wilson score interval is returned. The sample size <code>n</code> is
+respects <code>zeros = "drop"</code> or <code>zeros = "pratt"</code> (see above).</p>
+<p>The Common Language Effect Sizes that are transformations of the rank-biserial
+correlation (<code>p_superiority(parametric = FALSE)</code>, <code><a href="p_superiority.html">vd_a()</a></code>, <code><a href="p_superiority.html">wmw_odds()</a></code>, see
+<code><a href="diff_to_cles.html">rb_to_p_superiority()</a></code>) inherit these intervals. The non-parametric <code><a href="p_superiority.html">cohens_u1()</a></code>,
+<code><a href="p_superiority.html">cohens_u2()</a></code>, <code><a href="p_superiority.html">cohens_u3()</a></code> and <code><a href="p_superiority.html">p_overlap()</a></code> use the bootstrap.</p>
     </div>
     <div class="section level2">
     <h2 id="cis-and-significance-tests">CIs and Significance Tests<a class="anchor" aria-label="anchor" href="#cis-and-significance-tests"></a></h2>
@@ -258,6 +272,18 @@ nonparametric correlation. Comprehensive Psychology, 3, 11-IT.</p></li>
 behavioral sciences. John Wiley &amp; Sons Inc.</p></li>
 <li><p>Cliff, N. (1993). Dominance statistics: Ordinal analyses to answer ordinal
 questions. Psychological bulletin, 114(3), 494.</p></li>
+<li><p>Brunner, E., &amp; Munzel, U. (2000). The nonparametric Behrens-Fisher problem:
+Asymptotic theory and a small-sample approximation. Biometrical Journal,
+42(1), 17-25.</p></li>
+<li><p>Neubert, K., &amp; Brunner, E. (2007). A studentized permutation test for the
+non-parametric Behrens-Fisher problem. Computational Statistics &amp; Data
+Analysis, 51(10), 5192-5204.</p></li>
+<li><p>Newcombe, R. G. (2006). Confidence intervals for an effect size measure
+based on the Mann-Whitney statistic. Part 2: Asymptotic methods and
+evaluation. Statistics in Medicine, 25(4), 559-573.</p></li>
+<li><p>Hoeffding, W. (1948). A class of statistics with asymptotically normal
+distribution. Annals of Mathematical Statistics, 19(3), 293-325.</p></li>
+<li><p>Lee, A. J. (1990). U-statistics: Theory and practice. Marcel Dekker.</p></li>
 <li><p>Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed rank
 procedures. Journal of the American Statistical Association, 54(287),
 655-667. <a href="https://doi.org/10.1080/01621459.1959.10501526" class="external-link">doi:10.1080/01621459.1959.10501526</a></p></li>
@@ -290,7 +316,7 @@ revisited. An overview of some recommended measures of effect size.</p></li>
 <span class="r-in"><span><span class="op">(</span><span class="va">rb</span> <span class="op">&lt;-</span> <span class="fu">rank_biserial</span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> r (rank biserial) |         95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.66             | [-0.84, -0.36]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.66             | [-0.88, -0.22]</span>
 <span class="r-in"><span><span class="co"># Same as:</span></span></span>
 <span class="r-in"><span><span class="co"># rank_biserial("mpg", "am", data = mtcars)</span></span></span>
 <span class="r-in"><span><span class="co"># rank_biserial(mtcars$mpg[mtcars$am=="0"], mtcars$mpg[mtcars$am=="1"])</span></span></span>
@@ -300,19 +326,19 @@ revisited. An overview of some recommended measures of effect size.</p></li>
 <span class="r-in"><span><span class="fu">rank_biserial</span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span>, data <span class="op">=</span> <span class="va">mtcars</span>, mu <span class="op">=</span> <span class="op">-</span><span class="fl">5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> r (rank biserial) |        95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.21             | [-0.56, 0.20]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.21             | [-0.61, 0.27]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Deviation from a difference of -5.</span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">rb</span>, append_CLES <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> r (rank biserial) |         95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.66             | [-0.84, -0.36]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.66             | [-0.88, -0.22]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ## Common Language Effect Sizes:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Pr(superiority) |       95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.17            | [0.08, 0.32]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.17            | [0.06, 0.39]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Non-parametric CLES</span></span>
 <span class="r-in"><span></span></span>
@@ -326,7 +352,7 @@ revisited. An overview of some recommended measures of effect size.</p></li>
 <span class="r-in"><span><span class="fu">rank_biserial</span><span class="op">(</span><span class="va">change</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">depression</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> r (rank biserial) |         95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.89             | [-0.98, -0.56]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.89             | [-0.99, -0.19]</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># same as:</span></span></span>
 <span class="r-in"><span><span class="co"># rank_biserial("change", data = depression)</span></span></span>
@@ -336,20 +362,20 @@ revisited. An overview of some recommended measures of effect size.</p></li>
 <span class="r-in"><span><span class="fu">rank_biserial</span><span class="op">(</span><span class="va">change</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">depression</span>, mu <span class="op">=</span> <span class="op">-</span><span class="fl">0.5</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> r (rank biserial) |        95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.11              | [-0.55, 0.69]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.11              | [-0.73, 0.82]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Deviation from a difference of -0.5.</span></span>
 <span class="r-in"><span><span class="fu">rank_biserial</span><span class="op">(</span><span class="va">change</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">depression</span>, zeros <span class="op">=</span> <span class="st">"pratt"</span><span class="op">)</span> <span class="co"># keeps zeros</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> r (rank biserial) |         95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.84             | [-0.96, -0.46]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.84             | [-0.98, -0.12]</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Paired Samples ----------</span></span></span>
 <span class="r-in"><span><span class="op">(</span><span class="va">rb</span> <span class="op">&lt;-</span> <span class="fu">rank_biserial</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Pair.html" class="external-link">Pair</a></span><span class="op">(</span><span class="va">first</span>, <span class="va">second</span><span class="op">)</span> <span class="op">~</span> <span class="fl">1</span>, data <span class="op">=</span> <span class="va">depression</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> r (rank biserial) |       95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> --------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.89              | [0.56, 0.98]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.89              | [0.19, 0.99]</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># same as:</span></span></span>
 <span class="r-in"><span><span class="co"># rank_biserial(depression$first, depression$second, paired = TRUE)</span></span></span>
@@ -361,7 +387,7 @@ revisited. An overview of some recommended measures of effect size.</p></li>
 <span class="r-in"><span><span class="fu"><a href="interpret.html">interpret</a></span><span class="op">(</span><span class="va">rb</span>, rules <span class="op">=</span> <span class="st">"funder2019"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> r (rank biserial) |       95% CI | Interpretation</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.89              | [0.56, 0.98] |     very large</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.89              | [0.19, 0.99] |     very large</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Interpretation rule: funder2019</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
