@@ -57,8 +57,8 @@ degrees of freedom.}
 \item{n}{Total sample size.}
 
 \item{cells}{Number of cells (or levels) that define the effect: the number
-of groups for a one-way design, and the product of the numbers of levels of
-all factors involved in the effect for an interaction.}
+of groups for a one-way design, and the number of combinations of the levels
+of all factors involved in the effect for an interaction.}
 }
 \value{
 A data frame with the effect size (\code{RMSSE}) and its confidence
@@ -87,6 +87,11 @@ noncentrality parameters of the noncentral \emph{F} distribution for which the
 observed \emph{F} is the upper and lower quantile, and transforming the limits
 with the equation above (Steiger, 2004, Equation 18 and Examples 3, 5 and
 6).
+
+\code{rmsse()} counts the combinations of factor levels that are observed in the
+data. Empty cells are not counted. For nested terms such as \code{A/B}, the count
+is therefore the same whether the labels of \code{B} are reused within each level
+of \code{A} or are unique.
 
 The equation assumes equal cell sizes. \code{rmsse()} uses sequential
 (\code{\link[stats:anova]{stats::anova()}}) \emph{F} tests and \code{N / cells} as the per-cell sample size, so

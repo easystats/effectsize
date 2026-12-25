@@ -12,8 +12,8 @@
 #'   degrees of freedom.
 #' @param n Total sample size.
 #' @param cells Number of cells (or levels) that define the effect: the number
-#'   of groups for a one-way design, and the product of the numbers of levels of
-#'   all factors involved in the effect for an interaction.
+#'   of groups for a one-way design, and the number of combinations of the levels
+#'   of all factors involved in the effect for an interaction.
 #' @param ci Confidence Interval (CI) level.
 #' @param alternative A character string specifying the alternative hypothesis;
 #'   Controls the type of CI returned: `"greater"` (default) or `"less"`
@@ -41,6 +41,11 @@
 #' observed *F* is the upper and lower quantile, and transforming the limits
 #' with the equation above (Steiger, 2004, Equation 18 and Examples 3, 5 and
 #' 6).
+#'
+#' `rmsse()` counts the combinations of factor levels that are observed in the
+#' data. Empty cells are not counted. For nested terms such as `A/B`, the count
+#' is therefore the same whether the labels of `B` are reused within each level
+#' of `A` or are unique.
 #'
 #' The equation assumes equal cell sizes. `rmsse()` uses sequential
 #' ([stats::anova()]) *F* tests and `N / cells` as the per-cell sample size, so
@@ -133,17 +138,15 @@ rmsse.lm <- function(
     function(x) is.factor(x) || is.character(x) || is.logical(x),
     logical(1)
   )
-  n_lev <- vapply(
-    mf,
-    function(x) length(unique(x[!is.na(x)])),
-    numeric(1)
-  )
+  # rows with zero weight are not observations (they are not part of `n`)
+  obs <- if (is.null(model$weights)) mf else mf[model$weights != 0, , drop = FALSE]
   cells <- vapply(
     tab$Parameter,
     function(term) {
       vars <- rownames(fac)[fac[, term] > 0]
       if (all(vars %in% names(is_fac)) && all(is_fac[vars])) {
-        prod(n_lev[vars])
+        # observed combinations, so that empty and nested cells are correct
+        as.numeric(nrow(unique(obs[vars])))
       } else {
         NA_real_
       }

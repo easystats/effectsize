@@ -136,3 +136,32 @@ test_that("rmsse() for models", {
   expect_false("CI_low" %in% colnames(res))
   expect_error(rmsse(glm(am ~ factor(cyl), binomial(), mtcars)), "linear")
 })
+
+test_that("rmsse() counts observed cells", {
+  # balanced nested design, 5 observations per cell: psi = sqrt(F / 5)
+  d <- expand.grid(B = 1:3, A = 1:4, r = 1:5)
+  d$A <- factor(d$A)
+  d$B1 <- factor(d$B)
+  d$B2 <- interaction(d$A, d$B1, drop = TRUE)
+  set.seed(1)
+  d$y <- rnorm(60) + d$B
+
+  # labels of B reused within A, and unique labels
+  for (fit in list(lm(y ~ A / B1, d), lm(y ~ A / B2, d))) {
+    res <- rmsse(fit)
+    f <- anova(fit)[["F value"]][1:2]
+    expect_equal(res$RMSSE, sqrt(f / c(15, 5)), ignore_attr = TRUE)
+  }
+
+  # crossed design with one empty cell: 11 cells of 5 observations
+  e <- d[!(d$A == "1" & d$B == 1), ]
+  fit <- lm(y ~ A * B1, e)
+  res <- rmsse(fit)
+  f <- anova(fit)[["F value"]][1:3]
+  n_per_level <- c(55 / 4, 55 / 3, 5)
+  expect_equal(res$RMSSE, sqrt(f / n_per_level), ignore_attr = TRUE)
+
+  # a cell in which all weights are zero is empty, too
+  fit <- lm(y ~ A * B1, d, weights = as.numeric(!(d$A == "1" & d$B == 1)))
+  expect_equal(rmsse(fit)$RMSSE, res$RMSSE, tolerance = 1e-8)
+})
