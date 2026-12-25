@@ -88,6 +88,12 @@
   can shift slightly.
 - Improved compatibility with R 4.0
   ([\#739](https://github.com/easystats/effectsize/issues/739))
+- [`pearsons_c()`](https://easystats.github.io/effectsize/reference/phi.md)
+  and
+  [`chisq_to_pearsons_c()`](https://easystats.github.io/effectsize/reference/chisq_to_phi.md)
+  no longer fail with `alternative = NULL`.
+  `parameters::model_parameters(es_type = "pearsons_c")` uses this
+  value.
 - `nnet()` correctly returns two sided CIs (thanks
   [@soodoku](https://github.com/soodoku))
 - [`cohens_f()`](https://easystats.github.io/effectsize/reference/eta_squared.md)

@@ -114,6 +114,8 @@
 <li>Confidence bounds based on the noncentral <em>F</em> and chi-squared distributions are computed exactly; CIs of <code><a href="../reference/F_to_eta2.html">F_to_eta2()</a></code> and related functions (e.g., <code><a href="../reference/eta_squared.html">eta_squared()</a></code>), and of <code><a href="../reference/chisq_to_phi.html">chisq_to_phi()</a></code> and related functions (e.g., <code><a href="../reference/phi.html">cramers_v()</a></code>) can shift slightly.</li>
 <li>Improved compatibility with R 4.0 (<a href="https://github.com/easystats/effectsize/issues/739" class="external-link">#739</a>)</li>
 <li>
+<code><a href="../reference/phi.html">pearsons_c()</a></code> and <code><a href="../reference/chisq_to_phi.html">chisq_to_pearsons_c()</a></code> no longer fail with <code>alternative = NULL</code>. <code>parameters::model_parameters(es_type = "pearsons_c")</code> uses this value.</li>
+<li>
 <code>nnet()</code> correctly returns two sided CIs (thanks <a href="https://github.com/soodoku" class="external-link">@soodoku</a>)</li>
 <li>
 <code><a href="../reference/eta_squared.html">cohens_f()</a></code> respects <code>generalized</code> argument (thanks <a href="https://github.com/soodoku" class="external-link">@soodoku</a>)</li>
