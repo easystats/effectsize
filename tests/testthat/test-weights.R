@@ -116,3 +116,27 @@ test_that("weighted d, g, delta equal replicated rows", {
   expect_equal(cohens_d(x, mu = 0, weights = w)$Cohens_d, m / s, tolerance = 1e-8)
   expect_error(cohens_d(x, c(1, 2, 3), weights = w), "grouping")
 })
+
+test_that("weights and `subset` drop the same rows", {
+  d <- data.frame(
+    y = c(1.2, 3.4, 2.2, 5.1, 4.4, 6.3, 2.9, 3.8, 5.5, 4.1),
+    g = rep(c("a", "b"), each = 5),
+    w = c(1, 3, 2, 1, 2, 2, 1, 4, 1, 3),
+    s = rep(1:2, 5),
+    stringsAsFactors = FALSE
+  )
+  r <- rep_rows(d, d$w)
+  ref <- cohens_d(y ~ g, data = r, subset = s == 1)
+
+  expect_equal(cohens_d(y ~ g, data = d, subset = s == 1, weights = d$w), ref, ignore_attr = TRUE)
+  expect_equal(cohens_d(y ~ g, data = d, subset = s == 1, weights = "w"), ref, ignore_attr = TRUE)
+
+  # missing values dropped by `na.action`
+  d$y[3] <- NA
+  r <- rep_rows(d, d$w)
+  expect_equal(
+    cohens_d(y ~ g, data = d, weights = "w", na.action = na.omit),
+    cohens_d(y ~ g, data = r, na.action = na.omit),
+    ignore_attr = TRUE
+  )
+})

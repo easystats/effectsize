@@ -26,8 +26,11 @@
       )
     }
 
-    # Pull columns
-    mf <- .resolve_formula(x, data, ...)
+    # Pull columns. `weights` go into the model frame, so that `subset` and
+    # `na.action` drop the same rows as in `x` and `y`
+    mf <- .resolve_formula(x, data, ..., wts = .resolve_char(weights, data))
+    weights <- mf[["(weights)"]]
+    mf[["(weights)"]] <- NULL
 
     if (ncol(mf) > 2L) {
       insight::format_error("Formula must have only one term on the RHS.")
@@ -63,6 +66,7 @@
     x <- as.numeric(x)
   }
 
+  # for formulas, `weights` is already a vector from the model frame
   weights <- .check_weights(.resolve_char(weights, data), NROW(x))
   wx <- wy <- weights
 
@@ -539,7 +543,8 @@
   data,
   subset,
   na.action = stats::na.pass,
-  ...
+  ...,
+  wts = NULL
 ) {
   cl <- match.call(expand.dots = FALSE)
   cl[[1]] <- quote(stats::model.frame)
@@ -553,6 +558,9 @@
   }
 
   cl$... <- NULL
+  # pass the values, so that a column in `data` cannot mask the argument
+  cl$wts <- NULL
+  cl$weights <- wts
   eval.parent(cl)
 }
 
