@@ -27,6 +27,7 @@
 - Common language effect sizes now use consistent classes for plotting with `see` (#709).
 - Confidence bounds based on the noncentral *F* and chi-squared distributions are computed exactly; CIs of `F_to_eta2()` and related functions (e.g., `eta_squared()`), and of `chisq_to_phi()` and related functions (e.g., `cramers_v()`) can shift slightly.
 - Improved compatibility with R 4.0 (#739)
+- `pearsons_c()` and `chisq_to_pearsons_c()` no longer fail with `alternative = NULL`. `parameters::model_parameters(es_type = "pearsons_c")` uses this value.
 - `nnet()` correctly returns two sided CIs (thanks @soodoku)
 - `cohens_f()` respects `generalized` argument (thanks @soodoku)
 - `r_to_oddsratio()` properly respects `n` related arguments (thanks @soodoku)
