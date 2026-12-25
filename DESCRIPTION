@@ -86,6 +86,7 @@ Suggests:
     boot,
     brms,
     car,
+    clusterGeneration,
     emmeans,
     gt,
     knitr,

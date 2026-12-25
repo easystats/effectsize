@@ -12,6 +12,9 @@
   - New `rules_list` class for lists of rules `c(rule1, rules2, ...)`.
   - New print method for rules and rules lists.
 - `t_to_d()` gains `n1` and `n2` arguments (independent group sizes) to compute Cohen's *d* as from `t` statistic (#212).
+
+- New `transform()` method for rules, allowing to applied transformed rules.
+- `interpret_cfi()`, `interpret_rmsea()` and `interpret_srmr()` accept dynamic fit index cutoffs from `performance::dynamic_fit_cutoffs()` as `rules`, and `interpret()` interprets the fit indices of such an object (#392).
 - `rank_biserial()` gains a `zeros` for one sample and paired samples cases. Set `zeros = "pratt"` to keep zero differences (Pratt, 1959) instead of dropping them (#502).
 - `eta_squared()` and related ANOVA effect sizes warn when effect sizes are based on Type I (sequential) sums of squares for models with more than one term (#526). Use `verbose = FALSE` to silence the warning.
 - `kendalls_w()`, `rank_epsilon_squared()` and `rank_eta_squared()` compute confidence intervals from noncentral distributions (#493, #494). The `iterations` argument is deprecated and ignored.
@@ -45,7 +48,6 @@
 - Effect sizes that rely on bootstrap for confidence intervals (e.g., non-parametric common language effect sizes) no longer error or drop the CI columns when all bootstrap estimates are equal or all are `NA` (easystats/report#454).
 - `effectsize()` for `kruskal.test(x, g)` no longer fails with a numeric `g`.
 - `cohens_u2()`, `cohens_u3()` and `p_overlap()` with `parametric = FALSE` compute one sided CIs with the adjusted confidence level and store `alternative` and `mu` in the output.
-
 
 # effectsize 1.0.3
 
