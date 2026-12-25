@@ -12,7 +12,7 @@
 - `t_to_d()` gains `n1` and `n2` arguments (independent group sizes) to compute Cohen's *d* as from `t` statistic (#212).
 
 - New `transform()` method for rules, allowing to applied transformed rules.
-- New function `bootstrap_es()` computes percentile bootstrap CIs for an effect size function. It resamples rows, or the levels of random grouping variables (`group`), optionally within fixed strata (`strata`) (#578).
+- New function `bootstrap_es()` computes percentile bootstrap CIs for an effect size function. It resamples rows, or the levels of one random grouping variable (`group`), optionally within fixed strata (`strata`) (#578).
 - `rank_biserial()` gains a `zeros` for one sample and paired samples cases. Set `zeros = "pratt"` to keep zero differences (Pratt, 1959) instead of dropping them (#502).
 - `eta_squared()` and related ANOVA effect sizes warn when effect sizes are based on Type I (sequential) sums of squares for models with more than one term (#526). Use `verbose = FALSE` to silence the warning.
 - `kendalls_w()`, `rank_epsilon_squared()` and `rank_eta_squared()` compute confidence intervals from noncentral distributions (#493, #494). The `iterations` argument is deprecated and ignored.

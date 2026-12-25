@@ -1,7 +1,7 @@
 #' Bootstrap Confidence Intervals for Any Effect Size
 #'
 #' Compute a percentile bootstrap confidence interval for an effect size by
-#' resampling the rows of the data, or the levels of random grouping variables,
+#' resampling the rows of the data, or the levels of a random grouping variable,
 #' with replacement (Efron & Tibshirani, 1993; Davison & Hinkley, 1997).
 #'
 #' @param data A data frame.
@@ -10,10 +10,14 @@
 #'   a single effect size, either as an `effectsize_table` or as a number.
 #' @param ... Arguments passed to `fun`, such as a formula. `ci` and
 #'   `alternative` set the bootstrap CI and are not passed to `fun`.
-#' @param group Optional names of columns in `data` that define random grouping
-#'   variables, such as a participant ID. The levels of `group` are resampled
-#'   with replacement, and each sampled level keeps all its rows. Each sampled
-#'   level is relabeled, so `fun` treats a level sampled twice as two units.
+#' @param group Optional name of one column in `data` that defines a random
+#'   grouping variable, such as a participant ID. The levels of `group` are
+#'   resampled with replacement, and each sampled level keeps all its rows. Each
+#'   sampled level is relabeled, so `fun` treats a level sampled twice as two
+#'   units. For nested designs, give the highest level (the level whose units
+#'   were sampled independently), such as the school for pupils in classes in
+#'   schools. Crossed random factors, such as participants and items, are not
+#'   supported.
 #' @param strata Optional names of columns in `data` that define fixed grouping
 #'   variables, such as the groups of a between-subjects design. Rows, or levels
 #'   of `group`, are resampled within each stratum, which keeps the size of each
@@ -32,6 +36,9 @@
 #' measures or clustered data, so that the observations of a participant or a
 #' cluster stay together. With both, each level of `group` must belong to a
 #' single stratum.
+#'
+#' Rows with missing values in the `group` or `strata` columns are dropped, with
+#' a message, before the point estimate and the resampling.
 #'
 #' @return A data frame with the effect size and its bootstrap CI (`CI_low` and
 #'   `CI_high`), of class `effectsize_table`.
@@ -87,6 +94,26 @@ bootstrap_es <- function(
     )
   }
 
+  if (length(group) > 1L) {
+    insight::format_error(
+      "`group` must name exactly one column.",
+      "For nested designs, give the highest level (the level whose units were sampled independently)."
+    )
+  }
+
+  # the estimate and the resamples use the same rows
+  if (length(c(group, strata))) {
+    keep <- stats::complete.cases(data[c(group, strata)])
+    if (!all(keep)) {
+      insight::format_alert(paste0(
+        "Dropped ",
+        sum(!keep),
+        " row(s) with missing values in `group` or `strata`."
+      ))
+      data <- data[keep, , drop = FALSE]
+    }
+  }
+
   .fun <- if ("ci" %in% names(formals(fun))) {
     function(.d) fun(..., data = .d, ci = NULL)
   } else {
@@ -115,7 +142,7 @@ bootstrap_es <- function(
       )
     } else {
       # resample the levels of `group`; each keeps all its rows
-      rows <- split(seq_len(nrow(data)), interaction(data[group], drop = TRUE))
+      rows <- split(seq_len(nrow(data)), data[[group]], drop = TRUE)
       unit_strata <- lapply(rows, function(r) unique(strata_id[r]))
       if (any(lengths(unit_strata) > 1L)) {
         insight::format_error(
@@ -130,9 +157,7 @@ bootstrap_es <- function(
           .d <- data[unlist(sel, use.names = FALSE), , drop = FALSE]
           # relabel, so a level sampled twice counts as two units
           copy <- rep(seq_along(sel), lengths(sel))
-          for (g in group) {
-            .d[[g]] <- paste(.d[[g]], copy, sep = "_")
-          }
+          .d[[group]] <- paste(.d[[group]], copy, sep = "_")
           .es(.d)
         },
         R = iterations,

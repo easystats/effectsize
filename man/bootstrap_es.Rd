@@ -25,10 +25,14 @@ a single effect size, either as an \code{effectsize_table} or as a number.}
 \item{...}{Arguments passed to \code{fun}, such as a formula. \code{ci} and
 \code{alternative} set the bootstrap CI and are not passed to \code{fun}.}
 
-\item{group}{Optional names of columns in \code{data} that define random grouping
-variables, such as a participant ID. The levels of \code{group} are resampled
-with replacement, and each sampled level keeps all its rows. Each sampled
-level is relabeled, so \code{fun} treats a level sampled twice as two units.}
+\item{group}{Optional name of one column in \code{data} that defines a random
+grouping variable, such as a participant ID. The levels of \code{group} are
+resampled with replacement, and each sampled level keeps all its rows. Each
+sampled level is relabeled, so \code{fun} treats a level sampled twice as two
+units. For nested designs, give the highest level (the level whose units
+were sampled independently), such as the school for pupils in classes in
+schools. Crossed random factors, such as participants and items, are not
+supported.}
 
 \item{strata}{Optional names of columns in \code{data} that define fixed grouping
 variables, such as the groups of a between-subjects design. Rows, or levels
@@ -37,13 +41,9 @@ stratum fixed.}
 
 \item{ci}{Confidence Interval (CI) level}
 
-\item{alternative}{a character string specifying the alternative hypothesis;
-Controls the type of CI returned: \code{"two.sided"} (default, two-sided CI),
-\code{"greater"} or \code{"less"} (one-sided CI). Partial matching is allowed (e.g.,
-\code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs} in \link{effectsize_CIs}.}
-
-\item{iterations}{The number of bootstrap replicates for computing confidence
-intervals. Only applies when \code{ci} is not \code{NULL}.}
+\item{alternative}{Confidence interval type. \code{"greater"} (the default)
+computes a one-sided lower bound, \code{"less"} computes a one-sided upper
+bound, and \code{"two.sided"} computes both bounds.}
 }
 \value{
 A data frame with the effect size and its bootstrap CI (\code{CI_low} and
@@ -51,7 +51,7 @@ A data frame with the effect size and its bootstrap CI (\code{CI_low} and
 }
 \description{
 Compute a percentile bootstrap confidence interval for an effect size by
-resampling the rows of the data, or the levels of random grouping variables,
+resampling the rows of the data, or the levels of a random grouping variable,
 with replacement (Efron & Tibshirani, 1993; Davison & Hinkley, 1997).
 }
 \details{
@@ -66,6 +66,9 @@ resample, such as the two groups of \code{\link[=cohens_d]{cohens_d()}}. Use \co
 measures or clustered data, so that the observations of a participant or a
 cluster stay together. With both, each level of \code{group} must belong to a
 single stratum.
+
+Rows with missing values in the \code{group} or \code{strata} columns are dropped, with
+a message, before the point estimate and the resampling.
 }
 \examples{
 \donttest{

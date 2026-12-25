@@ -146,3 +146,43 @@ test_that("bootstrap_es() checks its input (#578)", {
     "single level of `strata`"
   )
 })
+
+test_that("bootstrap_es() allows one `group` variable (#578)", {
+  skip_if_not_installed("boot")
+
+  d <- expand.grid(s = factor(1:5), i = factor(1:4))
+  d$y <- seq_len(nrow(d))
+  expect_error(
+    bootstrap_es(d, function(data) mean(data$y), group = c("s", "i")),
+    "highest level"
+  )
+})
+
+test_that("bootstrap_es() drops rows with missing `group` or `strata` (#578)", {
+  skip_if_not_installed("boot")
+
+  mt <- mtcars
+  mt$am <- factor(mt$am)
+  mt$id <- rep(1:16, each = 2)
+  mt$am[1:3] <- NA
+  complete <- mt[-(1:3), ]
+
+  # same result as the data without these rows
+  run <- function() bootstrap_es(mt, cohens_d, mpg ~ am, strata = "am", iterations = 100)
+  expect_message(run(), "Dropped 3 row")
+  set.seed(1)
+  res <- suppressMessages(run())
+  set.seed(1)
+  ref <- bootstrap_es(complete, cohens_d, mpg ~ am, strata = "am", iterations = 100)
+  expect_identical(res, ref)
+
+  # the estimate and the resamples use the same rows
+  mt$id[1:3] <- NA
+  run <- function() bootstrap_es(mt, function(data) nrow(data), group = "id", iterations = 50)
+  expect_message(run(), "Dropped 3 row")
+  res <- suppressMessages(run())
+  expect_identical(res[[1]], as.double(nrow(complete)))
+  # 15 units, of which one has a single row (row 4)
+  expect_gte(res$CI_low, 15)
+  expect_lte(res$CI_high, 30)
+})
