@@ -22,6 +22,10 @@
 - `cohens_w()`, `pearsons_c()`, `fei()`, `chisq_to_cohens_w()`, `chisq_to_pearsons_c()` and `chisq_to_fei()` now adjust for small-sample bias by default. Set `adjust = FALSE` to retain the unadjusted values and column names (#588).
 - `format_standardize()` has been deprecated in favor of `insight::format_standardize()`.
 
+## Changes
+
+- The confidence intervals of `rank_biserial()` (and `cliffs_delta()`) have much better coverage properties by using Fisher's *z* (the previous intervals used the variance under the null hypothesis and undercovered). This change also affects CIs of `p_superiority(parametric = FALSE)`, `vd_a()` and `wmw_odds()` (which are transformations of them). (#500)
+
 ## Bug fixes
 
 - `r2_semipartial()` return the adjusted lower bound as specified in the documentation (previously was often smaller by one order of magnitude), and only when low bound is estimated.
