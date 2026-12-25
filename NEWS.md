@@ -2,6 +2,7 @@
 
 ## New features
 
+- `eta_squared(partial = FALSE)` (and related functions) now adjust the lower bound to 0 when the effect size is not significant and to a small non-zero value when it is significant (#770).
 - `omega_squared()` gains a `generalized` argument for generalized Omega squared (Olejnik & Algina, 2003) (#42).
 - Several effectsizes now store the standard error of the effect size in the `"SE"` attribute, extractable with `parameters::standard_error()` (#425).
 - `ci()` now supports `effectsize_table` objects (#425).
@@ -23,6 +24,7 @@
 
 ## Bug fixes
 
+- `r2_semipartial()` return the adjusted lower bound as specified in the documentation (previously was often smaller by one order of magnitude), and only when low bound is estimated.
 - ANOVA effect sizes of multivariate (`maov`, `mlm`) models keep the `ci`, `alternative` and `generalized` attributes, so their printed footers are complete.
 - Common language effect sizes now use consistent classes for plotting with `see` (#709).
 - Confidence bounds based on the noncentral *F* and chi-squared distributions are computed exactly; CIs of `F_to_eta2()` and related functions (e.g., `eta_squared()`), and of `chisq_to_phi()` and related functions (e.g., `cramers_v()`) can shift slightly.
