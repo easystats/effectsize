@@ -22,7 +22,11 @@
 #'   variables, such as the groups of a between-subjects design. Rows, or levels
 #'   of `group`, are resampled within each stratum, which keeps the size of each
 #'   stratum fixed.
-#' @inheritParams rank_epsilon_squared
+#' @param ci Confidence Interval (CI) level. Use `NULL` for no CI.
+#' @param alternative Confidence interval type. `"two.sided"` (the default)
+#'   computes both bounds, `"greater"` computes a one-sided lower bound, and
+#'   `"less"` computes a one-sided upper bound.
+#' @param iterations Number of bootstrap resamples.
 #'
 #' @details
 #' On each of the `iterations` resamples, `fun` is called as

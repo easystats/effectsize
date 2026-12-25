@@ -39,11 +39,13 @@ variables, such as the groups of a between-subjects design. Rows, or levels
 of \code{group}, are resampled within each stratum, which keeps the size of each
 stratum fixed.}
 
-\item{ci}{Confidence Interval (CI) level}
+\item{ci}{Confidence Interval (CI) level. Use \code{NULL} for no CI.}
 
-\item{alternative}{Confidence interval type. \code{"greater"} (the default)
-computes a one-sided lower bound, \code{"less"} computes a one-sided upper
-bound, and \code{"two.sided"} computes both bounds.}
+\item{alternative}{Confidence interval type. \code{"two.sided"} (the default)
+computes both bounds, \code{"greater"} computes a one-sided lower bound, and
+\code{"less"} computes a one-sided upper bound.}
+
+\item{iterations}{Number of bootstrap resamples.}
 }
 \value{
 A data frame with the effect size and its bootstrap CI (\code{CI_low} and
