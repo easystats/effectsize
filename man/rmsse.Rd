@@ -3,29 +3,16 @@
 \name{rmsse}
 \alias{rmsse}
 \alias{rmsse.lm}
-\alias{F_to_rmsse}
 \title{Root-Mean-Square Standardized Effect (RMSSE)}
 \usage{
 rmsse(model, ci = 0.95, alternative = "greater", verbose = TRUE, ...)
 
-\method{rmsse}{lm}(model, ci = 0.95, alternative = "greater", verbose = TRUE, ...)
-
-F_to_rmsse(
-  f,
-  df,
-  df_error,
-  n,
-  cells = NULL,
-  ci = 0.95,
-  alternative = "greater",
-  verbose = TRUE,
-  ...
-)
+\method{rmsse}{lm}(model, ci = 0.95, alternative = "greater", verbose = TRUE, type = 1, ...)
 }
 \arguments{
-\item{model}{A fixed-effects linear model (\code{lm}, \code{aov}), or a formula
-(fitted with \code{\link[stats:lm]{stats::lm()}} on \code{data}). All terms of interest must be
-factors; terms that involve numeric predictors return \code{NA}.}
+\item{model}{A linear model without random effects (\code{lm} or \code{aov}), or the
+result of \code{\link[stats:oneway.test]{stats::oneway.test()}}. Terms that involve numeric predictors
+return \code{NA}.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -39,14 +26,9 @@ allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs
 
 \item{...}{Arguments passed to or from other methods.}
 
-\item{f, df, df_error}{The \emph{F} statistic and its numerator and denominator
-degrees of freedom.}
-
-\item{n}{Total sample size.}
-
-\item{cells}{Number of cells (or levels) that define the effect: the number
-of groups for a one-way design, and the number of combinations of the levels
-of all factors involved in the effect for an interaction.}
+\item{type}{Type of the sums of squares: \code{1} (the default), \code{2}, or \code{3}.
+Types 2 and 3 require the \strong{car} package. See \emph{Type of Sums of Squares} in
+\code{\link[=eta_squared]{eta_squared()}}.}
 }
 \value{
 A data frame with the effect size (\code{RMSSE}) and its confidence
@@ -59,25 +41,28 @@ interval based on the noncentral \emph{F} distribution.
 }
 \details{
 For an effect with \code{df} numerator degrees of freedom in a between-subjects
-design with equal cell sizes, the RMSSE is
+design, the RMSSE is
 
 \deqn{\psi = \sqrt{\frac{\lambda}{n_\psi \, df}}}{psi = sqrt(lambda / (n_psi * df))}
 
 where \eqn{\lambda} is the noncentrality parameter of the \emph{F} statistic (the
 observed noncentrality \eqn{\hat{\lambda} = df \cdot F}) and \eqn{n_\psi = N
-/ cells} (Steiger, 2004, Equation 18). For a one-way design with \emph{k} groups,
-\eqn{\psi} is the square root of the average squared standardized deviation
-of the \emph{k} group means from the grand mean, divided by \eqn{k - 1} instead of
-\eqn{k}.
+/ cells} (Steiger, 2004, Equation 18). For a one-way design with \emph{k} groups of
+equal size, \eqn{\psi} is the square root of the sum of the squared
+standardized deviations of the group means from the grand mean, divided by
+\eqn{k - 1}.
 
 \code{rmsse()} counts the combinations of factor levels that are observed in the
 data. Empty cells are not counted. For nested terms such as \code{A/B}, the count
 is therefore the same whether the labels of \code{B} are reused within each level
 of \code{A} or are unique.
+\subsection{Unequal Cell Sizes}{
 
-The equation assumes equal cell sizes. \code{rmsse()} uses sequential
-(\code{\link[stats:anova]{stats::anova()}}) \emph{F} tests and \code{N / cells} as the per-cell sample size, so
-results for unbalanced or non-orthogonal designs are approximate.
+\eqn{N / cells} is the average cell size. In a one-way design with unequal
+group sizes, each squared deviation is weighted by the size of its group, as
+in Cohen's \emph{f}. In unbalanced factorial designs, the result depends on the
+\code{type} of the sums of squares.
+}
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
@@ -117,18 +102,18 @@ to 0 to be negligible are needed ("equivalence testing"; Bauer & Kiesser,
 }
 
 \examples{
-# Steiger (2004), Example 3: four groups of n = 20 and F(3, 76) = 5.
-F_to_rmsse(5, df = 3, df_error = 76, n = 80, cells = 4, ci = 0.95,
-  alternative = "two.sided")
+data("mtcars")
+mtcars$cyl <- factor(mtcars$cyl)
+mtcars$am <- factor(mtcars$am)
 
-rmsse(mpg ~ factor(cyl), data = mtcars)
+rmsse(aov(mpg ~ cyl, data = mtcars))
 
-model <- aov(yield ~ N * P, data = within(npk, {
-  N <- factor(N)
-  P <- factor(P)
-}))
-rmsse(model)
+rmsse(oneway.test(mpg ~ cyl, data = mtcars, var.equal = TRUE))
 
+\dontshow{if (require("car")) withAutoprint(\{ # examplesIf}
+model <- lm(mpg ~ cyl * am, data = mtcars)
+rmsse(model, type = 2)
+\dontshow{\}) # examplesIf}
 }
 \references{
 \itemize{
@@ -138,6 +123,8 @@ Psychological Methods, 9(2), 164-182. \doi{10.1037/1082-989X.9.2.164}
 }
 }
 \seealso{
+\code{\link[=F_to_rmsse]{F_to_rmsse()}}
+
 Other effect sizes for ANOVAs:
 \code{\link[=eta_squared]{eta_squared()}},
 \code{\link[=rank_epsilon_squared]{rank_epsilon_squared()}}

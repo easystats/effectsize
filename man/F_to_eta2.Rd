@@ -13,6 +13,7 @@
 \alias{t_to_f}
 \alias{F_to_f2}
 \alias{t_to_f2}
+\alias{F_to_rmsse}
 \title{Convert \emph{F} and \emph{t} Statistics to \strong{partial}-\eqn{\eta^2} and Other ANOVA Effect Sizes}
 \usage{
 F_to_eta2(f, df, df_error, ci = 0.95, alternative = "greater", ...)
@@ -54,6 +55,18 @@ F_to_f2(
 )
 
 t_to_f2(t, df_error, squared = TRUE, ci = 0.95, alternative = "greater", ...)
+
+F_to_rmsse(
+  f,
+  df,
+  df_error,
+  n,
+  cells = NULL,
+  ci = 0.95,
+  alternative = "greater",
+  verbose = TRUE,
+  ...
+)
 }
 \arguments{
 \item{df, df_error}{Degrees of freedom of numerator or of the error estimate
@@ -72,21 +85,29 @@ allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs
 \item{t, f}{The t or the F statistics.}
 
 \item{squared}{Return Cohen's \emph{f} or Cohen's \emph{f}-squared?}
+
+\item{n}{Total sample size.}
+
+\item{cells}{Number of cells that define the effect: the number of groups for
+a main effect, and the number of combinations of the levels of all factors
+involved for an interaction. The default, \code{df + 1}, is right for main
+effects only.}
 }
 \value{
 A data frame with the effect size(s) between 0-1 (\code{Eta2_partial},
 \code{Epsilon2_partial}, \code{Omega2_partial}, \code{Cohens_f_partial} or
-\code{Cohens_f2_partial}), and their CIs (\code{CI_low} and \code{CI_high}).
+\code{Cohens_f2_partial}) or the \code{RMSSE}, and their CIs (\code{CI_low} and \code{CI_high}).
 }
 \description{
 These functions are convenience functions to convert F and t test statistics
 to \strong{partial} Eta- (\eqn{\eta}), Omega- (\eqn{\omega}) Epsilon-
-(\eqn{\epsilon}) squared (an alias for the adjusted Eta squared) and Cohen's
-f. These are useful in cases where the various Sum of Squares and Mean
-Squares are not easily available or their computation is not straightforward
-(e.g., in liner mixed models, contrasts, etc.). For test statistics derived
-from \code{lm} and \code{aov} models, these functions give exact results. For all other
-cases, they return close approximations.
+(\eqn{\epsilon}) squared (an alias for the adjusted Eta squared), Cohen's
+f, and the root-mean-square standardized effect (RMSSE). These are useful in
+cases where the various Sum of Squares and Mean Squares are not easily
+available or their computation is not straightforward (e.g., in liner mixed
+models, contrasts, etc.). For test statistics derived from \code{lm} and \code{aov}
+models, these functions give exact results. For all other cases, they return
+close approximations.
 \cr
 See \href{https://easystats.github.io/effectsize/articles/from_test_statistics.html}{Effect Size from Test Statistics vignette.}
 }
@@ -100,6 +121,8 @@ These functions use the following formulae:
 \deqn{\omega_p^2 = \frac{(F - 1) \times df_{num}}{F \times df_{num} + df_{den} + 1}}{\omega^2_p=(F - 1) * df1 / (F * df1 + df2 + 1)}
 \cr
 \deqn{f_p = \sqrt{\frac{\eta_p^2}{1-\eta_p^2}}}{f = \eta^2 / (1 - \eta^2)}
+\cr
+\deqn{RMSSE = \sqrt{\frac{F}{n / cells}}}{RMSSE = sqrt(F / (n / cells))}
 \cr\cr
 For \emph{t}, the conversion is based on the equality of \eqn{t^2 = F} when \eqn{df_{num}=1}{df1 = 1}.
 \subsection{Choosing an Un-Biased Estimate}{
@@ -173,6 +196,9 @@ if (require(see)) plot(etas)
 # Compare to:
 eta_squared(mod)
 
+# Steiger (2004), Example 3: four groups of 20 observations
+F_to_rmsse(5, df = 3, df_error = 76, n = 80, cells = 4)
+
 \dontshow{if (require(lmerTest) && interactive()) withAutoprint(\{ # examplesIf}
 fit <- lmerTest::lmer(extra ~ group + (1 | ID), sleep)
 # anova(fit)
@@ -223,7 +249,7 @@ Psychological Methods, 9, 164-182.
 }
 }
 \seealso{
-\code{\link[=eta_squared]{eta_squared()}} for more details.
+\code{\link[=eta_squared]{eta_squared()}} and \code{\link[=rmsse]{rmsse()}} for more details.
 
 Other effect size from test statistic:
 \code{\link[=chisq_to_phi]{chisq_to_phi()}},
