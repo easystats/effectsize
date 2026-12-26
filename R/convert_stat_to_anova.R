@@ -2,12 +2,13 @@
 #'
 #' These functions are convenience functions to convert F and t test statistics
 #' to **partial** Eta- (\eqn{\eta}), Omega- (\eqn{\omega}) Epsilon-
-#' (\eqn{\epsilon}) squared (an alias for the adjusted Eta squared) and Cohen's
-#' f. These are useful in cases where the various Sum of Squares and Mean
-#' Squares are not easily available or their computation is not straightforward
-#' (e.g., in liner mixed models, contrasts, etc.). For test statistics derived
-#' from `lm` and `aov` models, these functions give exact results. For all other
-#' cases, they return close approximations.
+#' (\eqn{\epsilon}) squared (an alias for the adjusted Eta squared), Cohen's
+#' f, and the root-mean-square standardized effect (RMSSE). These are useful in
+#' cases where the various Sum of Squares and Mean Squares are not easily
+#' available or their computation is not straightforward (e.g., in liner mixed
+#' models, contrasts, etc.). For test statistics derived from `lm` and `aov`
+#' models, these functions give exact results. For all other cases, they return
+#' close approximations.
 #' \cr
 #' See [Effect Size from Test Statistics vignette.](https://easystats.github.io/effectsize/articles/from_test_statistics.html)
 #'
@@ -19,7 +20,7 @@
 #'
 #' @return A data frame with the effect size(s) between 0-1 (`Eta2_partial`,
 #'   `Epsilon2_partial`, `Omega2_partial`, `Cohens_f_partial` or
-#'   `Cohens_f2_partial`), and their CIs (`CI_low` and `CI_high`).
+#'   `Cohens_f2_partial`) or the `RMSSE`, and their CIs (`CI_low` and `CI_high`).
 #'
 #' @details These functions use the following formulae:
 #' \cr
@@ -30,6 +31,8 @@
 #' \deqn{\omega_p^2 = \frac{(F - 1) \times df_{num}}{F \times df_{num} + df_{den} + 1}}{\omega^2_p=(F - 1) * df1 / (F * df1 + df2 + 1)}
 #' \cr
 #' \deqn{f_p = \sqrt{\frac{\eta_p^2}{1-\eta_p^2}}}{f = \eta^2 / (1 - \eta^2)}
+#' \cr
+#' \deqn{RMSSE = \sqrt{\frac{F}{n / cells}}}{RMSSE = sqrt(F / (n / cells))}
 #' \cr\cr
 #' For *t*, the conversion is based on the equality of \eqn{t^2 = F} when \eqn{df_{num}=1}{df1 = 1}.
 #'
@@ -47,7 +50,7 @@
 #'
 #' @note Adjusted (partial) Eta-squared is an alias for (partial) Epsilon-squared.
 #'
-#' @seealso [eta_squared()] for more details.
+#' @seealso [eta_squared()] and [rmsse()] for more details.
 #' @family effect size from test statistic
 #'
 #' @examples
@@ -63,6 +66,9 @@
 #'
 #' # Compare to:
 #' eta_squared(mod)
+#'
+#' # Steiger (2004), Example 3: four groups of 20 observations
+#' F_to_rmsse(5, df = 3, df_error = 76, n = 80, cells = 4)
 #'
 #' @examplesIf require(lmerTest) && interactive()
 #' fit <- lmerTest::lmer(extra ~ group + (1 | ID), sleep)
@@ -248,7 +254,7 @@ F_to_f <- function(
   attr(res, "ci") <- ci
   attr(res, "ci_method") <- ci_method
   attr(res, "alternative") <- if (!is.null(ci)) alternative
-  return(res)
+  res
 }
 
 
@@ -317,6 +323,77 @@ t_to_f2 <- function(
 }
 
 
+#' @rdname F_to_eta2
+#' @param n Total sample size.
+#' @param cells Number of cells that define the effect: the number of groups for
+#'   a main effect, and the number of combinations of the levels of all factors
+#'   involved for an interaction. The default, `df + 1`, is right for main
+#'   effects only.
+#' @param verbose Toggle warnings and messages on or off.
+#' @export
+F_to_rmsse <- function(
+  f,
+  df,
+  df_error,
+  n,
+  cells = NULL,
+  ci = 0.95,
+  alternative = "greater",
+  verbose = TRUE,
+  ...
+) {
+  alternative <- .match.alt(alternative, FALSE)
+
+  if (is.null(cells)) {
+    if (isTRUE(verbose)) {
+      insight::format_warning(
+        "Number of cells not provided. Assuming cells = df + 1 for each effect."
+      )
+    }
+    cells <- df + 1
+  }
+
+  # n_psi: sample size per level of the effect (Steiger, 2004, Eq. 18)
+  n_psi <- (n / cells) * df
+  res <- data.frame(RMSSE = sqrt(pmax(0, f) * df / n_psi))
+
+  if (.test_ci(ci)) {
+    res$CI <- ci
+    ci.level <- .adjust_ci(ci, alternative)
+
+    f <- rep_len(f, nrow(res))
+    df <- rep_len(df, nrow(res))
+    df_error <- rep_len(df_error, nrow(res))
+    ncp <- t(vapply(
+      seq_along(f),
+      function(i) .get_ncp_F(pmax(0, f[i]), df[i], df_error[i], ci.level),
+      numeric(2)
+    ))
+    ncp <- matrix(ncp, ncol = 2)
+
+    if (isTRUE(verbose) && anyNA(ncp[!is.na(n_psi), , drop = FALSE])) {
+      insight::format_warning(
+        "Some CIs could not be estimated due to non-finite F, df, or df_error values."
+      )
+    }
+
+    res$CI_low <- sqrt(ncp[, 1] / n_psi)
+    res$CI_high <- sqrt(ncp[, 2] / n_psi)
+
+    ci_method <- list(method = "ncp", distribution = "F")
+    res <- .limit_ci(res, alternative, 0, Inf)
+  } else {
+    ci_method <- alternative <- NULL
+  }
+
+  class(res) <- c("effectsize_table", "see_effectsize_table", class(res))
+  attr(res, "ci") <- ci
+  attr(res, "ci_method") <- ci_method
+  attr(res, "alternative") <- alternative
+  res
+}
+
+
 #' @keywords internal
 .F_to_pve <- function(
   f,
@@ -348,7 +425,7 @@ t_to_f2 <- function(
 
     # based on MBESS::ci.R2
     f <- pmax(0, (res[[1]] / df) / ((1 - res[[1]]) / df_error))
-    fs <- t(mapply(.get_ncp_F, f, df, df_error, ci.level)) / df
+    fs <- do.call(rbind, Map(.get_ncp_F, f, df, df_error, ci.level)) / df
 
     if (isTRUE(verbose) && anyNA(fs)) {
       insight::format_warning(
@@ -370,5 +447,5 @@ t_to_f2 <- function(
   attr(res, "ci") <- ci
   attr(res, "ci_method") <- ci_method
   attr(res, "alternative") <- alternative
-  return(res)
+  res
 }

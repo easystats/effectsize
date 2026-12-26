@@ -57,6 +57,7 @@ es_info <- tibble::tribble(
   "Cohens_f_generalized"     , "Cohen's f (generalized)"  , NA                              , "onetail"  ,  0   , Inf , 0     ,
   "Cohens_f2_partial"        , "Cohen's f2 (partial)"     , "Cohen's f\u00b2 (partial)"     , "onetail"  ,  0   , Inf , 0     ,
   "Cohens_f2_generalized"    , "Cohen's f2 (generalized)" , "Cohen's f\u00b2 (generalized)" , "onetail"  ,  0   , Inf , 0     ,
+  "RMSSE"                    , "RMSSE"                    , NA                              , "onetail"  ,  0   , Inf , 0     ,
 
   ## Rank
   "r_rank_biserial"          , "r (rank biserial)"        , NA                              , "twotail"  , -1   , 1   , 0     ,
