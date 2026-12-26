@@ -92,6 +92,8 @@ allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs
 a main effect, and the number of combinations of the levels of all factors
 involved for an interaction. The default, \code{df + 1}, is right for main
 effects only.}
+
+\item{verbose}{Toggle warnings and messages on or off.}
 }
 \value{
 A data frame with the effect size(s) between 0-1 (\code{Eta2_partial},

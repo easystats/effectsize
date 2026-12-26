@@ -204,15 +204,18 @@ rmsse.lm <- function(
   # a `glm` with a Gaussian family does not give an F test by default
   is_glm <- inherits(model, "glm")
   if (type == 1) {
-    args <- c(list(model), if (is_glm) list(test = "F"))
-    tab <- do.call(stats::anova, args)
+    anova_args <- c(list(model), if (is_glm) list(test = "F"))
+    tab <- do.call(stats::anova, anova_args)
   } else {
     insight::check_if_installed(
       "car",
       "for Type II and Type III sums of squares"
     )
-    args <- c(list(model, type = type), if (is_glm) list(test.statistic = "F"))
-    tab <- do.call(car::Anova, args)
+    anova_args <- c(
+      list(model, type = type),
+      if (is_glm) list(test.statistic = "F")
+    )
+    tab <- do.call(car::Anova, anova_args)
   }
 
   tab <- tab[
@@ -238,9 +241,9 @@ rmsse.lm <- function(
   fac <- attr(stats::terms(model), "factors")
   mf <- stats::model.frame(model)
   # observations with zero weight are not part of the sample
-  weights <- mf[["(weights)"]]
-  if (!is.null(weights)) {
-    mf <- mf[weights != 0, , drop = FALSE]
+  w <- mf[["(weights)"]]
+  if (!is.null(w)) {
+    mf <- mf[w != 0, , drop = FALSE]
   }
   is_fac <- vapply(
     mf,

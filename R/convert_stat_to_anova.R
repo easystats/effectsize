@@ -254,7 +254,7 @@ F_to_f <- function(
   attr(res, "ci") <- ci
   attr(res, "ci_method") <- ci_method
   attr(res, "alternative") <- if (!is.null(ci)) alternative
-  return(res)
+  res
 }
 
 
@@ -329,6 +329,7 @@ t_to_f2 <- function(
 #'   a main effect, and the number of combinations of the levels of all factors
 #'   involved for an interaction. The default, `df + 1`, is right for main
 #'   effects only.
+#' @param verbose Toggle warnings and messages on or off.
 #' @export
 F_to_rmsse <- function(
   f,
@@ -424,7 +425,7 @@ F_to_rmsse <- function(
 
     # based on MBESS::ci.R2
     f <- pmax(0, (res[[1]] / df) / ((1 - res[[1]]) / df_error))
-    fs <- t(mapply(.get_ncp_F, f, df, df_error, ci.level)) / df
+    fs <- do.call(rbind, Map(.get_ncp_F, f, df, df_error, ci.level)) / df
 
     if (isTRUE(verbose) && anyNA(fs)) {
       insight::format_warning(
@@ -446,5 +447,5 @@ F_to_rmsse <- function(
   attr(res, "ci") <- ci
   attr(res, "ci_method") <- ci_method
   attr(res, "alternative") <- alternative
-  return(res)
+  res
 }
