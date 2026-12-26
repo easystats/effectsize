@@ -7,21 +7,8 @@
 #' @param model A fixed-effects linear model (`lm`, `aov`), or a formula
 #'   (fitted with [stats::lm()] on `data`). All terms of interest must be
 #'   factors; terms that involve numeric predictors return `NA`.
-#' @param data A data frame, used only if `model` is a formula.
-#' @param f,df,df_error The *F* statistic and its numerator and denominator
-#'   degrees of freedom.
-#' @param n Total sample size.
-#' @param cells Number of cells (or levels) that define the effect: the number
-#'   of groups for a one-way design, and the number of combinations of the levels
-#'   of all factors involved in the effect for an interaction.
-#' @param ci Confidence Interval (CI) level.
-#' @param alternative A character string specifying the alternative hypothesis;
-#'   Controls the type of CI returned: `"greater"` (default) or `"less"`
-#'   (one-sided CI), or `"two.sided"` (two-sided CI). Partial matching is
-#'   allowed (e.g., `"g"`, `"l"`, `"two"`...). See *One-Sided CIs* in
-#'   [effectsize_CIs].
-#' @param verbose Toggle warnings and messages on or off.
 #' @param ... Arguments passed to or from other methods.
+#' @inheritParams eta_squared
 #'
 #' @details
 #' For an effect with `df` numerator degrees of freedom in a between-subjects
@@ -29,18 +16,12 @@
 #'
 #' \deqn{\psi = \sqrt{\frac{\lambda}{n_\psi \, df}}}{psi = sqrt(lambda / (n_psi * df))}
 #'
-#' where \eqn{\lambda} is the noncentrality parameter of the *F* statistic and
-#' \eqn{n_\psi = N / cells} (Steiger, 2004, Equation 18). For a one-way design
-#' with *k* groups, \eqn{\psi} is the square root of the average squared
-#' standardized deviation of the *k* group means from the grand mean, divided by
-#' \eqn{k - 1} instead of \eqn{k}.
-#'
-#' The point estimate uses the observed noncentrality
-#' \eqn{\hat{\lambda} = df \cdot F}. The CI is obtained by finding the
-#' noncentrality parameters of the noncentral *F* distribution for which the
-#' observed *F* is the upper and lower quantile, and transforming the limits
-#' with the equation above (Steiger, 2004, Equation 18 and Examples 3, 5 and
-#' 6).
+#' where \eqn{\lambda} is the noncentrality parameter of the *F* statistic (the
+#' observed noncentrality \eqn{\hat{\lambda} = df \cdot F}) and \eqn{n_\psi = N
+#' / cells} (Steiger, 2004, Equation 18). For a one-way design with *k* groups,
+#' \eqn{\psi} is the square root of the average squared standardized deviation
+#' of the *k* group means from the grand mean, divided by \eqn{k - 1} instead of
+#' \eqn{k}.
 #'
 #' `rmsse()` counts the combinations of factor levels that are observed in the
 #' data. Empty cells are not counted. For nested terms such as `A/B`, the count
@@ -51,12 +32,9 @@
 #' ([stats::anova()]) *F* tests and `N / cells` as the per-cell sample size, so
 #' results for unbalanced or non-orthogonal designs are approximate.
 #'
-#' Cohen's *q* (a difference between correlations) is not covered here; see
-#' <https://github.com/easystats/correlation/issues/264>.
-#'
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
-
+#'
 #'
 #' @return A data frame with the effect size (`RMSSE`) and its confidence
 #'   interval (`CI_low` and `CI_high`), one row per model term.
@@ -92,22 +70,29 @@ rmsse <- function(
   UseMethod("rmsse")
 }
 
-#' @rdname rmsse
 #' @export
-rmsse.formula <- function(
+rmsse.default <- function(
+  model,
+  ...
+) {
+  insight::format_error(
+    "`rmsse()` does not support objects of class ",
+    class(model)[1],
+    ". Pass a fitted model instead."
+  )
+}
+
+#' @export
+rmsse.anova <- function(
   model,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
-  ...,
-  data = NULL
+  ...
 ) {
-  if (is.null(data)) {
-    insight::format_error("`data` must be provided when `model` is a formula.")
-  }
-  # evaluate call in a way that keeps the formula environment
-  fit <- stats::lm(model, data = data)
-  rmsse.lm(fit, ci = ci, alternative = alternative, verbose = verbose, ...)
+  insight::format_error(
+    "`rmsse()` does not support `anova()` objects. Pass the fitted model instead."
+  )
 }
 
 #' @rdname rmsse
@@ -139,7 +124,11 @@ rmsse.lm <- function(
     logical(1)
   )
   # rows with zero weight are not observations (they are not part of `n`)
-  obs <- if (is.null(model$weights)) mf else mf[model$weights != 0, , drop = FALSE]
+  obs <- if (is.null(model$weights)) {
+    mf
+  } else {
+    mf[model$weights != 0, , drop = FALSE]
+  }
   cells <- vapply(
     tab$Parameter,
     function(term) {
@@ -184,19 +173,34 @@ rmsse.lm <- function(
 }
 
 #' @rdname rmsse
+#' @param f,df,df_error The *F* statistic and its numerator and denominator
+#'   degrees of freedom.
+#' @param n Total sample size.
+#' @param cells Number of cells (or levels) that define the effect: the number
+#'   of groups for a one-way design, and the number of combinations of the levels
+#'   of all factors involved in the effect for an interaction.
 #' @export
 F_to_rmsse <- function(
   f,
   df,
   df_error,
   n,
-  cells = df + 1,
+  cells = NULL,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
   ...
 ) {
   alternative <- .match.alt(alternative, FALSE)
+
+  if (is.null(cells)) {
+    if (isTRUE(verbose)) {
+      insight::format_warning(
+        "Number of cells not provided. Assuming cells = df + 1 for each effect."
+      )
+    }
+    cells <- df + 1
+  }
 
   # n_psi: sample size per level of the effect (Steiger, 2004, Eq. 18)
   n_psi <- (n / cells) * df

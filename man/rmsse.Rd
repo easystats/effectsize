@@ -2,21 +2,11 @@
 % Please edit documentation in R/rmsse.R
 \name{rmsse}
 \alias{rmsse}
-\alias{rmsse.formula}
 \alias{rmsse.lm}
 \alias{F_to_rmsse}
 \title{Root-Mean-Square Standardized Effect (RMSSE)}
 \usage{
 rmsse(model, ci = 0.95, alternative = "greater", verbose = TRUE, ...)
-
-\method{rmsse}{formula}(
-  model,
-  ci = 0.95,
-  alternative = "greater",
-  verbose = TRUE,
-  ...,
-  data = NULL
-)
 
 \method{rmsse}{lm}(model, ci = 0.95, alternative = "greater", verbose = TRUE, ...)
 
@@ -25,7 +15,7 @@ F_to_rmsse(
   df,
   df_error,
   n,
-  cells = df + 1,
+  cells = NULL,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
@@ -37,9 +27,9 @@ F_to_rmsse(
 (fitted with \code{\link[stats:lm]{stats::lm()}} on \code{data}). All terms of interest must be
 factors; terms that involve numeric predictors return \code{NA}.}
 
-\item{ci}{Confidence Interval (CI) level.}
+\item{ci}{Confidence Interval (CI) level}
 
-\item{alternative}{A character string specifying the alternative hypothesis;
+\item{alternative}{a character string specifying the alternative hypothesis;
 Controls the type of CI returned: \code{"greater"} (default) or \code{"less"}
 (one-sided CI), or \code{"two.sided"} (two-sided CI). Partial matching is
 allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs} in
@@ -48,8 +38,6 @@ allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs
 \item{verbose}{Toggle warnings and messages on or off.}
 
 \item{...}{Arguments passed to or from other methods.}
-
-\item{data}{A data frame, used only if \code{model} is a formula.}
 
 \item{f, df, df_error}{The \emph{F} statistic and its numerator and denominator
 degrees of freedom.}
@@ -75,18 +63,12 @@ design with equal cell sizes, the RMSSE is
 
 \deqn{\psi = \sqrt{\frac{\lambda}{n_\psi \, df}}}{psi = sqrt(lambda / (n_psi * df))}
 
-where \eqn{\lambda} is the noncentrality parameter of the \emph{F} statistic and
-\eqn{n_\psi = N / cells} (Steiger, 2004, Equation 18). For a one-way design
-with \emph{k} groups, \eqn{\psi} is the square root of the average squared
-standardized deviation of the \emph{k} group means from the grand mean, divided by
-\eqn{k - 1} instead of \eqn{k}.
-
-The point estimate uses the observed noncentrality
-\eqn{\hat{\lambda} = df \cdot F}. The CI is obtained by finding the
-noncentrality parameters of the noncentral \emph{F} distribution for which the
-observed \emph{F} is the upper and lower quantile, and transforming the limits
-with the equation above (Steiger, 2004, Equation 18 and Examples 3, 5 and
-6).
+where \eqn{\lambda} is the noncentrality parameter of the \emph{F} statistic (the
+observed noncentrality \eqn{\hat{\lambda} = df \cdot F}) and \eqn{n_\psi = N
+/ cells} (Steiger, 2004, Equation 18). For a one-way design with \emph{k} groups,
+\eqn{\psi} is the square root of the average squared standardized deviation
+of the \emph{k} group means from the grand mean, divided by \eqn{k - 1} instead of
+\eqn{k}.
 
 \code{rmsse()} counts the combinations of factor levels that are observed in the
 data. Empty cells are not counted. For nested terms such as \code{A/B}, the count
@@ -96,9 +78,6 @@ of \code{A} or are unique.
 The equation assumes equal cell sizes. \code{rmsse()} uses sequential
 (\code{\link[stats:anova]{stats::anova()}}) \emph{F} tests and \code{N / cells} as the per-cell sample size, so
 results for unbalanced or non-orthogonal designs are approximate.
-
-Cohen's \emph{q} (a difference between correlations) is not covered here; see
-\url{https://github.com/easystats/correlation/issues/264}.
 }
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
