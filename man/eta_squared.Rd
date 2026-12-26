@@ -166,6 +166,17 @@ For type 3 sum of squares, it is generally recommended to fit models with
 for sensible results. See examples and the \code{afex} package.
 }
 
+\subsection{CIs for Non-Partial Indices}{
+
+Intervals for non-partial indices (\code{partial = FALSE}) in designs with
+multiple factors use an approximation. Additionally, the lower bound of the
+CI is adjusted to 0 when the \emph{F}-test associated with the effect size is not
+significant, and to a small non-zero value when it is significant - this
+improves the coverage properties of the CIs. See \code{\link[=r2_semipartial]{r2_semipartial()}}.
+}
+}
+\section{Available Effect Sizes}{
+
 \subsection{Un-Biased Estimate of Eta}{
 
 Both \emph{\strong{Omega}} and \emph{\strong{Epsilon}} are unbiased estimators of the
@@ -250,10 +261,7 @@ effect size in the sample data). See \code{\link[rstantools:posterior_predict]{r
 more info.
 }
 }
-\note{
-Intervals for non-partial indices in designs with multiple factors use an
-approximation.
-}
+
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
 estimated using the noncentrality parameter method (also called the "pivot

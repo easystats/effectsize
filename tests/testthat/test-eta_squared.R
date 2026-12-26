@@ -1158,8 +1158,16 @@ test_that("generalized effect sizes use partial CIs for equivalent terms", {
       partial[[paste0(name, "_partial")]][2L],
       tolerance = 1e-10
     )
-    expect_equal(generalized$CI_low, c(NA_real_, partial$CI_low[2L]), tolerance = 1e-10)
-    expect_equal(generalized$CI_high, c(NA_real_, partial$CI_high[2L]), tolerance = 1e-10)
+    expect_equal(
+      generalized$CI_low,
+      c(NA_real_, partial$CI_low[2L]),
+      tolerance = 1e-10
+    )
+    expect_equal(
+      generalized$CI_high,
+      c(NA_real_, partial$CI_high[2L]),
+      tolerance = 1e-10
+    )
     expect_identical(attr(generalized, "alternative"), "two.sided")
   }
 })
@@ -1181,7 +1189,11 @@ test_that("generalized effect sizes use partial CIs in one between-subjects stra
     alternative = "two.sided",
     verbose = FALSE
   )
-  expect_equal(generalized$Omega2_generalized, partial$Omega2_partial, tolerance = 1e-10)
+  expect_equal(
+    generalized$Omega2_generalized,
+    partial$Omega2_partial,
+    tolerance = 1e-10
+  )
   expect_equal(generalized$CI_low, partial$CI_low, tolerance = 1e-10)
   expect_equal(generalized$CI_high, partial$CI_high, tolerance = 1e-10)
 
@@ -1192,7 +1204,11 @@ test_that("generalized effect sizes use partial CIs in one between-subjects stra
     alternative = "two.sided",
     verbose = FALSE
   )
-  expect_equal(generalized$Eta2_generalized, partial$Eta2_partial, tolerance = 1e-10)
+  expect_equal(
+    generalized$Eta2_generalized,
+    partial$Eta2_partial,
+    tolerance = 1e-10
+  )
   expect_equal(generalized$CI_low, partial$CI_low, tolerance = 1e-10)
   expect_equal(generalized$CI_high, partial$CI_high, tolerance = 1e-10)
 
@@ -1289,4 +1305,29 @@ test_that("Type I warning text and aovlist (#526)", {
   expect_warning(eta_squared(m_aovlist), "Type I")
   expect_warning(eta_squared(m_aovlist), "afex::aov_car()", fixed = TRUE)
   expect_no_warning(eta_squared(m_aovlist, verbose = FALSE))
+})
+
+test_that("Adjust non-partial lower CI (#770)", {
+  m <- aov(len ~ supp * factor(dose), data = ToothGrowth)
+
+  es1 <- eta_squared(m, partial = FALSE, verbose = FALSE)
+  es2 <- eta_squared(
+    m,
+    partial = FALSE,
+    alternative = "two.sided",
+    verbose = FALSE
+  )
+
+  expect_equal(es1$CI_low[-2], es2$CI_low[-2])
+  expect_equal(es1$CI_low[-2], es1[[2]][-2] / 10)
+  expect_gt(es1$CI_low[2], es2$CI_low[2])
+
+  set.seed(1)
+  d <- expand.grid(id = factor(1:20), time = factor(1:5))
+  d$y <- rnorm(20, sd = 5)[d$id] + 0.2 * as.numeric(d$time) + rnorm(100)
+  m <- aov(y ~ time + Error(id / time), data = d) # time: F(4, 76) = 3.20, p = .017
+
+  es3 <- eta_squared(m, partial = FALSE, alternative = "two.sided")
+  expect_equal(es3$CI_low, 0)
+  expect_equal(es3$CI_high, 0)
 })

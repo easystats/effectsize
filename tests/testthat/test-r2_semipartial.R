@@ -16,6 +16,8 @@ test_that("r2_semipartial basic", {
     tolerance = 0.01
   )
 
+  expect_equal(sr2_trms[[2]][2] / 10, sr2_trms$CI_low[2])
+
   # CI
 
   # Alternative -------------------------------------------------------------
@@ -37,10 +39,10 @@ test_that("r2_semipartial basic", {
   )
 
   expect_equal(
-    r2_semipartial(m, alternative = "two.sided")[c(4, 5)],
+    r2_semipartial(m, alternative = "two.sided", ci = 0.9)[c(4, 5)],
     data.frame(
-      CI_low = rep(0, 5),
-      CI_high = c(0.054, 0.1141, 0.0161, 0.0073, 0.0062)
+      CI_low = c(0, 0.0004, 0, 0, 0),
+      CI_high = c(0.0479, 0.1033, 0.0139, 0.0062, 0.0053)
     ),
     ignore_attr = TRUE,
     tolerance = 0.01
