@@ -54,9 +54,10 @@ options, please see the documentation for \code{\link[parameters:dominance_analy
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Confidence intervals are based on the normal approximation as provided by Alf
 and Graf (1999). An adjustment to the lower bound of the CI is used, to
-improve the coverage properties of the CIs, according to Algina et al (2008):
-If the \emph{F} test associated with the \eqn{sr^2} is significant (at \code{1-ci}
-level), but the lower bound of the CI is 0, it is set to a small value
+improve the coverage properties of the CIs and agreement with the \emph{F}-test,
+according to Algina et al (2008): If the \emph{F} test associated with the
+\eqn{sr^2} is significant (with respect to \code{ci} and the \code{alternative}
+hypothesis), but the lower bound of the CI is 0, it is set to a small value
 (arbitrarily to a 10th of the estimated \eqn{sr^2}); if the \emph{F} test is not
 significant, the lower bound is set to 0. (Additionally, lower and upper
 bound are "fixed" so that they cannot be smaller than 0 or larger than 1.)

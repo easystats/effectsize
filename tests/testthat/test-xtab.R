@@ -373,3 +373,18 @@ test_that("fei() adjusts for small-sample bias by default", {
   expect_identical(Fei0[[1]], 0)
   expect_gte(Fei0$CI_low, 0)
 })
+
+test_that("alternative = NULL uses the default of contingency table effect sizes", {
+  xtab <- rbind(c(762, 327, 468), c(484, 239, 477))
+  for (fun in list(cramers_v, tschuprows_t, cohens_w, pearsons_c)) {
+    expect_identical(
+      fun(xtab, alternative = NULL),
+      fun(xtab, alternative = "greater")
+    )
+  }
+
+  expect_identical(
+    chisq_to_pearsons_c(21, n = 100, nrow = 2, ncol = 3, alternative = NULL),
+    chisq_to_pearsons_c(21, n = 100, nrow = 2, ncol = 3)
+  )
+})

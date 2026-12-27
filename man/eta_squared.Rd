@@ -4,8 +4,8 @@
 \alias{eta_squared}
 \alias{omega_squared}
 \alias{epsilon_squared}
-\alias{cohens_f}
 \alias{cohens_f_squared}
+\alias{cohens_f}
 \alias{eta_squared_posterior}
 \title{\eqn{\eta^2} and Other Effect Size for ANOVA}
 \usage{
@@ -22,6 +22,7 @@ eta_squared(
 omega_squared(
   model,
   partial = TRUE,
+  generalized = FALSE,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
@@ -37,11 +38,10 @@ epsilon_squared(
   ...
 )
 
-cohens_f(
+cohens_f_squared(
   model,
   partial = TRUE,
   generalized = FALSE,
-  squared = FALSE,
   method = c("eta", "omega", "epsilon"),
   model2 = NULL,
   ci = 0.95,
@@ -50,11 +50,10 @@ cohens_f(
   ...
 )
 
-cohens_f_squared(
+cohens_f(
   model,
   partial = TRUE,
   generalized = FALSE,
-  squared = TRUE,
   method = c("eta", "omega", "epsilon"),
   model2 = NULL,
   ci = 0.95,
@@ -81,11 +80,12 @@ table can be extracted. See details.}
 \item{partial}{If \code{TRUE}, return partial indices.}
 
 \item{generalized}{A character vector of observed (non-manipulated) variables
-to be used in the estimation of a generalized Eta Squared. Can also be
-\code{TRUE}, in which case generalized Eta Squared is estimated assuming \emph{none}
-of the variables are observed (all are manipulated). (For \code{afex_aov}
-models, when \code{TRUE}, the observed variables are extracted automatically
-from the fitted model, if they were provided during fitting.}
+to be used in the estimation of a generalized Eta Squared or Omega Squared
+(Olejnik & Algina, 2003). Can also be \code{TRUE}, in which case the generalized
+index is estimated assuming \emph{none} of the variables are observed (all are
+manipulated). (For \code{afex_aov} models, when \code{TRUE}, the observed variables
+are extracted automatically from the fitted model, if they were provided
+during fitting.) See details for when CIs are available.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -102,8 +102,6 @@ allowed (e.g., \code{"g"}, \code{"l"}, \code{"two"}...). See \emph{One-Sided CIs
 \item Can be \code{include_intercept = TRUE} to include the effect size for the intercept (when it is included in the ANOVA table).
 \item For Bayesian models, arguments passed to \code{ss_function}.
 }}
-
-\item{squared}{Return Cohen's \emph{f} or Cohen's \emph{f}-squared?}
 
 \item{method}{What effect size should be used as the basis for Cohen's \emph{f}?}
 
@@ -168,6 +166,17 @@ For type 3 sum of squares, it is generally recommended to fit models with
 for sensible results. See examples and the \code{afex} package.
 }
 
+\subsection{CIs for Non-Partial Indices}{
+
+Intervals for non-partial indices (\code{partial = FALSE}) in designs with
+multiple factors use an approximation. Additionally, the lower bound of the
+CI is adjusted to 0 when the \emph{F}-test associated with the effect size is not
+significant, and to a small non-zero value when it is significant - this
+improves the coverage properties of the CIs. See \code{\link[=r2_semipartial]{r2_semipartial()}}.
+}
+}
+\section{Available Effect Sizes}{
+
 \subsection{Un-Biased Estimate of Eta}{
 
 Both \emph{\strong{Omega}} and \emph{\strong{Epsilon}} are unbiased estimators of the
@@ -177,6 +186,54 @@ which to choose?
 Though Omega is the more popular choice (Albers and Lakens, 2018), Epsilon is
 analogous to adjusted R2 (Allen, 2017, p. 382), and has been found to be less
 biased (Carroll & Nordholm, 1975).
+}
+
+\subsection{Generalized Eta and Omega Squared}{
+
+Generalized indices (Olejnik & Algina, 2003) keep the variance of observed
+(measured, non-manipulated) factors and of subjects in the denominator, so
+that values are comparable across between-subjects and repeated-measures
+designs. Let \eqn{M} be the set of effects that involve an observed
+variable, and let \eqn{\delta = 0} if the effect involves an observed
+variable and 1 otherwise.
+\itemize{
+\item \strong{Generalized Eta Squared} is \eqn{SS_{effect} / (\delta SS_{effect} +
+  \sum_{M} SS_{M} + \sum SS_{error})}, where the last sum runs over all error
+terms (the residuals, or the subject and subject-by-effect terms of
+repeated-measures designs).
+\item \strong{Generalized Omega Squared} (Olejnik & Algina, 2003, Equation 7) is
+\eqn{SS^*_{effect} / (\delta SS^*_{effect} + \sum_{M} SS^*_{M} + N
+  MS_{cells})}, where \eqn{SS^*_{x} = SS_{x} - df_{x} MS_{error(x)}},
+\eqn{MS_{error(x)}} is the mean square of the error term used to test
+\eqn{x}, \eqn{N} is the number of observations, and \eqn{MS_{cells}} is the
+pooled mean square of all error terms (their summed sums of squares divided
+by their summed degrees of freedom). In between-subjects designs, both
+\eqn{MS_{error(x)}} and \eqn{MS_{cells}} are the residual mean square. In
+repeated-measures designs, \eqn{MS_{cells}} estimates the variance due to
+subjects, subject-by-effect interactions, and error, which assumes one
+observation per subject in each cell of the design (aggregate trial-level
+data before fitting the model). Negative estimates are truncated at 0.
+\item \strong{Generalized Epsilon Squared} is not implemented (no published formula
+exists).
+}
+
+Generalized indices equal other indices in some designs: when all factors are
+observed, or in one-way between-subjects designs, they equal the non-partial
+indices; in between-subjects designs without observed variables, they equal
+the partial indices (so \code{partial = TRUE} gives the same estimates).
+
+Generalized indices require sums of squares for all terms in the model. If
+these are not available, a warning is given and the non-generalized estimate
+is returned.
+
+In between-subjects designs with one residual term, a generalized estimate
+uses the partial interval when no other model term involves an observed
+variable and the generalized and partial formulas coincide. For a stratified
+analysis, both conditions can hold for eta squared in a single stratum with a
+between-subjects error term. For omega squared in such a stratum, this also
+requires a single estimable effect. Other generalized estimates have \code{NA}
+bounds and give a warning because the \emph{F} test does not determine the
+additional variance components.
 }
 
 \subsection{Cohen's f}{
@@ -204,6 +261,7 @@ effect size in the sample data). See \code{\link[rstantools:posterior_predict]{r
 more info.
 }
 }
+
 \section{Confidence (Compatibility) Intervals (CIs)}{
 Unless stated otherwise, confidence (compatibility) intervals (CIs) are
 estimated using the noncentrality parameter method (also called the "pivot
@@ -259,6 +317,7 @@ model <- aov(mpg ~ am_f * cyl_f, data = mtcars)
 eta_squared(model, partial = FALSE)
 eta_squared(model, generalized = "cyl_f")
 omega_squared(model)
+omega_squared(model, generalized = "cyl_f")
 epsilon_squared(model)
 cohens_f(model)
 
@@ -352,6 +411,7 @@ Psychological Methods, 9, 164-182.
 \code{\link[=F_to_eta2]{F_to_eta2()}}
 
 Other effect sizes for ANOVAs:
-\code{\link[=rank_epsilon_squared]{rank_epsilon_squared()}}
+\code{\link[=rank_epsilon_squared]{rank_epsilon_squared()}},
+\code{\link[=rmsse]{rmsse()}}
 }
 \concept{effect sizes for ANOVAs}

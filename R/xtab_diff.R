@@ -107,13 +107,14 @@ oddsratio <- function(
 
   res <- data.frame(Odds_ratio = OR)
 
+  SE_logodds <- sqrt(sum(1 / Obs))
+
   if (.test_ci(ci)) {
     res$CI <- ci
     ci.level <- .adjust_ci(ci, alternative)
 
     alpha <- 1 - ci.level
 
-    SE_logodds <- sqrt(sum(1 / Obs))
     Z_logodds <- stats::qnorm(alpha / 2, lower.tail = FALSE)
     confs <- exp(log(OR) + c(-1, 1) * SE_logodds * Z_logodds)
 
@@ -130,10 +131,13 @@ oddsratio <- function(
     res[colnames(res) %in% c("Odds_ratio", "CI_low", "CI_high")] <-
       log(res[colnames(res) %in% c("Odds_ratio", "CI_low", "CI_high")])
     colnames(res)[1] <- "log_Odds_ratio"
+  } else {
+    attr(SE_logodds, "transform") <- "log"
   }
 
   class(res) <- c("effectsize_table", "see_effectsize_table", class(res))
   attr(res, "ci") <- ci
+  attr(res, "SE") <- SE_logodds
   attr(res, "ci_method") <- ci_method
   attr(res, "approximate") <- FALSE
   attr(res, "alternative") <- alternative
@@ -181,13 +185,15 @@ riskratio <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
   res <- data.frame(Risk_ratio = RR)
 
+  SE_logRR <- sqrt((1 - p1) / (n1 * p1) + (1 - p2) / (n2 * p2))
+  attr(SE_logRR, "transform") <- "log"
+
   if (.test_ci(ci)) {
     res$CI <- ci
     ci.level <- .adjust_ci(ci, alternative)
 
     alpha <- 1 - ci.level
 
-    SE_logRR <- sqrt((1 - p1) / (n1 * p1) + (1 - p2) / (n2 * p2))
     Z_logRR <- stats::qnorm(alpha / 2, lower.tail = FALSE)
     confs <- exp(log(RR) + c(-1, 1) * SE_logRR * Z_logRR)
 
@@ -202,6 +208,7 @@ riskratio <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
   class(res) <- c("effectsize_table", "see_effectsize_table", class(res))
   attr(res, "ci") <- ci
+  attr(res, "SE") <- SE_logRR
   attr(res, "ci_method") <- ci_method
   attr(res, "approximate") <- FALSE
   attr(res, "alternative") <- alternative
@@ -245,7 +252,7 @@ cohens_h <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
   out <- data.frame(Cohens_h = H)
 
-  se_arcsin <- 2 * sqrt(0.25 * (1 / n1 + 1 / n2))
+  se_arcsin <- sqrt((1 / n1 + 1 / n2))
 
   if (.test_ci(ci)) {
     out$CI <- ci

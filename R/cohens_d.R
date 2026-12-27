@@ -367,13 +367,12 @@ glass_delta <- function(
 
   # Sampling variance of d (Hedges & Olkin, 1985; Borenstein et al., 2009)
   se_d <- NULL
-  if (type %in% c("d", "g") && (is_paired_or_onesample || isTRUE(pooled_sd))) {
-    d_hat <- out[[1]]
-    var_d <- if (is_paired_or_onesample) {
-      1 / n + d_hat^2 / (2 * n)
-    } else {
-      (n1 + n2) / (n1 * n2) + d_hat^2 / (2 * (n1 + n2))
-    }
+  if (is_paired_or_onesample) {
+    se_d <- sqrt(1 / n + (out[[1]]^2) / (2 * n))
+  } else if (type %in% c("d", "g") && isTRUE(pooled_sd)) {
+    se_d <- sqrt((n1 + n2) / (n1 * n2) + (out[[1]]^2) / (2 * (n1 + n2)))
+  } else if (type == "delta") {
+    var_d <- (n1 + n2) / (n1 * n2) + (out[[1]]^2) / (n2 + 1)
     se_d <- sqrt(var_d)
   }
 

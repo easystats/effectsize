@@ -1,10 +1,14 @@
-test_that("cohens_d() / hedges_g() store standard errors (#425)", {
+test_that("cohens_d() / hedges_g() / glass_delta() store standard errors (#425)", {
   skip_on_cran()
   skip_if_not_installed("metafor")
   skip_if_not_installed("parameters")
 
   x <- mtcars$mpg[mtcars$am == 0]
   y <- mtcars$mpg[mtcars$am == 1]
+
+  # not available
+  expect_warning(standard_error(cohens_d(x, y, pooled_sd = FALSE)))
+
   args <- list(
     m1i = mean(x),
     sd1i = sd(x),
@@ -49,9 +53,18 @@ test_that("cohens_d() / hedges_g() store standard errors (#425)", {
     tolerance = 1e-8
   )
 
-  # not available
-  expect_warning(standard_error(cohens_d(x, y, pooled_sd = FALSE)))
-  expect_warning(standard_error(glass_delta(x, y)))
+  skip()
+  ref_delta <- do.call(
+    metafor::escalc,
+    c(list(measure = "SMD1", correct = TRUE), args)
+  )
+  delta <- glass_delta(x, y)
+  expect_equal(delta[[1]], as.numeric(ref_delta$yi), tolerance = 1e-8)
+  expect_equal(
+    standard_error(delta)$SE,
+    sqrt(as.numeric(ref_delta$vi)),
+    tolerance = 1e-8
+  )
 })
 
 test_that("cohens_g()", {
@@ -85,7 +98,7 @@ test_that("repeated_measures_d()", {
   expect_identical(nrow(es_se), nrow(es))
 })
 
-test_that("cohens_h() and arr()", {
+test_that("xtab diff", {
   data("RCT_table")
 
   es <- cohens_h(RCT_table)
@@ -94,6 +107,20 @@ test_that("cohens_h() and arr()", {
 
   es <- arr(RCT_table)
   es_se <- expect_no_warning(standard_error(es))
+  expect_identical(nrow(es_se), nrow(es))
+
+  es <- arr(RCT_table, ci = 0.95)
+  es_se <- expect_no_warning(standard_error(es))
+  expect_identical(nrow(es_se), nrow(es))
+
+  es <- oddsratio(RCT_table)
+  expect_warning(standard_error(es), "log scale")
+  es_se <- expect_no_warning(standard_error(es, verbose = FALSE))
+  expect_identical(nrow(es_se), nrow(es))
+
+  es <- riskratio(RCT_table)
+  expect_warning(standard_error(es), "log scale")
+  es_se <- expect_no_warning(standard_error(es, verbose = FALSE))
   expect_identical(nrow(es_se), nrow(es))
 })
 

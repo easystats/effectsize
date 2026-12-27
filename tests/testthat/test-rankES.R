@@ -7,8 +7,8 @@ test_that("rank_biserial", {
 
   expect_equal(rRB1, rRB2, ignore_attr = TRUE)
   expect_equal(rRB1[[1]], 0.6428571, tolerance = 0.01)
-  expect_equal(rRB1$CI_low, -0.06511553, tolerance = 0.01)
-  expect_equal(rRB1$CI_high, 0.9203429, tolerance = 0.01)
+  expect_equal(rRB1$CI_low, -0.5263227, tolerance = 0.001)
+  expect_equal(rRB1$CI_high, 0.9710914, tolerance = 0.001)
 
   A <- c(48, 48, 77, 86, 85, 85, 16)
   B <- c(14, 34, 34, 77)
@@ -20,6 +20,150 @@ test_that("rank_biserial", {
 
   expect_error(rank_biserial(x, y), NA)
 })
+
+test_that("rank_biserial CI | two samples | variance by hand", {
+  # placements u = (0, .5, .75), v = (2/3, 2/3, 1/3, 0); p = 5/12
+  # var(p) = var(u) / 3 + var(v) / 4 = 2 / 27
+  x <- c(1, 4, 6)
+  y <- c(2, 3, 5, 7)
+  a <- 0.14583333 / 3
+  b <- 0.10185185 / 4
+  df <- (a + b)^2 / (a^2 / 2 + b^2 / 3)
+  r <- 2 * 5 / 12 - 1
+  se <- 2 * sqrt(2 / 27)
+  expected <- tanh(atanh(r) + c(-1, 1) * qt(0.975, df) * se / (1 - r^2))
+
+  rb <- rank_biserial(x, y)
+  expect_equal(rb[[1]], r, tolerance = 1e-8)
+  expect_equal(c(rb$CI_low, rb$CI_high), expected, tolerance = 1e-5)
+  expect_equal(c(rb$CI_low, rb$CI_high), c(-0.9395696, 0.8848953), tolerance = 1e-6)
+})
+
+
+test_that("rank_biserial CI | paired | variance by hand", {
+  # Walsh averages i != j: signs (+, 0, +, +, +, +); h = (5/6, 1, 5/6, 1)
+  # var(h) = 1 / 108, Hajek var(r) = 16 / (108 * 4); r = 0.7 (includes i = j)
+  d <- c(1, 2, -1, 3)
+  rb <- rank_biserial(d)
+  expect_equal(rb[[1]], 0.7)
+
+  # jackknife variance = Hajek variance * ((n - 1) / (n - 2))^2 = 2.25 / 432
+  se <- 4 * sqrt(2.25 / 432)
+  expected <- tanh(atanh(0.7) + c(-1, 1) * qt(0.975, 3) * se / (1 - 0.7^2))
+  expect_equal(c(rb$CI_low, rb$CI_high), expected, tolerance = 1e-8)
+  expect_equal(c(rb$CI_low, rb$CI_high), c(-0.7324805, 0.9904285), tolerance = 1e-6)
+})
+
+
+test_that("rank_biserial CI | reference values (Brunner-Munzel)", {
+  # SE and df from brunnermunzel::brunnermunzel.test(); the SE also equals the
+  # DeLong SE of pROC::ci.auc(method = "delong").
+  ref <- function(x, y, se, df) {
+    r <- 2 * mean(outer(x, y, function(a, b) (a > b) + 0.5 * (a == b))) - 1
+    tanh(atanh(r) + c(-1, 1) * qt(0.975, df) * 2 * se / (1 - r^2))
+  }
+
+  x <- mtcars$mpg[mtcars$am == 1]
+  y <- mtcars$mpg[mtcars$am == 0]
+  rb <- rank_biserial(x, y)
+  expect_equal(rb[[1]], 2 * 0.8299595142 - 1, tolerance = 1e-8)
+  expect_equal(
+    c(rb$CI_low, rb$CI_high),
+    ref(x, y, 0.07735837015, 20.8930758),
+    tolerance = 1e-7
+  )
+  expect_equal(c(rb$CI_low, rb$CI_high), c(0.2189225, 0.8770446), tolerance = 1e-6)
+
+  # with ties
+  x <- c(1, 2, 2, 3, 3, 3, 4, 5, 5)
+  y <- c(1, 1, 2, 2, 3, 4, 4)
+  rb <- rank_biserial(x, y)
+  expect_equal(
+    c(rb$CI_low, rb$CI_high),
+    ref(x, y, 0.1447733043, 12.88700496),
+    tolerance = 1e-7
+  )
+  expect_equal(c(rb$CI_low, rb$CI_high), c(-0.3695002, 0.7511683), tolerance = 1e-6)
+})
+
+
+test_that("rank_biserial CI | one sided, separation, ties, zeros", {
+  x <- c(5.1, 6.0, 7.2, 4.8, 6.5, 5.9, 7.0, 6.1, 5.5, 6.3)
+  y <- c(4.9, 6.0, 6.5, 4.8, 6.8, 5.3, 6.1, 6.1, 5.9, 5.0)
+  x2 <- c(3, 5, 4, 9, 8, 7, 6)
+  y2 <- c(1, 2.5, 4.5, 3.5, 6.5, 2)
+
+  # one sided bounds are the bounds of the two sided 90% CI
+  for (args in list(list(x, y, paired = TRUE), list(x2, y2))) {
+    two <- do.call(rank_biserial, c(args, ci = 0.9))
+    gr <- do.call(rank_biserial, c(args, alternative = "greater"))
+    le <- do.call(rank_biserial, c(args, alternative = "less"))
+    expect_equal(gr$CI_low, two$CI_low)
+    expect_equal(gr$CI_high, 1)
+    expect_equal(le$CI_low, -1)
+    expect_equal(le$CI_high, two$CI_high)
+  }
+
+  # complete separation: finite lower bound, no degenerate interval
+  rb <- rank_biserial(c(5, 6, 7, 8), c(1, 2, 3, 4))
+  expect_equal(rb[[1]], 1)
+  expect_true(rb$CI_low > -1 && rb$CI_low < 1)
+  expect_equal(rb$CI_high, 1)
+  rb <- rank_biserial(c(1, 2, 3, 4), c(5, 6, 7, 8))
+  expect_equal(rb$CI_low, -1)
+  expect_true(rb$CI_high > -1 && rb$CI_high < 1)
+  rb <- rank_biserial(c(1, 2, 3, 4, 5.5, 6))
+  expect_true(rb$CI_low > -1 && rb$CI_low < 1)
+
+  # all values tied
+  rb <- rank_biserial(c(1, 1, 1), c(1, 1, 1, 1))
+  expect_equal(rb[[1]], 0)
+  expect_true(is.finite(rb$CI_low) && is.finite(rb$CI_high))
+  expect_true(rb$CI_low < 0 && rb$CI_high > 0)
+
+  # paired: zero differences are dropped, as for the estimate
+  d <- c(1, 0, 2, -1, 0, 3, 0.5, 2.5)
+  expect_equal(
+    rank_biserial(d, verbose = FALSE),
+    rank_biserial(d[d != 0], verbose = FALSE)
+  )
+  # no non-zero differences
+  rb <- rank_biserial(c(0, 0, 0), verbose = FALSE)
+  expect_true(is.na(rb$CI_low))
+
+  # the CI contains the estimate
+  set.seed(1)
+  for (i in 1:50) {
+    n1 <- sample(3:15, 1)
+    n2 <- sample(3:15, 1)
+    a <- round(rnorm(n1, runif(1, 0, 2)))
+    b <- round(rnorm(n2))
+    rb <- rank_biserial(a, b, verbose = FALSE)
+    expect_true(rb$CI_low <= rb[[1]] && rb$CI_high >= rb[[1]])
+    rb <- rank_biserial(a, verbose = FALSE)
+    if (!is.na(rb$CI_low)) {
+      expect_true(rb$CI_low <= rb[[1]] && rb$CI_high >= rb[[1]])
+    }
+  }
+})
+
+
+test_that("transformed CLES inherit the rank-biserial CI", {
+  x <- c(5, 6, 7, 8, 9)
+  y <- c(1, 2, 3, 4, 6)
+  rb <- rank_biserial(x, y)
+  expect_equal(
+    unlist(p_superiority(x, y, parametric = FALSE)[c(2, 3, 4)]),
+    unlist(c(CI = 0.95, rb_to_p_superiority(rb)[c("CI_low", "CI_high")])),
+    ignore_attr = TRUE
+  )
+  expect_equal(vd_a(x, y, parametric = FALSE)$CI_low, (rb$CI_low + 1) / 2)
+  expect_equal(
+    wmw_odds(x, y, parametric = FALSE)$CI_high,
+    ((rb$CI_high + 1) / 2) / (1 - (rb$CI_high + 1) / 2)
+  )
+})
+
 
 
 test_that("rank_biserial | ordered", {
@@ -349,6 +493,101 @@ test_that("rank_biserial(zeros = 'pratt') keeps zero differences (#502)", {
     rank_biserial(x, zeros = "pratt")[[1]],
     rank_biserial(x)[[1]],
     tolerance = 1e-12
+  )
+})
+
+
+test_that("rank_biserial CIs use the same zeros as the estimate", {
+  d_sleep <- subset(sleep, group == 1)$extra - subset(sleep, group == 2)$extra
+  d_mix <- c(1, 0, 2, -1, 0, 3, 0.5, 2.5, -0.3, 0, 1.7)
+  d_small <- c(0, 0, 1, 2)
+  set.seed(1)
+  d_int <- round(rnorm(40, 0.4), 0)
+  expect_true(any(d_int == 0))
+
+  # CI from a leave-one-out recomputation of the U-statistic
+  u_stat <- function(d) {
+    S <- sign(outer(d, d, "+"))
+    diag(S) <- NA
+    mean(S, na.rm = TRUE)
+  }
+  jackknife_ci <- function(d, r, level = 0.95) {
+    n <- length(d)
+    u <- vapply(seq_len(n), function(i) u_stat(d[-i]), numeric(1))
+    se <- sqrt((n - 1) / n * sum((u - mean(u))^2))
+    tanh(atanh(r) + c(-1, 1) * stats::qt((1 + level) / 2, n - 1) * se / (1 - r^2))
+  }
+
+  for (d in list(d_sleep, d_mix, d_small, d_int)) {
+    for (zeros in c("drop", "pratt")) {
+      for (alt in c("two.sided", "greater", "less")) {
+        rb <- rank_biserial(d, zeros = zeros, alternative = alt, verbose = FALSE)
+        expect_lte(rb$CI_low, rb[[1]] + 1e-12)
+        expect_gte(rb$CI_high, rb[[1]] - 1e-12)
+        expect_gte(rb$CI_low, -1)
+        expect_lte(rb$CI_high, 1)
+      }
+    }
+  }
+
+  # CI uses the data of the estimate: dropped zeros are not counted,
+  # kept zeros are.
+  for (d in list(d_mix, d_int)) {
+    nz <- d[d != 0]
+    rb_drop <- rank_biserial(d, zeros = "drop", verbose = FALSE)
+    rb_pratt <- rank_biserial(d, zeros = "pratt", verbose = FALSE)
+    expect_identical(rb_drop, rank_biserial(nz, verbose = FALSE))
+    expect_equal(
+      c(rb_drop$CI_low, rb_drop$CI_high),
+      jackknife_ci(nz, rb_drop[[1]]),
+      tolerance = 1e-8
+    )
+    expect_equal(
+      c(rb_pratt$CI_low, rb_pratt$CI_high),
+      jackknife_ci(d, rb_pratt[[1]]),
+      tolerance = 1e-8
+    )
+    expect_false(isTRUE(all.equal(rb_drop$CI_low, rb_pratt$CI_low)))
+  }
+
+  # paired input gives the same as differences, mu shifts the zeros
+  x <- c(5, 6, 7, 8, 9, 4, 6.5)
+  y <- c(5, 6, 6, 9, 7, 4, 6)
+  for (zeros in c("drop", "pratt")) {
+    expect_equal(
+      rank_biserial(x, y, paired = TRUE, zeros = zeros, verbose = FALSE),
+      rank_biserial(x - y, zeros = zeros, verbose = FALSE),
+      ignore_attr = TRUE
+    )
+    expect_equal(
+      rank_biserial(x, y, paired = TRUE, mu = 1, zeros = zeros, verbose = FALSE),
+      rank_biserial(x - y, mu = 1, zeros = zeros, verbose = FALSE),
+      ignore_attr = TRUE
+    )
+  }
+
+  # no zero differences: all options agree
+  nz <- c(1, -2, 3, 0.5, 2.5, -1.2, 4)
+  expect_identical(
+    rank_biserial(nz, zeros = "pratt"),
+    rank_biserial(nz, zeros = "drop")
+  )
+
+  # Wilson fallback (zero variance, n = 3 or all nonzero differences equal)
+  for (d in list(c(0, 1, 1), c(0, 1))) {
+    for (zeros in c("drop", "pratt")) {
+      rb <- rank_biserial(d, zeros = zeros, verbose = FALSE)
+      expect_gte(rb$CI_low, -1)
+      expect_lte(rb$CI_high, 1)
+      expect_lte(rb$CI_low, rb[[1]])
+      expect_gte(rb$CI_high, rb[[1]])
+    }
+  }
+
+  # independent samples ignore zeros
+  expect_identical(
+    rank_biserial(c(1, 2, 2, 5, 6), c(2, 3, 4, 4), zeros = "pratt"),
+    rank_biserial(c(1, 2, 2, 5, 6), c(2, 3, 4, 4), zeros = "drop")
   )
 })
 
