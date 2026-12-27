@@ -11,8 +11,7 @@ rmsse(model, ci = 0.95, alternative = "greater", verbose = TRUE, ...)
 }
 \arguments{
 \item{model}{A linear model without random effects (\code{lm} or \code{aov}), or the
-result of \code{\link[stats:oneway.test]{stats::oneway.test()}}. Terms that involve numeric predictors
-return \code{NA}.}
+result of \code{\link[stats:oneway.test]{stats::oneway.test()}}.}
 
 \item{ci}{Confidence Interval (CI) level}
 
@@ -56,6 +55,8 @@ standardized deviations of the group means from the grand mean, divided by
 data. Empty cells are not counted. For nested terms such as \code{A/B}, the count
 is therefore the same whether the labels of \code{B} are reused within each level
 of \code{A} or are unique.
+
+Note that terms that involve numeric predictors return \code{NA}.
 \subsection{Unequal Cell Sizes}{
 
 \eqn{N / cells} is the average cell size. In a one-way design with unequal

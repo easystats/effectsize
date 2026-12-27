@@ -5,8 +5,6 @@
 \alias{t_to_eta2}
 \alias{F_to_epsilon2}
 \alias{t_to_epsilon2}
-\alias{F_to_eta2_adj}
-\alias{t_to_eta2_adj}
 \alias{F_to_omega2}
 \alias{t_to_omega2}
 \alias{F_to_f}
@@ -23,10 +21,6 @@ t_to_eta2(t, df_error, ci = 0.95, alternative = "greater", ...)
 F_to_epsilon2(f, df, df_error, ci = 0.95, alternative = "greater", ...)
 
 t_to_epsilon2(t, df_error, ci = 0.95, alternative = "greater", ...)
-
-F_to_eta2_adj(f, df, df_error, ci = 0.95, alternative = "greater", ...)
-
-t_to_eta2_adj(t, df_error, ci = 0.95, alternative = "greater", ...)
 
 F_to_omega2(f, df, df_error, ci = 0.95, alternative = "greater", ...)
 

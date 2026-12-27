@@ -181,11 +181,9 @@ t_to_epsilon2 <- function(
   F_to_epsilon2(t^2, 1, df_error, ci = ci, alternative = alternative, ...)
 }
 
-#' @rdname F_to_eta2
 #' @export
 F_to_eta2_adj <- F_to_epsilon2
 
-#' @rdname F_to_eta2
 #' @export
 t_to_eta2_adj <- t_to_epsilon2
 

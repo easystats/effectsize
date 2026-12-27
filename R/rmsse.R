@@ -5,8 +5,7 @@
 #' interval based on the noncentral *F* distribution.
 #'
 #' @param model A linear model without random effects (`lm` or `aov`), or the
-#'   result of [stats::oneway.test()]. Terms that involve numeric predictors
-#'   return `NA`.
+#'   result of [stats::oneway.test()].
 #' @param type Type of the sums of squares: `1` (the default), `2`, or `3`.
 #'   Types 2 and 3 require the **car** package. See *Type of Sums of Squares* in
 #'   [eta_squared()].
@@ -31,6 +30,8 @@
 #' is therefore the same whether the labels of `B` are reused within each level
 #' of `A` or are unique.
 #'
+#' Note that terms that involve numeric predictors return `NA`.
+#'
 #' ## Unequal Cell Sizes
 #' \eqn{N / cells} is the average cell size. In a one-way design with unequal
 #' group sizes, each squared deviation is weighted by the size of its group, as
@@ -47,6 +48,11 @@
 #' @seealso [F_to_rmsse()]
 #' @family effect sizes for ANOVAs
 #'
+#' @references
+#' - Steiger, J. H. (2004). Beyond the F test: Effect size confidence intervals
+#' and tests of close fit in the analysis of variance and contrast analysis.
+#' Psychological Methods, 9(2), 164-182. \doi{10.1037/1082-989X.9.2.164}
+#'
 #' @examples
 #' data("mtcars")
 #' mtcars$cyl <- factor(mtcars$cyl)
@@ -59,11 +65,6 @@
 #' @examplesIf require("car")
 #' model <- lm(mpg ~ cyl * am, data = mtcars)
 #' rmsse(model, type = 2)
-#'
-#' @references
-#' - Steiger, J. H. (2004). Beyond the F test: Effect size confidence intervals
-#' and tests of close fit in the analysis of variance and contrast analysis.
-#' Psychological Methods, 9(2), 164-182. \doi{10.1037/1082-989X.9.2.164}
 #'
 #' @export
 rmsse <- function(
