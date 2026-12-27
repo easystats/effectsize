@@ -367,7 +367,8 @@ package](https://easystats.github.io/see/articles/effectsize.html).
 [`F_to_eta2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
 
 Other effect sizes for ANOVAs:
-[`rank_epsilon_squared()`](https://easystats.github.io/effectsize/reference/rank_epsilon_squared.md)
+[`rank_epsilon_squared()`](https://easystats.github.io/effectsize/reference/rank_epsilon_squared.md),
+[`rmsse()`](https://easystats.github.io/effectsize/reference/rmsse.md)
 
 ## Examples
 

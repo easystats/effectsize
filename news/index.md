@@ -51,6 +51,16 @@
   ([\#493](https://github.com/easystats/effectsize/issues/493),
   [\#494](https://github.com/easystats/effectsize/issues/494)). The
   `iterations` argument is deprecated and ignored.
+- New
+  [`rmsse()`](https://easystats.github.io/effectsize/reference/rmsse.md)
+  and
+  [`F_to_rmsse()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
+  for the root-mean-square standardized effect (Steiger, 2004).
+  [`effectsize()`](https://easystats.github.io/effectsize/reference/effectsize.md)
+  returns it for
+  [`oneway.test()`](https://rdrr.io/r/stats/oneway.test.html) with
+  `type = "rmsse"`
+  ([\#477](https://github.com/easystats/effectsize/issues/477)).
 
 ### Breaking Changes
 

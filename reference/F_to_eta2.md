@@ -3,12 +3,12 @@
 These functions are convenience functions to convert F and t test
 statistics to **partial** Eta- (\\(\eta\\)), Omega- (\\(\omega\\))
 Epsilon- (\\(\epsilon\\)) squared (an alias for the adjusted Eta
-squared) and Cohen's f. These are useful in cases where the various Sum
-of Squares and Mean Squares are not easily available or their
-computation is not straightforward (e.g., in liner mixed models,
-contrasts, etc.). For test statistics derived from `lm` and `aov`
-models, these functions give exact results. For all other cases, they
-return close approximations.\
+squared), Cohen's f, and the root-mean-square standardized effect
+(RMSSE). These are useful in cases where the various Sum of Squares and
+Mean Squares are not easily available or their computation is not
+straightforward (e.g., in liner mixed models, contrasts, etc.). For test
+statistics derived from `lm` and `aov` models, these functions give
+exact results. For all other cases, they return close approximations.\
 See [Effect Size from Test Statistics
 vignette.](https://easystats.github.io/effectsize/articles/from_test_statistics.html)
 
@@ -22,10 +22,6 @@ t_to_eta2(t, df_error, ci = 0.95, alternative = "greater", ...)
 F_to_epsilon2(f, df, df_error, ci = 0.95, alternative = "greater", ...)
 
 t_to_epsilon2(t, df_error, ci = 0.95, alternative = "greater", ...)
-
-F_to_eta2_adj(f, df, df_error, ci = 0.95, alternative = "greater", ...)
-
-t_to_eta2_adj(t, df_error, ci = 0.95, alternative = "greater", ...)
 
 F_to_omega2(f, df, df_error, ci = 0.95, alternative = "greater", ...)
 
@@ -54,6 +50,18 @@ F_to_f2(
 )
 
 t_to_f2(t, df_error, squared = TRUE, ci = 0.95, alternative = "greater", ...)
+
+F_to_rmsse(
+  f,
+  df,
+  df_error,
+  n,
+  cells = NULL,
+  ci = 0.95,
+  alternative = "greater",
+  verbose = TRUE,
+  ...
+)
 ```
 
 ## Arguments
@@ -87,11 +95,27 @@ t_to_f2(t, df_error, squared = TRUE, ci = 0.95, alternative = "greater", ...)
 
   Return Cohen's *f* or Cohen's *f*-squared?
 
+- n:
+
+  Total sample size.
+
+- cells:
+
+  Number of cells that define the effect: the number of groups for a
+  main effect, and the number of combinations of the levels of all
+  factors involved for an interaction. The default, `df + 1`, is right
+  for main effects only.
+
+- verbose:
+
+  Toggle warnings and messages on or off.
+
 ## Value
 
 A data frame with the effect size(s) between 0-1 (`Eta2_partial`,
 `Epsilon2_partial`, `Omega2_partial`, `Cohens_f_partial` or
-`Cohens_f2_partial`), and their CIs (`CI_low` and `CI_high`).
+`Cohens_f2_partial`) or the `RMSSE`, and their CIs (`CI_low` and
+`CI_high`).
 
 ## Details
 
@@ -103,6 +127,7 @@ df\_{den}}\$\$\
 \$\$\omega_p^2 = \frac{(F - 1) \times df\_{num}}{F \times df\_{num} +
 df\_{den} + 1}\$\$\
 \$\$f_p = \sqrt{\frac{\eta_p^2}{1-\eta_p^2}}\$\$\
+\$\$RMSSE = \sqrt{\frac{F}{n / cells}}\$\$\
 \
 For *t*, the conversion is based on the equality of \\(t^2 = F\\) when
 \\(df\_{num}=1\\).
@@ -207,6 +232,8 @@ package](https://easystats.github.io/see/articles/effectsize.html).
 ## See also
 
 [`eta_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
+and
+[`rmsse()`](https://easystats.github.io/effectsize/reference/rmsse.md)
 for more details.
 
 Other effect size from test statistic:
@@ -261,6 +288,14 @@ eta_squared(mod)
 #> factor(cyl):factor(am) |           0.10 | [0.00, 1.00]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
+
+# Steiger (2004), Example 3: four groups of 20 observations
+F_to_rmsse(5, df = 3, df_error = 76, n = 80, cells = 4)
+#> RMSSE |      95% CI
+#> -------------------
+#> 0.50  | [0.23, Inf]
+#> 
+#> - One-sided CIs: upper bound fixed at [Inf].
 
 if (FALSE) { # require(lmerTest) && interactive()
 fit <- lmerTest::lmer(extra ~ group + (1 | ID), sleep)

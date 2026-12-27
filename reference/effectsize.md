@@ -97,7 +97,7 @@ A data frame with the effect size (depending on input) and and its CIs
     `"fei"` (default) `"cohens_w"`, `"pearsons_c"`
 
   - A **One-way ANOVA test**, depending on `type`: `"eta"` (default),
-    `"omega"` or `"epsilon"` -squared, `"f"`, or `"f2"`.
+    `"omega"` or `"epsilon"` -squared, `"f"`, `"f2"`, or `"rmsse"`.
 
   - A **McNemar test** returns *Cohen's g*.
 

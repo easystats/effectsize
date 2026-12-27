@@ -212,7 +212,8 @@ Other rank-based effect sizes:
 [`rank_biserial()`](https://easystats.github.io/effectsize/reference/rank_biserial.md)
 
 Other effect sizes for ANOVAs:
-[`eta_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
+[`eta_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md),
+[`rmsse()`](https://easystats.github.io/effectsize/reference/rmsse.md)
 
 ## Examples
 
