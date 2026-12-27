@@ -147,6 +147,7 @@ chisq_to_phi <- function(
     }
   }
 
+  attr(res, "SE") <- sqrt((1 - res[[1]]^2)^2 / (n - 1))
   return(res)
 }
 
@@ -244,6 +245,8 @@ chisq_to_cramers_v <- function(
       res$CI_high <- pmin(res$CI_high, 1)
     }
   }
+
+  attr(res, "SE") <- sqrt((1 - res[[1]]^2)^2 / (n - 1))
   return(res)
 }
 
@@ -375,6 +378,8 @@ chisq_to_pearsons_c <- function(
   adjust = TRUE,
   ...
 ) {
+  alternative <- .match.alt(alternative, FALSE)
+
   res <- .chisq_to_generic_phi(
     chisq,
     n,

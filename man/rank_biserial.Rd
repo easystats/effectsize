@@ -94,20 +94,38 @@ dominance of the fist sample (\emph{all} values of the second sample are smaller
 than \emph{all} the values of the first sample).
 \cr\cr
 Cliff's \emph{delta} is an alias to the rank-biserial correlation in the two sample case.
-\cr\cr
-For the one sample and paired samples cases, zero differences are discarded
-by default. With \code{zeros = "pratt"} they are retained in the ranking and
-count toward the maximal rank sum (Pratt, 1959). See examples.
 }
-\section{Ties}{
+\section{Ties and Zeros}{
 When tied values occur, they are each given the average of the ranks that
 would have been given had no ties occurred. This results in an effect size of
 reduced magnitude. A correction has been applied for Kendall's \emph{W}.
+
+For the one sample and paired samples cases in \code{\link[=rank_biserial]{rank_biserial()}}, zero differences
+are discarded by default. With \code{zeros = "pratt"} they are retained in the ranking and
+count toward the maximal rank sum (Pratt, 1959). See examples.
 }
 
 \section{Confidence (Compatibility) Intervals (CIs)}{
-Confidence intervals for the rank-biserial correlation (and Cliff's \emph{delta})
-are estimated using the normal approximation (via Fisher's transformation).
+Confidence intervals are computed on Fisher's \emph{z} scale, \code{atanh(r)}, and back-transformed with \code{tanh()}.
+(\verb{WIP/rb_coverage/} in the package sources provides a simulation study of for the coverage of these methods.)
+
+For \strong{two independent samples}, the variance of the \eqn{\hat{p}} (\link[=p_superiority]{the probability of superiority}) is the Brunner-Munzel placement
+variance (Brunner & Munzel, 2000; Neubert & Brunner, 2007). The interval
+uses the delta method for Fisher's \emph{z} and a \emph{t} quantile with the
+Brunner-Munzel (Satterthwaite) degrees of freedom. If the variance estimate
+is zero (complete separation of the samples, or all values tied), the score
+interval of Newcombe (2006, method 5) is returned.
+
+For \strong{one sample and paired samples}, the variance is the jackknife variance
+of the U-statistic (Hoeffding, 1948; Lee, 1990). The interval uses a \emph{t}
+quantile with \code{n - 1} degrees of freedom. If the variance estimate is zero
+(or \code{n = 2}), a Wilson score interval is returned. The sample size \code{n} is
+respects \code{zeros = "drop"} or \code{zeros = "pratt"} (see above).
+
+The Common Language Effect Sizes that are transformations of the rank-biserial
+correlation (\code{p_superiority(parametric = FALSE)}, \code{vd_a()}, \code{wmw_odds()}, see
+\code{\link[=rb_to_p_superiority]{rb_to_p_superiority()}}) inherit these intervals. The non-parametric \code{cohens_u1()},
+\code{cohens_u2()}, \code{cohens_u3()} and \code{p_overlap()} use the bootstrap.
 }
 
 \section{CIs and Significance Tests}{
@@ -195,6 +213,18 @@ nonparametric correlation. Comprehensive Psychology, 3, 11-IT.
 behavioral sciences. John Wiley & Sons Inc.
 \item Cliff, N. (1993). Dominance statistics: Ordinal analyses to answer ordinal
 questions. Psychological bulletin, 114(3), 494.
+\item Brunner, E., & Munzel, U. (2000). The nonparametric Behrens-Fisher problem:
+Asymptotic theory and a small-sample approximation. Biometrical Journal,
+42(1), 17-25.
+\item Neubert, K., & Brunner, E. (2007). A studentized permutation test for the
+non-parametric Behrens-Fisher problem. Computational Statistics & Data
+Analysis, 51(10), 5192-5204.
+\item Newcombe, R. G. (2006). Confidence intervals for an effect size measure
+based on the Mann-Whitney statistic. Part 2: Asymptotic methods and
+evaluation. Statistics in Medicine, 25(4), 559-573.
+\item Hoeffding, W. (1948). A class of statistics with asymptotically normal
+distribution. Annals of Mathematical Statistics, 19(3), 293-325.
+\item Lee, A. J. (1990). U-statistics: Theory and practice. Marcel Dekker.
 \item Pratt, J. W. (1959). Remarks on zeros and ties in the Wilcoxon signed rank
 procedures. Journal of the American Statistical Association, 54(287),
 655-667. \doi{10.1080/01621459.1959.10501526}

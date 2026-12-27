@@ -56,7 +56,7 @@
 #' (heavy-tailed errors, large *W*, few blocks) where the upper limit was often
 #' too low. For these conditions, a warning is issued (set `verbose = FALSE` to suppress).
 #'
-#' @inheritSection rank_biserial Ties
+#' @inheritSection rank_biserial Ties and Zeros
 #' @inheritSection effectsize_CIs Confidence (Compatibility) Intervals (CIs)
 #' @inheritSection effectsize_CIs CIs and Significance Tests
 #' @inheritSection print.effectsize_table Plotting with `see`

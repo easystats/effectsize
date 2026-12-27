@@ -407,8 +407,18 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
     type <- "eta"
   }
 
+  n_groups <- model$parameter[[1]] + 1
+  n <- model$parameter[[2]] + n_groups
+  if (approx1 && tolower(type) == "rmsse") {
+    insight::format_error(
+      "The sample size cannot be derived from a test with `var.equal = FALSE`.",
+      "Use `F_to_rmsse()` directly."
+    )
+  }
+
   f <- switch(
     tolower(type),
+    rmsse = function(...) F_to_rmsse(..., n = n, cells = n_groups),
     eta = ,
     eta2 = ,
     eta_squared = F_to_eta2,
