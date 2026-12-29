@@ -372,7 +372,7 @@ glass_delta <- function(
   } else if (type %in% c("d", "g") && isTRUE(pooled_sd)) {
     se_d <- sqrt((n1 + n2) / (n1 * n2) + (out[[1]]^2) / (2 * (n1 + n2)))
   } else if (type == "delta") {
-    var_d <- (n1 + n2) / (n1 * n2) + (out[[1]]^2) / (n2 + 1)
+    var_d <- (n1 + n2) / (n1 * n2) + (out[[1]]^2) / (2 * n2)
     se_d <- sqrt(var_d)
   }
 
