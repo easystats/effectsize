@@ -1,9 +1,15 @@
 # Preferences of Poop vs Chocolate
 
 A subset of Hussey and Cummins replication of *Balcetis & Dunning (2010)
-Study 3b*. Each scale is average of 3 items both for "a toilet filled
-with human poop" and for and for "a toilet filled with human poop" (how
-positive or negative / pleasant or unpleasant / good or bad).
+Study 3b*. Participants were shown two stimuli: *human poop in a toilet
+bowl* or *a box of chocolates*. The scale here is the average of 3 items
+rated on a 7-point scale:
+
+- Positive vs Negative
+
+- Pleasant vs Unpleasant
+
+- Good vs Bad
 
 ## Format
 
@@ -19,7 +25,7 @@ A data frame with 489 rows and 3 variables:
 
 - chocolate:
 
-  Preference rating of poop (1 = low, 7 = high)
+  Preference rating of chocolate (1 = low, 7 = high)
 
     data("preferences2025")
     head(preferences2025, n = 5)
@@ -38,6 +44,7 @@ https://github.com/ianhussey/not-so-simple-preferences
 ## See also
 
 [`repeated_measures_d()`](https://easystats.github.io/effectsize/reference/repeated_measures_d.md)
+for examples.
 
 Other effect size datasets:
 [`Music_preferences`](https://easystats.github.io/effectsize/reference/Music_preferences.md),
