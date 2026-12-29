@@ -9,7 +9,7 @@ A data frame with 489 rows and 3 variables:
 \describe{
 \item{participant_id}{Unique identifier for each participant}
 \item{poop}{Preference rating of poop (1 = low, 7 = high)}
-\item{chocolate}{Preference rating of poop (1 = low, 7 = high)}
+\item{chocolate}{Preference rating of chocolate (1 = low, 7 = high)}
 }
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{data("preferences2025")
@@ -24,15 +24,20 @@ head(preferences2025, n = 5)
 }
 \description{
 A subset of Hussey and Cummins replication of \emph{Balcetis & Dunning (2010)
-Study 3b}. Each scale is average of 3 items both for "a toilet filled with
-human poop" and for  and for "a toilet filled with human poop" (how positive
-or negative / pleasant or unpleasant / good or bad).
+Study 3b}. Participants were shown two stimuli: \emph{human poop in a toilet bowl}
+or \emph{a box of chocolates}. The scale here is the average of 3 items rated on a
+7-point scale:
+\itemize{
+\item Positive vs Negative
+\item Pleasant vs Unpleasant
+\item Good vs Bad
+}
 }
 \references{
 Hussey, I., & Cummins, J. (2025). (Not so) simple preferences. https://github.com/ianhussey/not-so-simple-preferences
 }
 \seealso{
-\code{\link[=repeated_measures_d]{repeated_measures_d()}}
+\code{\link[=repeated_measures_d]{repeated_measures_d()}} for examples.
 
 Other effect size datasets:
 \code{\link{Music_preferences}},

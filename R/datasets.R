@@ -87,9 +87,12 @@ NULL
 #' Preferences of Poop vs Chocolate
 #'
 #' A subset of Hussey and Cummins replication of _Balcetis & Dunning (2010)
-#' Study 3b_. Each scale is average of 3 items both for "a toilet filled with
-#' human poop" and for  and for "a toilet filled with human poop" (how positive
-#' or negative / pleasant or unpleasant / good or bad).
+#' Study 3b_. Participants were shown two stimuli: _human poop in a toilet bowl_
+#' or _a box of chocolates_. The scale here is the average of 3 items rated on a
+#' 7-point scale:
+#' - Positive vs Negative
+#' - Pleasant vs Unpleasant
+#' - Good vs Bad
 #'
 #' @references  Hussey, I., & Cummins, J. (2025). (Not so) simple preferences. https://github.com/ianhussey/not-so-simple-preferences
 #'
@@ -103,7 +106,7 @@ NULL
 #' \describe{
 #'   \item{participant_id}{Unique identifier for each participant}
 #'   \item{poop}{Preference rating of poop (1 = low, 7 = high)}
-#'   \item{chocolate}{Preference rating of poop (1 = low, 7 = high)}
+#'   \item{chocolate}{Preference rating of chocolate (1 = low, 7 = high)}
 #' }
 #'
 #' ```{r}
@@ -112,7 +115,7 @@ NULL
 #' ```
 #' @family effect size datasets
 #'
-#' @seealso [repeated_measures_d()]
+#' @seealso [repeated_measures_d()] for examples.
 NULL
 
 
