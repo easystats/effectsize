@@ -357,3 +357,107 @@ test_that("data argument with other arguments and names with 'and' or 'by'", {
     tolerance = 1e-10
   )
 })
+
+test_that("paired tests with missing data", {
+  # different pairs are incomplete in each of the two samples
+  sleep_na <<- reshape(
+    sleep,
+    direction = "wide",
+    idvar = "ID",
+    timevar = "group"
+  )
+  sleep_na$extra.1[2] <<- NA
+  sleep_na$extra.2[9] <<- NA
+  # more missing values in one of the samples
+  sleep_na2 <<- sleep_na
+  sleep_na2$extra.1[5] <<- NA
+  on.exit(rm(sleep_na, sleep_na2, envir = globalenv()))
+
+  tt <- list(
+    t.test(sleep_na$extra.1, sleep_na$extra.2, paired = TRUE),
+    t.test(sleep_na2$extra.1, sleep_na2$extra.2, paired = TRUE)
+  )
+  wt <- list(
+    wilcox.test(
+      sleep_na$extra.1,
+      sleep_na$extra.2,
+      paired = TRUE,
+      exact = FALSE
+    ),
+    wilcox.test(
+      sleep_na2$extra.1,
+      sleep_na2$extra.2,
+      paired = TRUE,
+      exact = FALSE
+    )
+  )
+
+  dats <- list(sleep_na, sleep_na2)
+  for (i in 1:2) {
+    x <- dats[[i]]$extra.1
+    y <- dats[[i]]$extra.2
+
+    d <- effectsize(tt[[i]], verbose = FALSE)
+    # d_z = t / sqrt(n)
+    expect_equal(
+      d$Cohens_d,
+      unname(tt[[i]]$statistic / sqrt(tt[[i]]$parameter + 1))
+    )
+    expect_equal(
+      d,
+      cohens_d(x, y, paired = TRUE, verbose = FALSE),
+      ignore_attr = TRUE
+    )
+    expect_equal(
+      effectsize(tt[[i]], type = "rm_av"),
+      rm_d(x, y, method = "av"),
+      ignore_attr = TRUE
+    )
+    expect_equal(
+      effectsize(wt[[i]], verbose = FALSE),
+      rank_biserial(x, y, paired = TRUE, verbose = FALSE),
+      ignore_attr = TRUE
+    )
+  }
+})
+
+test_that("paired tests with Pair() and the data argument", {
+  sleep_wide <- reshape(
+    sleep,
+    direction = "wide",
+    idvar = "ID",
+    timevar = "group"
+  )
+  sleep_miss <- sleep_wide
+  sleep_miss$extra.1[2] <- NA
+  sleep_miss$extra.2[9] <- NA
+
+  for (dat in list(sleep_wide, sleep_miss)) {
+    tt <- t.test(Pair(extra.1, extra.2) ~ 1, data = dat)
+    d <- effectsize(tt, data = dat, verbose = FALSE)
+    # d_z = t / sqrt(n)
+    expect_equal(d$Cohens_d, unname(tt$statistic / sqrt(tt$parameter + 1)))
+    expect_equal(
+      d,
+      cohens_d(dat$extra.1, dat$extra.2, paired = TRUE, verbose = FALSE),
+      ignore_attr = TRUE
+    )
+    expect_equal(
+      effectsize(tt, data = dat, type = "rm_av"),
+      rm_d(dat$extra.1, dat$extra.2, method = "av"),
+      ignore_attr = TRUE
+    )
+
+    wt <- wilcox.test(Pair(extra.1, extra.2) ~ 1, data = dat, exact = FALSE)
+    expect_equal(
+      effectsize(wt, data = dat, verbose = FALSE),
+      rank_biserial(
+        dat$extra.1,
+        dat$extra.2,
+        paired = TRUE,
+        verbose = FALSE
+      ),
+      ignore_attr = TRUE
+    )
+  }
+})

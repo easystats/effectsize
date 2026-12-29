@@ -148,10 +148,7 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
       df_error = unname(model$parameter)
     )
   } else {
-    if (inherits(data1, "data.frame") && ncol(data1) == 2) {
-      data1[[2]] <- factor(data1[[2]])
-    }
-    data1 <- stats::na.omit(data1)
+    data1 <- .clean_t_wilcox_data(data1, paired = dots$paired)
 
     if (inherits(data1, "numeric")) {
       args1 <- list(
@@ -488,10 +485,7 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
 
   .fail_if_approx(approx1, type)
 
-  if (ncol(data1) == 2) {
-    data1[[2]] <- factor(data1[[2]])
-  }
-  data1 <- stats::na.omit(data1)
+  data1 <- .clean_t_wilcox_data(data1, paired = dots$paired)
 
   f <- switch(
     tolower(type),
@@ -573,6 +567,36 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
 }
 
 # Utils -------------------------------------------------------------------
+
+# Factor the groups and drop missing values. For paired samples, a missing value
+# drops the whole pair: na.omit() on the long data would drop only one of its two
+# rows, and the remaining values would no longer be matched. "Pair" columns are
+# split into two samples first, as they lose their class in na.omit() (R < 4.6).
+.clean_t_wilcox_data <- function(data, paired = FALSE) {
+  if (!inherits(data, "data.frame")) {
+    return(stats::na.omit(data))
+  }
+
+  is_pair <- inherits(data[[1]], "Pair")
+  if (!is_pair && ncol(data) == 2) {
+    data[[2]] <- factor(data[[2]])
+  }
+
+  if (is_pair) {
+    xy <- list(data[[1]][, 1], data[[1]][, 2])
+  } else if (paired && ncol(data) == 2 && nlevels(data[[2]]) == 2) {
+    xy <- unname(split(data[[1]], data[[2]]))
+  } else {
+    # independent samples or one sample
+    return(stats::na.omit(data))
+  }
+
+  ok <- stats::complete.cases(xy[[1]], xy[[2]])
+  data.frame(
+    x = c(xy[[1]][ok], xy[[2]][ok]),
+    y = gl(2, sum(ok))
+  )
+}
 
 #' @keywords internal
 .chisq <- function(Obs, Exp) {
