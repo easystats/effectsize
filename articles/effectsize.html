@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">effectsize</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,7 +111,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Effect Sizes: Getting Started</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/v1.0.3/vignettes/effectsize.Rmd" class="external-link"><code>vignettes/effectsize.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/main/vignettes/effectsize.Rmd" class="external-link"><code>vignettes/effectsize.Rmd</code></a></small>
       <div class="d-none name"><code>effectsize.Rmd</code></div>
     </div>
 
@@ -190,6 +190,10 @@ for both paired and independent samples <span class="citation">(Cohen
 independent samples with different variances <span class="citation">(Hedges and Olkin 1985)</span>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://easystats.github.io/effectsize/">effectsize</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt; Registered S3 methods overwritten by 'effectsize':</span></span>
+<span><span class="co">#&gt;   method                          from      </span></span>
+<span><span class="co">#&gt;   ci.effectsize_table             parameters</span></span>
+<span><span class="co">#&gt;   standard_error.effectsize_table parameters</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>es.use_symbols <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="co"># get nice symbols when printing! (On Windows, requires R &gt;= 4.2.0)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/cohens_d.html">cohens_d</a></span><span class="op">(</span><span class="va">mpg</span> <span class="op">~</span> <span class="va">am</span>, data <span class="op">=</span> <span class="va">mtcars</span><span class="op">)</span></span>
@@ -310,6 +314,11 @@ generalized <span class="math inline">\eta^2_G</span> <span class="citation">(Co
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/eta_squared.html">eta_squared</a></span><span class="op">(</span><span class="va">model</span>, partial <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Effect sizes are based on Type I (sequential) sums of squares, which</span></span>
+<span><span class="co">#&gt;   depend on the order of the terms in the model.</span></span>
+<span><span class="co">#&gt;   Consider Type II or III sums of squares, e.g., with `car::Anova()` or</span></span>
+<span><span class="co">#&gt;   `afex::aov_car()`. See the section 'Type of Sums of Squares' in</span></span>
+<span><span class="co">#&gt;   `?eta_squared`.</span></span>
 <span><span class="co">#&gt; # Effect Size for ANOVA (Type I)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Group      | Parameter | η² (partial) |       95% CI</span></span>
@@ -321,16 +330,23 @@ generalized <span class="math inline">\eta^2_G</span> <span class="citation">(Co
 <span><span class="co">#&gt; - One-sided CIs: upper bound fixed at [1.00].</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/eta_squared.html">eta_squared</a></span><span class="op">(</span><span class="va">model</span>, generalized <span class="op">=</span> <span class="st">"Time"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: Effect sizes are based on Type I (sequential) sums of squares, which</span></span>
+<span><span class="co">#&gt;   depend on the order of the terms in the model.</span></span>
+<span><span class="co">#&gt;   Consider Type II or III sums of squares, e.g., with `car::Anova()` or</span></span>
+<span><span class="co">#&gt;   `afex::aov_car()`. See the section 'Type of Sums of Squares' in</span></span>
+<span><span class="co">#&gt;   `?eta_squared`.</span></span>
+<span><span class="co">#&gt; Warning: CIs for generalized effect sizes have `NA` bounds where the partial</span></span>
+<span><span class="co">#&gt;   interval does not apply.</span></span>
+<span><span class="co">#&gt;   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.</span></span>
 <span><span class="co">#&gt; # Effect Size for ANOVA (Type I)</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Group      | Parameter | η² (generalized) |       95% CI</span></span>
-<span><span class="co">#&gt; --------------------------------------------------------</span></span>
-<span><span class="co">#&gt; Chick      |      Diet |             0.04 | [0.00, 1.00]</span></span>
-<span><span class="co">#&gt; Chick:Time |      Time |             0.74 | [0.71, 1.00]</span></span>
-<span><span class="co">#&gt; Chick:Time | Diet:Time |             0.03 | [0.00, 1.00]</span></span>
+<span><span class="co">#&gt; Group      | Parameter | η² (generalized) | 95% CI</span></span>
+<span><span class="co">#&gt; --------------------------------------------------</span></span>
+<span><span class="co">#&gt; Chick      |      Diet |             0.04 |       </span></span>
+<span><span class="co">#&gt; Chick:Time |      Time |             0.74 |       </span></span>
+<span><span class="co">#&gt; Chick:Time | Diet:Time |             0.03 |       </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; - Observed variables: Time</span></span>
-<span><span class="co">#&gt; - One-sided CIs: upper bound fixed at [1.00].</span></span></code></pre></div>
+<span><span class="co">#&gt; - Observed variables: Time</span></span></code></pre></div>
 <p><strong>effectsize</strong> also offers <span class="math inline">\epsilon^2_p</span> (<code><a href="../reference/eta_squared.html">epsilon_squared()</a></code>)
 and <span class="math inline">\omega^2_p</span>
 (<code><a href="../reference/eta_squared.html">omega_squared()</a></code>), which are less biased estimates of the

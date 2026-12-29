@@ -161,7 +161,7 @@ y <- c(0.878, 0.647, 0.598, 2.05, 1.06, 1.29, 1.06, 3.14, 1.29)
 means_ratio(x, y)
 #> Means Ratio (adj.) |       95% CI
 #> ---------------------------------
-#> 1.31               | [0.82, 2.10]
+#> 1.31               | [0.81, 2.11]
 means_ratio(x, y, adjust = FALSE)
 #> Means Ratio |       95% CI
 #> --------------------------
@@ -170,12 +170,12 @@ means_ratio(x, y, adjust = FALSE)
 means_ratio(x, y, log = TRUE)
 #> log(Means Ratio, adj.) |        95% CI
 #> --------------------------------------
-#> 0.27                   | [-0.20, 0.74]
+#> 0.27                   | [-0.21, 0.75]
 
 
 # The ratio is scale invariant, making it a standardized effect size
 means_ratio(3 * x, 3 * y)
 #> Means Ratio (adj.) |       95% CI
 #> ---------------------------------
-#> 1.31               | [0.82, 2.10]
+#> 1.31               | [0.81, 2.11]
 ```

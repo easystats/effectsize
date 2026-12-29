@@ -97,7 +97,7 @@ A data frame with the effect size (depending on input) and and its CIs
     `"fei"` (default) `"cohens_w"`, `"pearsons_c"`
 
   - A **One-way ANOVA test**, depending on `type`: `"eta"` (default),
-    `"omega"` or `"epsilon"` -squared, `"f"`, or `"f2"`.
+    `"omega"` or `"epsilon"` -squared, `"f"`, `"f2"`, or `"rmsse"`.
 
   - A **McNemar test** returns *Cohen's g*.
 
@@ -167,9 +167,9 @@ effectsize(Xsq)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 effectsize(Xsq, type = "cohens_w")
-#> Cohen's w |       95% CI
-#> ------------------------
-#> 0.34      | [0.27, 1.41]
+#> Cohen's w (adj.) |       95% CI
+#> -------------------------------
+#> 0.33             | [0.26, 1.41]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.41~].
 
@@ -222,16 +222,17 @@ Wt <- wilcox.test(1:10, 7:20, mu = -3, alternative = "less", exact = FALSE)
 effectsize(Wt)
 #> r (rank biserial) |         95% CI
 #> ----------------------------------
-#> -0.65             | [-1.00, -0.36]
+#> -0.65             | [-1.00, -0.27]
 #> 
 #> - Deviation from a difference of -3.
 #> - One-sided CIs: lower bound fixed at [-1.00].
 effectsize(Wt, type = "u2")
 #> Cohen's U2 |       95% CI
 #> -------------------------
-#> 0.73       | [0.00, 0.90]
+#> 0.73       | [0.00, 0.88]
 #> 
 #> - Non-parametric CLES
+#> - One-sided CIs: lower bound fixed at [0.00].
 
 ## Models and Anova Tables
 ## -----------------------
@@ -251,6 +252,11 @@ effectsize(fit, method = "basic")
 
 anova_table <- anova(fit)
 effectsize(anova_table)
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter      | Eta2 (partial) |       95% CI
@@ -262,6 +268,11 @@ effectsize(anova_table)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 effectsize(anova_table, type = "epsilon")
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter      | Epsilon2 (partial) |       95% CI

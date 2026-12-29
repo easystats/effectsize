@@ -26,6 +26,7 @@ chisq_to_cohens_w(
   p,
   ci = 0.95,
   alternative = "greater",
+  adjust = TRUE,
   ...
 )
 
@@ -51,7 +52,17 @@ chisq_to_tschuprows_t(
   ...
 )
 
-chisq_to_fei(chisq, n, nrow, ncol, p, ci = 0.95, alternative = "greater", ...)
+chisq_to_fei(
+  chisq,
+  n,
+  nrow,
+  ncol,
+  p,
+  ci = 0.95,
+  alternative = "greater",
+  adjust = TRUE,
+  ...
+)
 
 chisq_to_pearsons_c(
   chisq,
@@ -60,6 +71,7 @@ chisq_to_pearsons_c(
   ncol,
   ci = 0.95,
   alternative = "greater",
+  adjust = TRUE,
   ...
 )
 
@@ -130,9 +142,11 @@ expected probabilities.
 
 \$\$\textrm{Pearson's } C = \sqrt{\chi^2 / (\chi^2 + n)}\$\$
 
-For versions adjusted for small-sample bias of \\(\phi\\), \\(V\\), and
-\\(T\\), see [Bergsma,
+For versions adjusted for small-sample bias of \\(\phi\\) (and Cohen's
+\\(w\\)), \\(V\\), and \\(T\\), see [Bergsma,
 2013](https://en.wikipedia.org/wiki/Cram%C3%A9r%27s_V#Bias_correction).
+An adjusted Pearson's \\(C\\) and an adjusted \\(Fei\\) are computed
+from the adjusted \\(w\\) (Cohen, 1988; Bergsma, 2013).
 
 ## Confidence (Compatibility) Intervals (CIs)
 
@@ -235,9 +249,9 @@ chisq_to_cohens_w(95.508,
   nrow = nrow(Music_preferences),
   ncol = ncol(Music_preferences)
 )
-#> Cohen's w |       95% CI
-#> ------------------------
-#> 0.34      | [0.27, 1.41]
+#> Cohen's w (adj.) |       95% CI
+#> -------------------------------
+#> 0.33             | [0.26, 1.41]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.41~].
 
@@ -260,9 +274,9 @@ chisq_to_fei(
   ncol = 3,
   p = c(0.015, 0.010, 0.975)
 )
-#> Fei  |       95% CI
-#> -------------------
-#> 0.01 | [0.00, 1.00]
+#> Fei (adj.) |       95% CI
+#> -------------------------
+#> 9.40e-03   | [0.00, 1.00]
 #> 
 #> - Adjusted for uniform expected probabilities.
 #> - One-sided CIs: upper bound fixed at [1.00].

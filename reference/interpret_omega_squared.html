@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">effectsize</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Interpret ANOVA Effect Sizes</h1>
-      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/v1.0.3/R/interpret_omega_squared.R" class="external-link"><code>R/interpret_omega_squared.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/main/R/interpret_omega_squared.R" class="external-link"><code>R/interpret_omega_squared.R</code></a></small>
       <div class="d-none name"><code>interpret_omega_squared.Rd</code></div>
     </div>
 
@@ -87,7 +87,11 @@
 <span></span>
 <span><span class="fu">interpret_epsilon_squared</span><span class="op">(</span><span class="va">es</span>, rules <span class="op">=</span> <span class="st">"field2013"</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">interpret_r2_semipartial</span><span class="op">(</span><span class="va">es</span>, rules <span class="op">=</span> <span class="st">"field2013"</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">interpret_r2_semipartial</span><span class="op">(</span><span class="va">es</span>, rules <span class="op">=</span> <span class="st">"field2013"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">interpret_cohens_f2</span><span class="op">(</span><span class="va">es</span>, rules <span class="op">=</span> <span class="st">"field2013"</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">interpret_cohens_f</span><span class="op">(</span><span class="va">es</span>, rules <span class="op">=</span> <span class="st">"field2013"</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -95,11 +99,13 @@
 
 
 <dl><dt id="arg-es">es<a class="anchor" aria-label="anchor" href="#arg-es"></a></dt>
-<dd><p>Value or vector of (partial) eta / omega / epsilon squared or semipartial r squared values.</p></dd>
+<dd><p>Value or vector of (partial) eta / omega / epsilon squared or
+semipartial r squared values, or Cohen's f or f squared.</p></dd>
 
 
 <dt id="arg-rules">rules<a class="anchor" aria-label="anchor" href="#arg-rules"></a></dt>
-<dd><p>Can be <code>"field2013"</code> (default), <code>"cohen1992"</code> or custom set of <code><a href="rules.html">rules()</a></code>.</p></dd>
+<dd><p>Can be <code>"field2013"</code> (default for eta squared), <code>"cohen1992"</code>
+(default for f squared) or custom set of <code><a href="rules.html">rules()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -110,24 +116,46 @@
     <h2 id="rules">Rules<a class="anchor" aria-label="anchor" href="#rules"></a></h2>
 
 
-<ul><li><p>Field (2013) (<code>"field2013"</code>; default)</p><ul><li><p><strong>ES &lt; 0.01</strong> - Very small</p></li>
-<li><p><strong>0.01 &lt;= ES &lt; 0.06</strong> - Small</p></li>
-<li><p><strong>0.06 &lt;= ES &lt; 0.14</strong> - Medium</p></li>
-<li><p>**ES &gt;= 0.14 ** - Large</p></li>
+<p>Reference Thresholds:</p><ul><li><p>field2013:</p><ul><li><p>ES &lt; 0.01 → <strong>very small</strong></p></li>
+<li><p>0.01 &lt;= ES &lt; 0.06 → <strong>small</strong></p></li>
+<li><p>0.06 &lt;= ES &lt; 0.14 → <strong>medium</strong></p></li>
+<li><p>ES &gt;= 0.14 → <strong>large</strong></p></li>
 </ul></li>
-<li><p>Cohen (1992) (<code>"cohen1992"</code>) applicable to one-way anova, or to <em>partial</em>
-eta / omega / epsilon squared in multi-way anova.</p><ul><li><p><strong>ES &lt; 0.02</strong> - Very small</p></li>
-<li><p><strong>0.02 &lt;= ES &lt; 0.13</strong> - Small</p></li>
-<li><p><strong>0.13 &lt;= ES &lt; 0.26</strong> - Medium</p></li>
-<li><p><strong>ES &gt;= 0.26</strong> - Large</p></li>
+<li><p>cohen1992r8:</p><ul><li><p>ES &lt; 0.02 → <strong>very small</strong></p></li>
+<li><p>0.02 &lt;= ES &lt; 0.13 → <strong>small</strong></p></li>
+<li><p>0.13 &lt;= ES &lt; 0.26 → <strong>medium</strong></p></li>
+<li><p>ES &gt;= 0.26 → <strong>large</strong></p></li>
 </ul></li>
-</ul></div>
+<li><p>cohen1992r7:</p><ul><li><p>ES &lt; 0.0099 → <strong>very small</strong></p></li>
+<li><p>0.0099 &lt;= ES &lt; 0.059 → <strong>small</strong></p></li>
+<li><p>0.059 &lt;= ES &lt; 0.14 → <strong>medium</strong></p></li>
+<li><p>ES &gt;= 0.14 → <strong>large</strong></p></li>
+</ul></li>
+</ul><p>(<code>"cohen1992"</code> is an alias for <code>"cohen1992r8"</code>.)</p>
+<p>The same rules can be applied to Cohen's \(f^2\) (and \(f\)) by transforming those values:</p>
+<p></p><div class="sourceCode r"><pre><code><span><span class="co"># Field (2013)</span></span>
+<span><span class="fu"><a href="../reference/eta2_to_f2.html">eta2_to_f2</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>small <span class="op">=</span> <span class="fl">0.01</span>, medium <span class="op">=</span> <span class="fl">0.06</span>, large <span class="op">=</span> <span class="fl">0.14</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      small     medium      large</span></span>
+<span><span class="co">#&gt; 0.01010101 0.06382979 0.16279070</span></span></code></pre><p></p></div>
+<p>Cohen's rules are derived by applying the reverse transformation on Cohen's
+cut-offs for \(f^2\) (row 8) and \(f\) (row 7):</p>
+<p></p><div class="sourceCode r"><pre><code><span><span class="co"># Row 8</span></span>
+<span><span class="fu"><a href="../reference/eta2_to_f2.html">f2_to_eta2</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>small <span class="op">=</span> <span class="fl">0.02</span>, medium <span class="op">=</span> <span class="fl">0.15</span>, large <span class="op">=</span> <span class="fl">0.35</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      small     medium      large</span></span>
+<span><span class="co">#&gt; 0.01960784 0.13043478 0.25925926</span></span>
+<span></span>
+<span><span class="co"># Row 7</span></span>
+<span><span class="fu"><a href="../reference/eta2_to_f2.html">f_to_eta2</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>small <span class="op">=</span> <span class="fl">0.1</span>, medium <span class="op">=</span> <span class="fl">0.25</span>, large <span class="op">=</span> <span class="fl">0.4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      small     medium      large</span></span>
+<span><span class="co">#&gt; 0.00990099 0.05882353 0.13793103</span></span></code></pre><p></p></div>
+    </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
 
 <ul><li><p>Field, A (2013) Discovering statistics using IBM SPSS Statistics. Fourth
 Edition. Sage:London.</p></li>
-<li><p>Cohen, J. (1992). A power primer. Psychological bulletin, 112(1), 155.</p></li>
+<li><p>Cohen, J. (1992). <a href="https://doi.org/10.1037/0033-2909.112.1.155" class="external-link">A power primer</a>.
+Psychological Bulletin, 112(1), 155-159.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -140,10 +168,11 @@ Edition. Sage:London.</p></li>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "small"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">(Rules: field2013)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-in"><span><span class="fu">interpret_eta_squared</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">.02</span><span class="op">)</span>, rules <span class="op">=</span> <span class="st">"cohen1992"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">interpret_eta_squared</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.5</span>, <span class="fl">.02</span><span class="op">)</span>, rules <span class="op">=</span> <span class="st">"cohen1992r8"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "large" "small"</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">(Rules: cohen1992)</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="font-style: italic;">(Rules: cohen1992r8)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -20,7 +20,13 @@ Odds of 13:4 can be expressed as (13/4):(4/4)=3.25:1, which we can
 convert:
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`
+
+    > Registered S3 methods overwritten by 'effectsize':
+    >   method                          from      
+    >   ci.effectsize_table             parameters
+    >   standard_error.effectsize_table parameters
+
 \
 [`odds_to_probs`](https://easystats.github.io/effectsize/reference/odds_to_probs.md)`(``13`` ``/`` ``4``)`
 

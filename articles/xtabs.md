@@ -6,7 +6,14 @@ contingency tables, which are typically analysed with
 [`fisher.test()`](https://rdrr.io/r/stats/fisher.test.html).
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`
+
+    > Registered S3 methods overwritten by 'effectsize':
+    >   method                          from      
+    >   ci.effectsize_table             parameters
+    >   standard_error.effectsize_table parameters
+
+\
 [`options`](https://rdrr.io/r/base/options.html)`(``es.use_symbols ``=`` ``TRUE``)`` ``# get nice symbols when printing! (On Windows, requires R >= 4.2.0)`
 
 ## Nominal Correlation
@@ -49,9 +56,9 @@ is not a true measure of correlation, but rather a type of normalized
 \
 [`pearsons_c`](https://easystats.github.io/effectsize/reference/phi.md)`(``MPG_Gear``)`
 
-    > Pearson's C |       95% CI
-    > --------------------------
-    > 0.53        | [0.31, 1.00]
+    > Pearson's C (adj.) |       95% CI
+    > ---------------------------------
+    > 0.51               | [0.26, 1.00]
     > 
     > - One-sided CIs: upper bound fixed at [1.00].
 
@@ -144,18 +151,18 @@ association between the variables).
 \
 [`pearsons_c`](https://easystats.github.io/effectsize/reference/phi.md)`(``Music_preferences2``)`
 
-    > Pearson's C |       95% CI
-    > --------------------------
-    > 0.75        | [0.73, 1.00]
+    > Pearson's C (adj.) |       95% CI
+    > ---------------------------------
+    > 0.75               | [0.73, 1.00]
     > 
     > - One-sided CIs: upper bound fixed at [1.00].
 
 \
 [`cohens_w`](https://easystats.github.io/effectsize/reference/phi.md)`(``Music_preferences2``)`` ``# > 1`
 
-    > Cohen's w |       95% CI
-    > ------------------------
-    > 1.13      | [1.06, 1.41]
+    > Cohen's w (adj.) |       95% CI
+    > -------------------------------
+    > 1.13             | [1.06, 1.41]
     > 
     > - One-sided CIs: upper bound fixed at [1.41~].
 
@@ -198,16 +205,16 @@ function:
 \
 [`effectsize`](https://easystats.github.io/effectsize/reference/effectsize.md)`(``BFX``, type ``=`` ``"cohens_w"``)`
 
-    > Cohen's w |       95% CI
-    > ------------------------
-    > 1.11      | [1.06, 1.15]
+    > Cohen's w (adj.) |       95% CI
+    > -------------------------------
+    > 1.11             | [1.06, 1.15]
 
 \
 [`effectsize`](https://easystats.github.io/effectsize/reference/effectsize.md)`(``BFX``, type ``=`` ``"pearsons_c"``)`
 
-    > Pearson's C |       95% CI
-    > --------------------------
-    > 0.74        | [0.73, 0.75]
+    > Pearson's C (adj.) |       95% CI
+    > ---------------------------------
+    > 0.74               | [0.73, 0.75]
 
 ## Goodness of Fit
 
@@ -230,18 +237,18 @@ hypothetical probabilities, with 0 reflecting no deviation.
 \
 [`pearsons_c`](https://easystats.github.io/effectsize/reference/phi.md)`(``O``, p ``=`` ``E``)`
 
-    > Pearson's C |       95% CI
-    > --------------------------
-    > 0.55        | [0.48, 1.00]
+    > Pearson's C (adj.) |       95% CI
+    > ---------------------------------
+    > 0.54               | [0.47, 1.00]
     > 
     > - One-sided CIs: upper bound fixed at [1.00].
 
 \
 [`cohens_w`](https://easystats.github.io/effectsize/reference/phi.md)`(``O``, p ``=`` ``E``)`
 
-    > Cohen's w |       95% CI
-    > ------------------------
-    > 0.65      | [0.54, 4.36]
+    > Cohen's w (adj.) |       95% CI
+    > -------------------------------
+    > 0.64             | [0.53, 4.36]
     > 
     > - One-sided CIs: upper bound fixed at [4.36~].
 
@@ -259,9 +266,9 @@ maximally different than the expected one).
 \
 [`fei`](https://easystats.github.io/effectsize/reference/phi.md)`(``O``, p ``=`` ``E``)`
 
-    > פ‎    |       95% CI
-    > -------------------
-    > 0.15 | [0.13, 1.00]
+    > פ‎ (adj.) |       95% CI
+    > -----------------------
+    > 0.15     | [0.12, 1.00]
     > 
     > - Adjusted for uniform expected probabilities.
     > - One-sided CIs: upper bound fixed at [1.00].
@@ -275,9 +282,9 @@ maximally different than the expected one).
 \
 [`fei`](https://easystats.github.io/effectsize/reference/phi.md)`(``O1``, p ``=`` ``E``)`
 
-    > פ‎ |       95% CI
-    > ----------------
-    > 0 | [0.00, 1.00]
+    > פ‎ (adj.) |       95% CI
+    > -----------------------
+    > 0        | [0.00, 1.00]
     > 
     > - Adjusted for uniform expected probabilities.
     > - One-sided CIs: upper bound fixed at [1.00].
@@ -292,9 +299,9 @@ maximally different than the expected one).
 \
 [`fei`](https://easystats.github.io/effectsize/reference/phi.md)`(``O2``, p ``=`` ``E``)`
 
-    > פ‎    |       95% CI
-    > -------------------
-    > 1.00 | [0.98, 1.00]
+    > פ‎ (adj.) |       95% CI
+    > -----------------------
+    > 1.00     | [0.98, 1.00]
     > 
     > - Adjusted for uniform expected probabilities.
     > - One-sided CIs: upper bound fixed at [1.00].

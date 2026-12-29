@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">effectsize</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -111,7 +111,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Effect Sizes for ANOVAs</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/v1.0.3/vignettes/anovaES.Rmd" class="external-link"><code>vignettes/anovaES.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/main/vignettes/anovaES.Rmd" class="external-link"><code>vignettes/anovaES.Rmd</code></a></small>
       <div class="d-none name"><code>anovaES.Rmd</code></div>
     </div>
 
@@ -428,14 +428,13 @@ would be present in such a design).</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/eta_squared.html">eta_squared</a></span><span class="op">(</span><span class="va">m_afex</span>, generalized <span class="op">=</span> <span class="st">"gender"</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; # Effect Size for ANOVA (Type III)
 &gt; 
-&gt; Parameter        | η² (generalized) |       95% CI
-&gt; --------------------------------------------------
-&gt; treatment        |             0.21 | [0.08, 1.00]
-&gt; gender           |             0.10 | [0.02, 1.00]
-&gt; treatment:gender |             0.18 | [0.06, 1.00]
+&gt; Parameter        | η² (generalized) | 95% CI
+&gt; --------------------------------------------
+&gt; treatment        |             0.21 |       
+&gt; gender           |             0.10 |       
+&gt; treatment:gender |             0.18 |       
 &gt; 
-&gt; - Observed variables: gender
-&gt; - One-sided CIs: upper bound fixed at [1.00].</code></pre>
+&gt; - Observed variables: gender</code></pre>
 <p><span class="math inline">\eta^2_G</span> is useful in
 repeated-measures designs, as it can estimate what a
 <em>within-subject</em> effect size would have been had that predictor
@@ -555,8 +554,9 @@ location-parameters of the model, but also on the scale-parameters of
 the model!</strong> So it is vital to <a href="https://mc-stan.org/docs/2_23/stan-users-guide/meta-models-part.html#meta-models.part/" class="external-link">validate
 the PPD</a> before using it to estimate explained variance measures.</p>
 <p>Let’s fit our model:</p>
+<!-- character.only keeps downlit from loading rstanarm when the chunk is skipped. -->
 <div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mc-stan.org/rstanarm/" class="external-link">rstanarm</a></span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://mc-stan.org/rstanarm/" class="external-link">"rstanarm"</a></span>, character.only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; Loading required package: Rcpp</code></pre>
 <pre><code>&gt; This is rstanarm version 2.32.2</code></pre>
 <pre><code>&gt; - See https://mc-stan.org/rstanarm/articles/priors for changes to default priors!</code></pre>
@@ -564,8 +564,10 @@ the PPD</a> before using it to estimate explained variance measures.</p>
 <pre><code>&gt; - For execution on a local, multicore CPU with excess RAM we recommend calling</code></pre>
 <pre><code>&gt;   options(mc.cores = parallel::detectCores())</code></pre>
 <div class="sourceCode" id="cb63"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m_bayes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glm.html" class="external-link">stan_glm</a></span><span class="op">(</span><span class="va">value</span> <span class="op">~</span> <span class="va">gender</span> <span class="op">+</span> <span class="va">phase</span> <span class="op">+</span> <span class="va">treatment</span>,</span>
-<span>  data <span class="op">=</span> <span class="va">obk.long</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">m_bayes</span> <span class="op">&lt;-</span> <span class="fu">stan_glm</span><span class="op">(</span></span>
+<span>  <span class="va">value</span> <span class="op">~</span> <span class="va">gender</span> <span class="op">+</span> <span class="va">phase</span> <span class="op">+</span> <span class="va">treatment</span>,</span>
+<span>  data <span class="op">=</span> <span class="va">obk.long</span>,</span>
+<span>  family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  refresh <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>We can use <code><a href="../reference/eta_squared.html">eta_squared_posterior()</a></code> to get the posterior
@@ -647,14 +649,14 @@ no overlap in ranks between the groups).</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/rank_epsilon_squared.html">rank_epsilon_squared</a></span><span class="op">(</span><span class="va">group_data</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; ε²(R) |       95% CI
 &gt; --------------------
-&gt; 0.06  | [0.02, 1.00]
+&gt; 0.06  | [0.00, 1.00]
 &gt; 
 &gt; - One-sided CIs: upper bound fixed at [1.00].</code></pre>
 <div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/rank_epsilon_squared.html">rank_eta_squared</a></span><span class="op">(</span><span class="va">group_data</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; η²(H) |       95% CI
 &gt; --------------------
-&gt; 0.13  | [0.08, 1.00]
+&gt; 0     | [0.00, 1.00]
 &gt; 
 &gt; - One-sided CIs: upper bound fixed at [1.00].</code></pre>
 <p>For an ordinal repeated measures one-way ANOVA, Kendall’s <em>W</em>
@@ -699,7 +701,7 @@ reliability of the rating / scores of observations (or “groups”) between
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/rank_epsilon_squared.html">kendalls_w</a></span><span class="op">(</span><span class="va">ReactionTimes</span><span class="op">)</span></span></code></pre></div>
 <pre><code>&gt; Kendall's W |       95% CI
 &gt; --------------------------
-&gt; 0.80        | [0.76, 1.00]
+&gt; 0.80        | [0.35, 1.00]
 &gt; 
 &gt; - One-sided CIs: upper bound fixed at [1.00].</code></pre>
 </div>

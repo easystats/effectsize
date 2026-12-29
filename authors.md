@@ -39,7 +39,18 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/easystats/effectsize/blob/v1.0.3/inst/CITATION)
+[`inst/CITATION`](https://github.com/easystats/effectsize/blob/main/inst/CITATION)
+
+Ben-Shachar M, Makowski D, Lüdecke D, Patil I, Wiernik B, Thériault R,
+Waggoner P (????). *effectsize: Indices of Effect Size*. R package
+version 1.0.3.4, <https://easystats.github.io/effectsize/>.
+
+@Manual{,\
+  title = {effectsize: Indices of Effect Size},\
+  author = {Mattan S. Ben-Shachar and Dominique Makowski and Daniel Lüdecke and Indrajeet Patil and Brenton M. Wiernik and Rémi Thériault and Philip Waggoner},\
+  note = {R package version 1.0.3.4},\
+  url = {https://easystats.github.io/effectsize/},\
+}
 
 Ben-Shachar M, Lüdecke D, Makowski D (2020). effectsize: Estimation of
 Effect Size Indices and Standardized Parameters. Journal of Open Source

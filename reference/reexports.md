@@ -5,6 +5,7 @@ to see their documentation.
 
 - bayestestR:
 
+  [`ci()`](https://easystats.github.io/bayestestR/reference/ci.html),
   [`equivalence_test()`](https://easystats.github.io/bayestestR/reference/equivalence_test.html)
 
 - datawizard:
@@ -20,6 +21,7 @@ to see their documentation.
 
 - parameters:
 
+  [`standard_error()`](https://easystats.github.io/parameters/reference/standard_error.html),
   [`standardize_info()`](https://easystats.github.io/parameters/reference/standardize_info.html),
   [`standardize_parameters()`](https://easystats.github.io/parameters/reference/standardize_parameters.html),
   [`standardize_posteriors()`](https://easystats.github.io/parameters/reference/standardize_parameters.html)

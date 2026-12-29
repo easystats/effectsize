@@ -9,7 +9,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">effectsize</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Semi-Partial (Part) Correlation Squared (\(\Delta R^2\))</h1>
-      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/v1.0.3/R/r2_semipartial.R" class="external-link"><code>R/r2_semipartial.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/main/R/r2_semipartial.R" class="external-link"><code>R/r2_semipartial.R</code></a></small>
       <div class="d-none name"><code>r2_semipartial.Rd</code></div>
     </div>
 
@@ -143,9 +143,10 @@ options, please see the documentation for <code><a href="https://easystats.githu
     <h2 id="confidence-compatibility-intervals-cis-">Confidence (Compatibility) Intervals (CIs)<a class="anchor" aria-label="anchor" href="#confidence-compatibility-intervals-cis-"></a></h2>
     <p>Confidence intervals are based on the normal approximation as provided by Alf
 and Graf (1999). An adjustment to the lower bound of the CI is used, to
-improve the coverage properties of the CIs, according to Algina et al (2008):
-If the <em>F</em> test associated with the \(sr^2\) is significant (at <code>1-ci</code>
-level), but the lower bound of the CI is 0, it is set to a small value
+improve the coverage properties of the CIs and agreement with the <em>F</em>-test,
+according to Algina et al (2008): If the <em>F</em> test associated with the
+\(sr^2\) is significant (with respect to <code>ci</code> and the <code>alternative</code>
+hypothesis), but the lower bound of the CI is 0, it is set to a small value
 (arbitrarily to a 10th of the estimated \(sr^2\)); if the <em>F</em> test is not
 significant, the lower bound is set to 0. (Additionally, lower and upper
 bound are "fixed" so that they cannot be smaller than 0 or larger than 1.)</p>
@@ -241,6 +242,11 @@ Modern Applied Statistical Methods, 7</em>(1), 2-10. <a href="https://doi.org/10
 <span class="r-out co"><span class="r-pr">#&gt;</span>     K   1 [1.00, 1.00]        1         1     [1.00, 1.00]</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="eta_squared.html">eta_squared</a></span><span class="op">(</span><span class="va">npk.aov</span>, partial <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Effect sizes are based on Type I (sequential) sums of squares, which</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   depend on the order of the terms in the model.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   `?eta_squared`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Effect Size for ANOVA (Type I)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter |     Eta2 |       95% CI</span>
@@ -254,7 +260,7 @@ Modern Applied Statistical Methods, 7</em>(1), 2-10. <a href="https://doi.org/10
 <span class="r-in"><span><span class="fu">r2_semipartial</span><span class="op">(</span><span class="va">npk.aov</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Term |      sr2 |       95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> N    |     0.22 | [0.00, 1.00]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> N    |     0.22 | [0.02, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> P    | 9.59e-03 | [0.00, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> K    |     0.11 | [0.00, 1.00]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>

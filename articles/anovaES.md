@@ -344,14 +344,13 @@ their variance would be present in such a design).
 
     > # Effect Size for ANOVA (Type III)
     > 
-    > Parameter        | η² (generalized) |       95% CI
-    > --------------------------------------------------
-    > treatment        |             0.21 | [0.08, 1.00]
-    > gender           |             0.10 | [0.02, 1.00]
-    > treatment:gender |             0.18 | [0.06, 1.00]
+    > Parameter        | η² (generalized) | 95% CI
+    > --------------------------------------------
+    > treatment        |             0.21 |       
+    > gender           |             0.10 |       
+    > treatment:gender |             0.18 |       
     > 
     > - Observed variables: gender
-    > - One-sided CIs: upper bound fixed at [1.00].
 
 \eta^2_G is useful in repeated-measures designs, as it can estimate what
 a *within-subject* effect size would have been had that predictor been
@@ -493,7 +492,7 @@ before using it to estimate explained variance measures.
 Let’s fit our model:
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(`[`rstanarm`](https://mc-stan.org/rstanarm/)`)`
+[`library`](https://rdrr.io/r/base/library.html)`(`[`"rstanarm"`](https://mc-stan.org/rstanarm/)`, character.only ``=`` ``TRUE``)`
 
     > Loading required package: Rcpp
 
@@ -508,8 +507,10 @@ Let’s fit our model:
     >   options(mc.cores = parallel::detectCores())
 
 \
-`m_bayes`` ``<-`` `[`stan_glm`](https://mc-stan.org/rstanarm/reference/stan_glm.html)`(``value`` ``~`` ``gender`` ``+`` ``phase`` ``+`` ``treatment``,`\
-`  data ``=`` ``obk.long``, family ``=`` `[`gaussian`](https://rdrr.io/r/stats/family.html)`(``)``,`\
+`m_bayes`` ``<-`` ``stan_glm``(`\
+`  ``value`` ``~`` ``gender`` ``+`` ``phase`` ``+`` ``treatment``,`\
+`  data ``=`` ``obk.long``,`\
+`  family ``=`` `[`gaussian`](https://rdrr.io/r/stats/family.html)`(``)``,`\
 `  refresh ``=`` ``0`\
 `)`
 
@@ -607,7 +608,7 @@ in ranks between the groups).
 
     > ε²(R) |       95% CI
     > --------------------
-    > 0.06  | [0.02, 1.00]
+    > 0.06  | [0.00, 1.00]
     > 
     > - One-sided CIs: upper bound fixed at [1.00].
 
@@ -616,7 +617,7 @@ in ranks between the groups).
 
     > η²(H) |       95% CI
     > --------------------
-    > 0.13  | [0.08, 1.00]
+    > 0     | [0.00, 1.00]
     > 
     > - One-sided CIs: upper bound fixed at [1.00].
 
@@ -668,7 +669,7 @@ of the rating / scores of observations (or “groups”) between “raters”
 
     > Kendall's W |       95% CI
     > --------------------------
-    > 0.80        | [0.76, 1.00]
+    > 0.80        | [0.35, 1.00]
     > 
     > - One-sided CIs: upper bound fixed at [1.00].
 

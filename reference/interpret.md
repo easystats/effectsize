@@ -11,6 +11,9 @@ interpret(x, ...)
 # S3 method for class 'numeric'
 interpret(x, rules, name = attr(rules, "rule_name"), transform = NULL, ...)
 
+# S3 method for class 'logical'
+interpret(x, ...)
+
 # S3 method for class 'effectsize_table'
 interpret(x, rules, transform = NULL, ...)
 ```
@@ -116,6 +119,11 @@ interpret(d, rules = rules(1, c("tiny", "yeah okay")))
 
 m <- lm(formula = wt ~ am * cyl, data = mtcars)
 eta2 <- eta_squared(m)
+#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
+#>   depend on the order of the terms in the model.
+#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
+#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
+#>   `?eta_squared`.
 interpret(eta2, rules = "field2013")
 #> # Effect Size for ANOVA (Type I)
 #> 

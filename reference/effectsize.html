@@ -9,7 +9,7 @@ input model. See details."><meta property="og:image" content="https://easystats.
 
     <a class="navbar-brand me-2" href="../index.html">effectsize</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3.4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,7 +73,7 @@ input model. See details."><meta property="og:image" content="https://easystats.
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Effect Sizes</h1>
-      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/v1.0.3/R/effectsize.BFBayesFactor.R" class="external-link"><code>R/effectsize.BFBayesFactor.R</code></a>, <a href="https://github.com/easystats/effectsize/blob/v1.0.3/R/effectsize.R" class="external-link"><code>R/effectsize.R</code></a>, <a href="https://github.com/easystats/effectsize/blob/v1.0.3/R/effectsize.data_tabulate.R" class="external-link"><code>R/effectsize.data_tabulate.R</code></a>, and 1 more</small>
+      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/main/R/effectsize.BFBayesFactor.R" class="external-link"><code>R/effectsize.BFBayesFactor.R</code></a>, <a href="https://github.com/easystats/effectsize/blob/main/R/effectsize.R" class="external-link"><code>R/effectsize.R</code></a>, <a href="https://github.com/easystats/effectsize/blob/main/R/effectsize.data_tabulate.R" class="external-link"><code>R/effectsize.data_tabulate.R</code></a>, and 1 more</small>
       <div class="d-none name"><code>effectsize.Rd</code></div>
     </div>
 
@@ -159,7 +159,7 @@ CIs (<code>CI_low</code> and <code>CI_high</code>).</p>
 </ul></li>
 <li><p>A <strong>Chi-squared tests of independence</strong> or <strong>Fisher's Exact Test</strong>, depending on <code>type</code>: <code>"cramers_v"</code> (default), <code>"tschuprows_t"</code>, <code>"phi"</code>, <code>"cohens_w"</code>, <code>"pearsons_c"</code>, <code>"cohens_h"</code>, <code>"oddsratio"</code>, <code>"riskratio"</code>, <code>"arr"</code>, or <code>"nnt"</code>.</p></li>
 <li><p>A <strong>Chi-squared tests of goodness-of-fit</strong>, depending on <code>type</code>: <code>"fei"</code> (default) <code>"cohens_w"</code>, <code>"pearsons_c"</code></p></li>
-<li><p>A <strong>One-way ANOVA test</strong>, depending on <code>type</code>: <code>"eta"</code> (default), <code>"omega"</code> or <code>"epsilon"</code> -squared, <code>"f"</code>, or <code>"f2"</code>.</p></li>
+<li><p>A <strong>One-way ANOVA test</strong>, depending on <code>type</code>: <code>"eta"</code> (default), <code>"omega"</code> or <code>"epsilon"</code> -squared, <code>"f"</code>, <code>"f2"</code>, or <code>"rmsse"</code>.</p></li>
 <li><p>A <strong>McNemar test</strong> returns <em>Cohen's g</em>.</p></li>
 <li><p>A <strong>Wilcoxon test</strong> depending on <code>type</code>: returns "<code>rank_biserial</code>" correlation (default) or one of <code>"p_superiority"</code>, <code>"vda"</code>, <code>"u2"</code>, <code>"u3"</code>, <code>"overlap"</code>.</p></li>
 <li><p>A <strong>Kruskal-Wallis test</strong> depending on <code>type</code>: <code>"epsilon"</code> (default) or <code>"eta"</code>.</p></li>
@@ -202,9 +202,9 @@ functions, for the full range of options they provide.</strong></p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>
 <span class="r-in"><span><span class="fu">effectsize</span><span class="op">(</span><span class="va">Xsq</span>, type <span class="op">=</span> <span class="st">"cohens_w"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Cohen's w |       95% CI</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> ------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.34      | [0.27, 1.41]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Cohen's w (adj.) |       95% CI</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------------</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.33             | [0.26, 1.41]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.41~].</span></span>
 <span class="r-in"><span></span></span>
@@ -257,16 +257,17 @@ functions, for the full range of options they provide.</strong></p>
 <span class="r-in"><span><span class="fu">effectsize</span><span class="op">(</span><span class="va">Wt</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> r (rank biserial) |         95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ----------------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> -0.65             | [-1.00, -0.36]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> -0.65             | [-1.00, -0.27]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Deviation from a difference of -3.</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: lower bound fixed at [-1.00].</span></span>
 <span class="r-in"><span><span class="fu">effectsize</span><span class="op">(</span><span class="va">Wt</span>, type <span class="op">=</span> <span class="st">"u2"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Cohen's U2 |       95% CI</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> -------------------------</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 0.73       | [0.00, 0.90]</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 0.73       | [0.00, 0.88]</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- Non-parametric CLES</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: lower bound fixed at [0.00].</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co">## Models and Anova Tables</span></span></span>
 <span class="r-in"><span><span class="co">## -----------------------</span></span></span>
@@ -286,6 +287,11 @@ functions, for the full range of options they provide.</strong></p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">anova_table</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">effectsize</span><span class="op">(</span><span class="va">anova_table</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Effect sizes are based on Type I (sequential) sums of squares, which</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   depend on the order of the terms in the model.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   `?eta_squared`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Effect Size for ANOVA (Type I)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter      | Eta2 (partial) |       95% CI</span>
@@ -297,6 +303,11 @@ functions, for the full range of options they provide.</strong></p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">- One-sided CIs: upper bound fixed at [1.00].</span></span>
 <span class="r-in"><span><span class="fu">effectsize</span><span class="op">(</span><span class="va">anova_table</span>, type <span class="op">=</span> <span class="st">"epsilon"</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Effect sizes are based on Type I (sequential) sums of squares, which</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   depend on the order of the terms in the model.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   `?eta_squared`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;"># Effect Size for ANOVA (Type I)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Parameter      | Epsilon2 (partial) |       95% CI</span>

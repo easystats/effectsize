@@ -322,14 +322,14 @@ cohens_u2(mpg ~ am, data = mtcars)
 p_superiority(mpg ~ am, data = mtcars, parametric = FALSE)
 #> Pr(superiority) |       95% CI
 #> ------------------------------
-#> 0.17            | [0.08, 0.32]
+#> 0.17            | [0.06, 0.39]
 #> 
 #> - Non-parametric CLES
 
 wmw_odds(mpg ~ am, data = mtcars)
 #> WMW Odds |       95% CI
 #> -----------------------
-#> 0.20     | [0.09, 0.47]
+#> 0.20     | [0.07, 0.64]
 #> 
 #> - Non-parametric CLES
 

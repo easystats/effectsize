@@ -10,6 +10,14 @@ conjunction with
 rules(values, labels = NULL, name = NULL, right = TRUE)
 
 is.rules(x)
+
+is.rules_list(x)
+
+# S3 method for class 'rules'
+transform(`_data`, transform = "identity", new_name = NULL, ...)
+
+# S3 method for class 'rules'
+c(...)
 ```
 
 ## Arguments
@@ -39,6 +47,25 @@ is.rules(x)
 
   An arbitrary R object.
 
+- \_data:
+
+  A set of `rules`.
+
+- transform:
+
+  Transformation to apply to the rules' values.
+
+- new_name:
+
+  Name to give to the new rule. Defaults to `transform(old_name)`
+
+- ...:
+
+  For [`transform()`](https://rdrr.io/r/base/transform.html), arguments
+  passed to the `transform` function in
+  [`transform()`](https://rdrr.io/r/base/transform.html). For `c(...)`,
+  rules are combined. Otherwise ignored.
+
 ## See also
 
 [`interpret()`](https://easystats.github.io/effectsize/reference/interpret.md)
@@ -46,26 +73,26 @@ is.rules(x)
 ## Examples
 
 ``` r
-rules(c(0.05), c("significant", "not significant"), right = FALSE)
-#> # Reference Thresholds (Custom rules)
-#> 
-#>              Label            
-#> ------------------------------
-#>           significant   < 0.05
-#> 0.05 <= not significant       
 rules(c(0.2, 0.5, 0.8), c("small", "medium", "large"))
-#> # Reference Values (Custom rules)
-#> 
-#> Labels ~ Values
-#> ---------------
-#>  small ~ 0.2   
-#> medium ~ 0.5   
-#>  large ~ 0.8   
+#> # Reference Values for Custom rules:
+#> - 0.2 -> small
+#> - 0.5 -> medium
+#> - 0.8 -> large
 rules(c("small" = 0.2, "medium" = 0.5), name = "Cohen's Rules")
-#> # Reference Values (Cohen's Rules)
-#> 
-#> Labels ~ Values
-#> ---------------
-#>  small ~ 0.2   
-#> medium ~ 0.5   
+#> # Reference Values for Cohen's Rules:
+#> - 0.2 -> small
+#> - 0.5 -> medium
+
+(sig_rules <- rules(c(0.05), c("significant", "not significant"), right = FALSE))
+#> # Reference Thresholds for Custom rules:
+#> - x < 0.05 -> significant
+#> - x >= 0.05 -> not significant
+
+# Convert the rules for p-values to the rules for S-values
+p_to_S <- function(p) -log2(p)
+transform(sig_rules, p_to_S)
+#> # Reference Thresholds for p_to_S(Custom rules):
+#> - x < 4.3 -> significant
+#> - x >= 4.3 -> not significant
+
 ```
