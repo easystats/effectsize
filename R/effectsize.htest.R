@@ -566,7 +566,16 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
 # drops the whole pair: na.omit() on the long data would drop only one of its two
 # rows, and the remaining values would no longer be matched. "Pair" columns are
 # split into two samples first, as they lose their class in na.omit() (R < 4.6).
+# For `t.test(PP ~ 1)`, where PP is a "Pair", insight::get_data() returns the
+# two-column matrix itself (easystats/insight#1454).
 .clean_t_wilcox_data <- function(data, paired = FALSE) {
+  if (paired && is.matrix(data) && ncol(data) == 2) {
+    data <- data.frame(
+      x = c(data[, 1], data[, 2]),
+      y = gl(2, nrow(data))
+    )
+  }
+
   if (!inherits(data, "data.frame")) {
     return(stats::na.omit(data))
   }
