@@ -358,6 +358,31 @@ test_that("data argument with other arguments and names with 'and' or 'by'", {
   )
 })
 
+test_that("subset of a grouping variable with more than two levels", {
+  tt <- t.test(mpg ~ gear, data = mtcars, subset = gear != 5)
+  expect_equal(
+    effectsize(tt, data = mtcars, subset = gear != 5, verbose = FALSE),
+    cohens_d(
+      mpg ~ gear,
+      data = subset(mtcars, gear != 5),
+      pooled_sd = FALSE,
+      verbose = FALSE
+    ),
+    ignore_attr = TRUE
+  )
+
+  wt <- wilcox.test(mpg ~ gear, mtcars, subset = gear != 5, exact = FALSE)
+  expect_equal(
+    effectsize(wt, data = mtcars, subset = gear != 5, verbose = FALSE),
+    rank_biserial(
+      mpg ~ gear,
+      data = subset(mtcars, gear != 5),
+      verbose = FALSE
+    ),
+    ignore_attr = TRUE
+  )
+})
+
 test_that("paired tests with missing data", {
   # different pairs are incomplete in each of the two samples
   sleep_na <<- reshape(

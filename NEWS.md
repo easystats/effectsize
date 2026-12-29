@@ -46,6 +46,7 @@
 - Effect sizes that rely on bootstrap for confidence intervals (e.g., non-parametric common language effect sizes) no longer error or drop the CI columns when all bootstrap estimates are equal or all are `NA` (easystats/report#454).
 - `effectsize()` for `kruskal.test(x, g)` no longer fails with a numeric `g`.
 - `effectsize()` for paired `t.test()` and `wilcox.test()` objects drops incomplete pairs when there is missing data. Previously, the remaining values were matched to the wrong pairs, or the function failed. In R < 4.6, tests of `Pair(x, y) ~ 1` with the `data` argument no longer pool the two samples into one.
+- `effectsize()` for `t.test()` and `wilcox.test()` objects no longer fails when `subset` selects two groups of a variable with more levels.
 - `cohens_u2()`, `cohens_u3()` and `p_overlap()` with `parametric = FALSE` compute one sided CIs with the adjusted confidence level and store `alternative` and `mu` in the output.
 
 

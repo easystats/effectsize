@@ -120,10 +120,7 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
     type <- "g"
   }
 
-  cl <- match.call()
-  cl <- cl[-which(names(cl) == "subset")]
-  dots <- insight::compact_list(list(eval(cl, parent.frame())))
-
+  dots <- list()
   dots$alternative <- model$alternative
   dots$ci <- attr(model$conf.int, "conf.level")
   dots$mu <- model$null.value
@@ -474,10 +471,7 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
     type <- "rb"
   }
 
-  cl <- match.call()
-  cl <- cl[-which(names(cl) == "subset")]
-  dots <- list(eval(cl, parent.frame()))
-
+  dots <- list()
   dots$alternative <- model$alternative
   dots$ci <- attr(model$conf.int, "conf.level")
   dots$mu <- model$null.value
