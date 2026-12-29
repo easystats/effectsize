@@ -38,6 +38,7 @@
 #'
 #'
 #' @references
+#' - Agresti, A. (2013). Categorical data analysis (3rd Ed.). Hoboken, NJ: Wiley.
 #' - Cohen, J. (1988). Statistical power analysis for the behavioral sciences (2nd Ed.). New York: Routledge.
 #' - Katz, D. J. S. M., Baptista, J., Azen, S. P., & Pike, M. C. (1978). Obtaining confidence intervals for the risk ratio in cohort studies. Biometrics, 469-474.
 #' - Szumilas, M. (2010). Explaining odds ratios. Journal of the Canadian academy of child and adolescent psychiatry, 19(3), 227.
@@ -64,6 +65,7 @@ oddsratio <- function(
   ci = 0.95,
   alternative = "two.sided",
   log = FALSE,
+  weights = NULL,
   ...
 ) {
   alternative <- .match.alt(alternative)
@@ -87,7 +89,7 @@ oddsratio <- function(
     return(effectsize(x, type = "or", log = log, ci = ci))
   }
 
-  res <- .get_data_xtabs(x, y)
+  res <- .get_data_xtabs(x, y, weights = weights)
   Obs <- res$observed
 
   if (any(c(colSums(Obs), rowSums(Obs)) == 0L)) {
@@ -147,7 +149,14 @@ oddsratio <- function(
 
 #' @rdname oddsratio
 #' @export
-riskratio <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
+riskratio <- function(
+  x,
+  y = NULL,
+  ci = 0.95,
+  alternative = "two.sided",
+  weights = NULL,
+  ...
+) {
   # Since 2026-03-11
   .Deprecated_arg(match.call(), "log", msg = "Returning RR instead of log(RR).")
 
@@ -162,7 +171,7 @@ riskratio <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
     return(effectsize(x, type = "rr", ci = ci, ...))
   }
 
-  res <- .get_data_xtabs(x, y)
+  res <- .get_data_xtabs(x, y, weights = weights)
   Obs <- res$observed
 
   if (any(c(colSums(Obs), rowSums(Obs)) == 0L)) {
@@ -217,7 +226,14 @@ riskratio <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
 #' @rdname oddsratio
 #' @export
-cohens_h <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
+cohens_h <- function(
+  x,
+  y = NULL,
+  ci = 0.95,
+  alternative = "two.sided",
+  weights = NULL,
+  ...
+) {
   alternative <- .match.alt(alternative)
 
   if (
@@ -229,7 +245,7 @@ cohens_h <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
     return(effectsize(x, type = "cohens_h", ci = ci, ...))
   }
 
-  res <- .get_data_xtabs(x, y)
+  res <- .get_data_xtabs(x, y, weights = weights)
   Obs <- res$observed
 
   if (any(c(colSums(Obs), rowSums(Obs)) == 0L)) {
@@ -282,7 +298,14 @@ cohens_h <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
 #' @rdname oddsratio
 #' @export
-arr <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
+arr <- function(
+  x,
+  y = NULL,
+  ci = 0.95,
+  alternative = "two.sided",
+  weights = NULL,
+  ...
+) {
   alternative <- .match.alt(alternative)
 
   if (
@@ -294,7 +317,7 @@ arr <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
     return(effectsize(x, type = "arr", ci = ci, ...))
   }
 
-  res <- .get_data_xtabs(x, y)
+  res <- .get_data_xtabs(x, y, weights = weights)
   Obs <- res$observed
 
   if (any(c(colSums(Obs), rowSums(Obs)) == 0L)) {
@@ -347,7 +370,14 @@ arr <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
 
 #' @rdname oddsratio
 #' @export
-nnt <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
+nnt <- function(
+  x,
+  y = NULL,
+  ci = 0.95,
+  alternative = "two.sided",
+  weights = NULL,
+  ...
+) {
   alternative <- .match.alt(alternative)
 
   flip_alt <- c(less = "greater", greater = "less", two.sided = "two.sided")
@@ -362,7 +392,7 @@ nnt <- function(x, y = NULL, ci = 0.95, alternative = "two.sided", ...) {
     return(effectsize(x, type = "nnt", ci = ci, ...))
   }
 
-  out <- arr(x, y = y, ci = ci, alternative = alternative2, ...)
+  out <- arr(x, y = y, ci = ci, alternative = alternative2, weights = weights, ...)
   out[[1]] <- 1 / out[[1]]
   colnames(out)[1] <- "NNT"
 
