@@ -14,14 +14,7 @@ groups / conditions.
 Let’s looks at some (simulated) data:
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`
-
-    > Registered S3 methods overwritten by 'effectsize':
-    >   method                          from      
-    >   ci.effectsize_table             parameters
-    >   standard_error.effectsize_table parameters
-
-\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`\
 [`data`](https://rdrr.io/r/utils/data.html)`(``"hardlyworking"``)`\
 [`head`](https://rdrr.io/r/utils/head.html)`(``hardlyworking``)`
 

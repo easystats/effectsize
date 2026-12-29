@@ -32,58 +32,56 @@ interpret_glass_delta(delta, rules = "cohen1988")
 ## Rules
 
 Rules apply to equally to positive and negative *d* (i.e., they are
-given as absolute values). Reference Thresholds:
+given as absolute values).
 
-- cohen1988:
+- Cohen (1988) (`"cohen1988"`; default)
 
-  - d \< 0.2 → **very small**
+  - **d \< 0.2** - Very small
 
-  - 0.2 \<= d \< 0.5 → **small**
+  - **0.2 \<= d \< 0.5** - Small
 
-  - 0.5 \<= d \< 0.8 → **medium**
+  - **0.5 \<= d \< 0.8** - Medium
 
-  - d \>= 0.8 → **large**
+  - **d \>= 0.8** - Large
 
-- sawilowsky2009:
+- Sawilowsky (2009) (`"sawilowsky2009"`)
 
-  - d \< 0.1 → **tiny**
+  - **d \< 0.1** - Tiny
 
-  - 0.1 \<= d \< 0.2 → **very small**
+  - **0.1 \<= d \< 0.2** - Very small
 
-  - 0.2 \<= d \< 0.5 → **small**
+  - **0.2 \<= d \< 0.5** - Small
 
-  - 0.5 \<= d \< 0.8 → **medium**
+  - **0.5 \<= d \< 0.8** - Medium
 
-  - 0.8 \<= d \< 1.2 → **large**
+  - **0.8 \<= d \< 1.2** - Large
 
-  - 1.2 \<= d \< 2 → **very large**
+  - **1.2 \<= d \< 2** - Very large
 
-  - d \>= 2 → **huge**
+  - **d \>= 2** - Huge
 
-- lovakov2021:
+- Lovakov & Agadullina (2021) (`"lovakov2021"`)
 
-  - d \< 0.15 → **very small**
+  - **d \< 0.15** - Very small
 
-  - 0.15 \<= d \< 0.36 → **small**
+  - **0.15 \<= d \< 0.36** - Small
 
-  - 0.36 \<= d \< 0.65 → **medium**
+  - **0.36 \<= d \< 0.65** - Medium
 
-  - d \>= 0.65 → **large**
+  - **d \>= 0.65** - Large
 
-- gignac2016:
+- Gignac & Szodorai (2016) (`"gignac2016"`, based on the
+  [`d_to_r()`](https://easystats.github.io/effectsize/reference/d_to_r.md)
+  conversion, see
+  [`interpret_r()`](https://easystats.github.io/effectsize/reference/interpret_r.md))
 
-  - d \< 0.2 → **very small**
+  - **d \< 0.2** - Very small
 
-  - 0.2 \<= d \< 0.41 → **small**
+  - **0.2 \<= d \< 0.41** - Small
 
-  - 0.41 \<= d \< 0.63 → **moderate**
+  - **0.41 \<= d \< 0.63** - Moderate
 
-  - d \>= 0.63 → **large**
-
-The `"gignac2016"` rules are based on the
-[`d_to_r()`](https://easystats.github.io/effectsize/reference/d_to_r.md)
-conversion, see
-[`interpret_r()`](https://easystats.github.io/effectsize/reference/interpret_r.md)).
+  - **d \>= 0.63** - Large
 
 ## References
 

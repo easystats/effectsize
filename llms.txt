@@ -253,14 +253,14 @@ Corresponding BibTeX entry:
 
 # Contributing and Support
 
-If you have any questions regarding the functionality of the package,
-you may either contact us via email or also [file an
+If you have any questions regarding the the functionality of the
+package, you may either contact us via email or also [file an
 issue](https://github.com/easystats/effectsize/issues/). Anyone wishing
 to contribute to the package by adding functions, features, or in
 another way, please follow [this
-guide](https://github.com/easystats/effectsize/blob/main/.github/CONTRIBUTING.md)
+guide](https://github.com/easystats/effectsize/blob/main/.github/CONTRIBUTING.md/)
 and our [code of
-conduct](https://github.com/easystats/effectsize/blob/main/.github/CODE_OF_CONDUCT.md).
+conduct](https://github.com/easystats/effectsize/blob/main/.github/CODE_OF_CONDUCT.md/).
 
 # Package index
 
@@ -335,12 +335,10 @@ Effect sizes for ANOVA
 - [`eta_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
   [`omega_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
   [`epsilon_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
-  [`cohens_f_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
   [`cohens_f()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
+  [`cohens_f_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
   [`eta_squared_posterior()`](https://easystats.github.io/effectsize/reference/eta_squared.md)
   : \\(\eta^2\\) and Other Effect Size for ANOVA
-- [`rmsse()`](https://easystats.github.io/effectsize/reference/rmsse.md)
-  : Root-Mean-Square Standardized Effect (RMSSE)
 - [`rank_epsilon_squared()`](https://easystats.github.io/effectsize/reference/rank_epsilon_squared.md)
   [`rank_eta_squared()`](https://easystats.github.io/effectsize/reference/rank_epsilon_squared.md)
   [`kendalls_w()`](https://easystats.github.io/effectsize/reference/rank_epsilon_squared.md)
@@ -349,7 +347,7 @@ Effect sizes for ANOVA
 ### Standardized parameters
 
 Functions from other packages relating to parameter standardization and
-predictor dominance
+perdictor dominance
 
 - [`standardize_parameters()`](https://easystats.github.io/parameters/reference/standardize_parameters.html)
   [`standardize_posteriors()`](https://easystats.github.io/parameters/reference/standardize_parameters.html)
@@ -393,13 +391,14 @@ statistics
   [`t_to_eta2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
   [`F_to_epsilon2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
   [`t_to_epsilon2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
+  [`F_to_eta2_adj()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
+  [`t_to_eta2_adj()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
   [`F_to_omega2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
   [`t_to_omega2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
   [`F_to_f()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
   [`t_to_f()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
   [`F_to_f2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
   [`t_to_f2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
-  [`F_to_rmsse()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
   :
 
   Convert *F* and *t* Statistics to **partial**-\\(\eta^2\\) and Other
@@ -504,9 +503,6 @@ sizes
 
 - [`rules()`](https://easystats.github.io/effectsize/reference/rules.md)
   [`is.rules()`](https://easystats.github.io/effectsize/reference/rules.md)
-  [`is.rules_list()`](https://easystats.github.io/effectsize/reference/rules.md)
-  [`transform(`*`<rules>`*`)`](https://easystats.github.io/effectsize/reference/rules.md)
-  [`c(`*`<rules>`*`)`](https://easystats.github.io/effectsize/reference/rules.md)
   : Create an Interpretation Grid
 
 - [`interpret_bf()`](https://easystats.github.io/effectsize/reference/interpret_bf.md)
@@ -521,11 +517,6 @@ sizes
   :
 
   Interpret Cohen's *g*
-
-- [`interpret_cohens_q()`](https://easystats.github.io/effectsize/reference/interpret_cohens_q.md)
-  :
-
-  Interpret Cohen's *q*
 
 - [`interpret_direction()`](https://easystats.github.io/effectsize/reference/interpret_direction.md)
   : Interpret Direction
@@ -563,8 +554,6 @@ sizes
   [`interpret_eta_squared()`](https://easystats.github.io/effectsize/reference/interpret_omega_squared.md)
   [`interpret_epsilon_squared()`](https://easystats.github.io/effectsize/reference/interpret_omega_squared.md)
   [`interpret_r2_semipartial()`](https://easystats.github.io/effectsize/reference/interpret_omega_squared.md)
-  [`interpret_cohens_f2()`](https://easystats.github.io/effectsize/reference/interpret_omega_squared.md)
-  [`interpret_cohens_f()`](https://easystats.github.io/effectsize/reference/interpret_omega_squared.md)
   : Interpret ANOVA Effect Sizes
 
 - [`interpret_p()`](https://easystats.github.io/effectsize/reference/interpret_p.md)
@@ -593,12 +582,6 @@ sizes
 
 ## Miscellaneous
 
-- [`standard_error(`*`<effectsize_table>`*`)`](https://easystats.github.io/effectsize/reference/standard_error.effectsize_table.md)
-  [`ci(`*`<effectsize_table>`*`)`](https://easystats.github.io/effectsize/reference/standard_error.effectsize_table.md)
-  :
-
-  Extract standard errors / CIs from `effectsize` objects
-
 - [`sd_pooled()`](https://easystats.github.io/effectsize/reference/sd_pooled.md)
   [`mad_pooled()`](https://easystats.github.io/effectsize/reference/sd_pooled.md)
   [`cov_pooled()`](https://easystats.github.io/effectsize/reference/sd_pooled.md)
@@ -608,6 +591,9 @@ sizes
   [`get_effectsize_name()`](https://easystats.github.io/effectsize/reference/is_effectsize_name.md)
   [`get_effectsize_label()`](https://easystats.github.io/effectsize/reference/is_effectsize_name.md)
   : Checks for a Valid Effect Size Name
+
+- [`format_standardize()`](https://easystats.github.io/effectsize/reference/format_standardize.md)
+  : Format a Standardized Vector
 
 - [`plot(`*`<effectsize_table>`*`)`](https://easystats.github.io/effectsize/reference/print.effectsize_table.md)
   [`print(`*`<effectsize_table>`*`)`](https://easystats.github.io/effectsize/reference/print.effectsize_table.md)

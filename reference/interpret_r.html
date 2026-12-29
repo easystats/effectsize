@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">effectsize</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -71,7 +71,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Interpret Correlation Coefficient</h1>
-      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/main/R/interpret_r.R" class="external-link"><code>R/interpret_r.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/easystats/effectsize/blob/v1.0.3/R/interpret_r.R" class="external-link"><code>R/interpret_r.R</code></a></small>
       <div class="d-none name"><code>interpret_r.Rd</code></div>
     </div>
 
@@ -126,34 +126,33 @@ and interpret Cramer's <em>V</em> instead.</p>
 
 
 
-<p>Rules apply to positive and negative <em>r</em> alike.
-Reference Thresholds:</p><ul><li><p>funder2019:</p><ul><li><p>r &lt; 0.05 → <strong>tiny</strong></p></li>
-<li><p>0.05 &lt;= r &lt; 0.1 → <strong>very small</strong></p></li>
-<li><p>0.1 &lt;= r &lt; 0.2 → <strong>small</strong></p></li>
-<li><p>0.2 &lt;= r &lt; 0.3 → <strong>medium</strong></p></li>
-<li><p>0.3 &lt;= r &lt; 0.4 → <strong>large</strong></p></li>
-<li><p>r &gt;= 0.4 → <strong>very large</strong></p></li>
+<p>Rules apply to positive and negative <em>r</em> alike.</p><ul><li><p>Funder &amp; Ozer (2019) (<code>"funder2019"</code>; default)</p><ul><li><p><strong>r &lt; 0.05</strong> - Tiny</p></li>
+<li><p><strong>0.05 &lt;= r &lt; 0.1</strong> - Very small</p></li>
+<li><p><strong>0.1 &lt;= r &lt; 0.2</strong> - Small</p></li>
+<li><p><strong>0.2 &lt;= r &lt; 0.3</strong> - Medium</p></li>
+<li><p><strong>0.3 &lt;= r &lt; 0.4</strong> - Large</p></li>
+<li><p><strong>r &gt;= 0.4</strong> - Very large</p></li>
 </ul></li>
-<li><p>gignac2016:</p><ul><li><p>r &lt; 0.1 → <strong>very small</strong></p></li>
-<li><p>0.1 &lt;= r &lt; 0.2 → <strong>small</strong></p></li>
-<li><p>0.2 &lt;= r &lt; 0.3 → <strong>moderate</strong></p></li>
-<li><p>r &gt;= 0.3 → <strong>large</strong></p></li>
+<li><p>Gignac &amp; Szodorai (2016) (<code>"gignac2016"</code>)</p><ul><li><p><strong>r &lt; 0.1</strong> - Very small</p></li>
+<li><p><strong>0.1 &lt;= r &lt; 0.2</strong> - Small</p></li>
+<li><p><strong>0.2 &lt;= r &lt; 0.3</strong> - Moderate</p></li>
+<li><p><strong>r &gt;= 0.3</strong> - Large</p></li>
 </ul></li>
-<li><p>cohen1988:</p><ul><li><p>r &lt; 0.1 → <strong>very small</strong></p></li>
-<li><p>0.1 &lt;= r &lt; 0.3 → <strong>small</strong></p></li>
-<li><p>0.3 &lt;= r &lt; 0.5 → <strong>moderate</strong></p></li>
-<li><p>r &gt;= 0.5 → <strong>large</strong></p></li>
+<li><p>Cohen (1988) (<code>"cohen1988"</code>)</p><ul><li><p><strong>r &lt; 0.1</strong> - Very small</p></li>
+<li><p><strong>0.1 &lt;= r &lt; 0.3</strong> - Small</p></li>
+<li><p><strong>0.3 &lt;= r &lt; 0.5</strong> - Moderate</p></li>
+<li><p><strong>r &gt;= 0.5</strong> - Large</p></li>
 </ul></li>
-<li><p>evans1996:</p><ul><li><p>r &lt; 0.2 → <strong>very weak</strong></p></li>
-<li><p>0.2 &lt;= r &lt; 0.4 → <strong>weak</strong></p></li>
-<li><p>0.4 &lt;= r &lt; 0.6 → <strong>moderate</strong></p></li>
-<li><p>0.6 &lt;= r &lt; 0.8 → <strong>strong</strong></p></li>
-<li><p>r &gt;= 0.8 → <strong>very strong</strong></p></li>
+<li><p>Lovakov &amp; Agadullina (2021) (<code>"lovakov2021"</code>)</p><ul><li><p><strong>r &lt; 0.12</strong> - Very small</p></li>
+<li><p><strong>0.12 &lt;= r &lt; 0.24</strong> - Small</p></li>
+<li><p><strong>0.24 &lt;= r &lt; 0.41</strong> - Moderate</p></li>
+<li><p><strong>r &gt;= 0.41</strong> - Large</p></li>
 </ul></li>
-<li><p>lovakov2021:</p><ul><li><p>r &lt; 0.12 → <strong>very small</strong></p></li>
-<li><p>0.12 &lt;= r &lt; 0.24 → <strong>small</strong></p></li>
-<li><p>0.24 &lt;= r &lt; 0.41 → <strong>medium</strong></p></li>
-<li><p>r &gt;= 0.41 → <strong>large</strong></p></li>
+<li><p>Evans (1996) (<code>"evans1996"</code>)</p><ul><li><p><strong>r &lt; 0.2</strong> - Very weak</p></li>
+<li><p><strong>0.2 &lt;= r &lt; 0.4</strong> - Weak</p></li>
+<li><p><strong>0.4 &lt;= r &lt; 0.6</strong> - Moderate</p></li>
+<li><p><strong>0.6 &lt;= r &lt; 0.8</strong> - Strong</p></li>
+<li><p><strong>r &gt;= 0.8</strong> - Very strong</p></li>
 </ul></li>
 </ul></div>
     <div class="section level2">

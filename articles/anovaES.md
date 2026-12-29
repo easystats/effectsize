@@ -344,13 +344,14 @@ their variance would be present in such a design).
 
     > # Effect Size for ANOVA (Type III)
     > 
-    > Parameter        | η² (generalized) | 95% CI
-    > --------------------------------------------
-    > treatment        |             0.21 |       
-    > gender           |             0.10 |       
-    > treatment:gender |             0.18 |       
+    > Parameter        | η² (generalized) |       95% CI
+    > --------------------------------------------------
+    > treatment        |             0.21 | [0.08, 1.00]
+    > gender           |             0.10 | [0.02, 1.00]
+    > treatment:gender |             0.18 | [0.06, 1.00]
     > 
     > - Observed variables: gender
+    > - One-sided CIs: upper bound fixed at [1.00].
 
 \eta^2_G is useful in repeated-measures designs, as it can estimate what
 a *within-subject* effect size would have been had that predictor been
@@ -492,7 +493,7 @@ before using it to estimate explained variance measures.
 Let’s fit our model:
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(`[`"rstanarm"`](https://mc-stan.org/rstanarm/)`, character.only ``=`` ``TRUE``)`
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rstanarm`](https://mc-stan.org/rstanarm/)`)`
 
     > Loading required package: Rcpp
 
@@ -507,10 +508,8 @@ Let’s fit our model:
     >   options(mc.cores = parallel::detectCores())
 
 \
-`m_bayes`` ``<-`` ``stan_glm``(`\
-`  ``value`` ``~`` ``gender`` ``+`` ``phase`` ``+`` ``treatment``,`\
-`  data ``=`` ``obk.long``,`\
-`  family ``=`` `[`gaussian`](https://rdrr.io/r/stats/family.html)`(``)``,`\
+`m_bayes`` ``<-`` `[`stan_glm`](https://mc-stan.org/rstanarm/reference/stan_glm.html)`(``value`` ``~`` ``gender`` ``+`` ``phase`` ``+`` ``treatment``,`\
+`  data ``=`` ``obk.long``, family ``=`` `[`gaussian`](https://rdrr.io/r/stats/family.html)`(``)``,`\
 `  refresh ``=`` ``0`\
 `)`
 
@@ -531,13 +530,13 @@ and *SS*-type:
 \
 [`head`](https://rdrr.io/r/utils/head.html)`(``pes_posterior``)`
 
-    >   gender  phase treatment
-    > 1  0.194 0.1694     0.065
-    > 2  0.260 0.0268     0.248
-    > 3  0.004 0.0161     0.186
-    > 4  0.149 0.1023     0.392
-    > 5  0.014 0.1156     0.406
-    > 6  0.025 0.0097     0.364
+    >   gender phase treatment
+    > 1  0.241 0.145      0.22
+    > 2  0.236 0.061      0.32
+    > 3  0.200 0.108      0.30
+    > 4  0.177 0.193      0.34
+    > 5  0.028 0.214      0.58
+    > 6  0.039 0.012      0.11
 
 \
 `bayestestR``::`[`describe_posterior`](https://easystats.github.io/bayestestR/reference/describe_posterior.html)`(``pes_posterior``,`\
@@ -548,9 +547,9 @@ and *SS*-type:
     > 
     > Parameter | Median |       95% CI |         ROPE | % in ROPE
     > ------------------------------------------------------------
-    > gender    |   0.07 | [0.00, 0.27] | [0.00, 0.10] |    64.56%
-    > phase     |   0.05 | [0.00, 0.20] | [0.00, 0.10] |    83.54%
-    > treatment |   0.26 | [0.04, 0.47] | [0.00, 0.10] |     7.17%
+    > gender    |   0.07 | [0.00, 0.29] | [0.00, 0.10] |    64.56%
+    > phase     |   0.05 | [0.00, 0.18] | [0.00, 0.10] |    81.65%
+    > treatment |   0.26 | [0.07, 0.49] | [0.00, 0.10] |     4.22%
 
 Compare to:
 
@@ -608,7 +607,7 @@ in ranks between the groups).
 
     > ε²(R) |       95% CI
     > --------------------
-    > 0.06  | [0.00, 1.00]
+    > 0.06  | [0.02, 1.00]
     > 
     > - One-sided CIs: upper bound fixed at [1.00].
 
@@ -617,7 +616,7 @@ in ranks between the groups).
 
     > η²(H) |       95% CI
     > --------------------
-    > 0     | [0.00, 1.00]
+    > 0.13  | [0.08, 1.00]
     > 
     > - One-sided CIs: upper bound fixed at [1.00].
 
@@ -669,7 +668,7 @@ of the rating / scores of observations (or “groups”) between “raters”
 
     > Kendall's W |       95% CI
     > --------------------------
-    > 0.80        | [0.35, 1.00]
+    > 0.80        | [0.76, 1.00]
     > 
     > - One-sided CIs: upper bound fixed at [1.00].
 

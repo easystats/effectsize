@@ -67,10 +67,6 @@ for independent samples with different variances (Hedges and Olkin
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`\
-`#> Registered S3 methods overwritten by 'effectsize':`\
-`#>   method                          from      `\
-`#>   ci.effectsize_table             parameters`\
-`#>   standard_error.effectsize_table parameters`\
 [`options`](https://rdrr.io/r/base/options.html)`(``es.use_symbols ``=`` ``TRUE``)`` ``# get nice symbols when printing! (On Windows, requires R >= 4.2.0)`\
 \
 [`cohens_d`](https://easystats.github.io/effectsize/reference/cohens_d.md)`(``mpg`` ``~`` ``am``, data ``=`` ``mtcars``)`\
@@ -196,11 +192,6 @@ partial version (\eta^2_p), as well as the generalized \eta^2_G (Cohen
 `)`\
 \
 [`eta_squared`](https://easystats.github.io/effectsize/reference/eta_squared.md)`(``model``, partial ``=`` ``TRUE``)`\
-`#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which`\
-`#>   depend on the order of the terms in the model.`\
-`` #>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or ``\
-`` #>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in ``\
-`` #>   `?eta_squared`. ``\
 `#> # Effect Size for ANOVA (Type I)`\
 `#> `\
 `#> Group      | Parameter | η² (partial) |       95% CI`\
@@ -212,23 +203,16 @@ partial version (\eta^2_p), as well as the generalized \eta^2_G (Cohen
 `#> - One-sided CIs: upper bound fixed at [1.00].`\
 \
 [`eta_squared`](https://easystats.github.io/effectsize/reference/eta_squared.md)`(``model``, generalized ``=`` ``"Time"``)`\
-`#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which`\
-`#>   depend on the order of the terms in the model.`\
-`` #>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or ``\
-`` #>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in ``\
-`` #>   `?eta_squared`. ``\
-`` #> Warning: CIs for generalized effect sizes have `NA` bounds where the partial ``\
-`#>   interval does not apply.`\
-`` #>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`. ``\
 `#> # Effect Size for ANOVA (Type I)`\
 `#> `\
-`#> Group      | Parameter | η² (generalized) | 95% CI`\
-`#> --------------------------------------------------`\
-`#> Chick      |      Diet |             0.04 |       `\
-`#> Chick:Time |      Time |             0.74 |       `\
-`#> Chick:Time | Diet:Time |             0.03 |       `\
+`#> Group      | Parameter | η² (generalized) |       95% CI`\
+`#> --------------------------------------------------------`\
+`#> Chick      |      Diet |             0.04 | [0.00, 1.00]`\
+`#> Chick:Time |      Time |             0.74 | [0.71, 1.00]`\
+`#> Chick:Time | Diet:Time |             0.03 | [0.00, 1.00]`\
 `#> `\
-`#> - Observed variables: Time`
+`#> - Observed variables: Time`\
+`#> - One-sided CIs: upper bound fixed at [1.00].`
 
 **effectsize** also offers \epsilon^2_p
 ([`epsilon_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.md))

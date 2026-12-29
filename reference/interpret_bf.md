@@ -52,31 +52,33 @@ Argument names can be partially matched.
 ## Rules
 
 Rules apply to BF as ratios, so BF of 10 is as extreme as a BF of 0.1
-(1/10). Reference Thresholds:
+(1/10).
 
-- jeffreys1961:
+- Jeffreys (1961) (`"jeffreys1961"`; default)
 
-  - BF \<= 3 → **anecdotal**
+  - **BF = 1** - No evidence
 
-  - 3 \< BF \<= 10 → **moderate**
+  - **1 \< BF \<= 3** - Anecdotal
 
-  - 10 \< BF \<= 30 → **strong**
+  - **3 \< BF \<= 10** - Moderate
 
-  - 30 \< BF \<= 100 → **very strong**
+  - **10 \< BF \<= 30** - Strong
 
-  - BF \> 100 → **extreme**
+  - **30 \< BF \<= 100** - Very strong
 
-- raftery1995:
+  - **BF \> 100** - Extreme.
 
-  - BF \<= 3 → **weak**
+- Raftery (1995) (`"raftery1995"`)
 
-  - 3 \< BF \<= 20 → **positive**
+  - **BF = 1** - No evidence
 
-  - 20 \< BF \<= 150 → **strong**
+  - **1 \< BF \<= 3** - Weak
 
-  - BF \> 150 → **very strong**
+  - **3 \< BF \<= 20** - Positive
 
-And BF = 1 is no evidence.
+  - **20 \< BF \<= 150** - Strong
+
+  - **BF \> 150** - Very strong
 
 ## References
 

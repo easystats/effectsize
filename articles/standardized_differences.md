@@ -6,14 +6,7 @@ groups, which are typically achieved with the
 [`wilcox.test()`](https://rdrr.io/r/stats/wilcox.test.html) functions.
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`
-
-    > Registered S3 methods overwritten by 'effectsize':
-    >   method                          from      
-    >   ci.effectsize_table             parameters
-    >   standard_error.effectsize_table parameters
-
-\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`effectsize`](https://easystats.github.io/effectsize/)`)`\
 [`options`](https://rdrr.io/r/base/options.html)`(``es.use_symbols ``=`` ``TRUE``)`` ``# get nice symbols when printing! (On Windows, requires R >= 4.2.0)`
 
 ## Standardized Differences
@@ -394,9 +387,9 @@ test or the signed-rank test (both available in
 \
 [`rank_biserial`](https://easystats.github.io/effectsize/reference/rank_biserial.md)`(``A``, ``B``)`
 
-    > r (rank biserial) |        95% CI
-    > ---------------------------------
-    > 0.79              | [-0.52, 0.99]
+    > r (rank biserial) |       95% CI
+    > --------------------------------
+    > 0.79              | [0.30, 0.95]
 
 ### One Sample
 
@@ -422,7 +415,7 @@ fall above \mu.
 
     > r (rank biserial) |        95% CI
     > ---------------------------------
-    > 0.14              | [-0.82, 0.89]
+    > 0.14              | [-0.59, 0.75]
     > 
     > - Deviation from a difference of 1.
 
@@ -447,9 +440,9 @@ For paired samples, r\_{rb} measures the symmetry of the (paired)
 \
 [`rank_biserial`](https://easystats.github.io/effectsize/reference/rank_biserial.md)`(``x``, ``y``, paired ``=`` ``TRUE``)`
 
-    > r (rank biserial) |        95% CI
-    > ---------------------------------
-    > 0.78              | [-0.07, 0.97]
+    > r (rank biserial) |       95% CI
+    > --------------------------------
+    > 0.78              | [0.30, 0.94]
 
 ## Common Language Effect Sizes
 
@@ -537,7 +530,7 @@ variance of normal populations:
 
     > Pr(superiority) |       95% CI
     > ------------------------------
-    > 0.17            | [0.06, 0.39]
+    > 0.17            | [0.08, 0.32]
     > 
     > - Non-parametric CLES
 
@@ -576,7 +569,7 @@ when sampling an observation at random, it will be larger than \mu.
 
     > Pr(superiority) |       95% CI
     > ------------------------------
-    > 0.74            | [0.52, 0.88]
+    > 0.74            | [0.57, 0.86]
     > 
     > - Non-parametric CLES
 
@@ -603,7 +596,7 @@ larger than \mu.
 
     > Pr(superiority) |       95% CI
     > ------------------------------
-    > 0.19            | [0.02, 0.71]
+    > 0.19            | [0.06, 0.49]
     > 
     > - Non-parametric CLES
 

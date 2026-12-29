@@ -26,7 +26,6 @@ eta_squared(
 omega_squared(
   model,
   partial = TRUE,
-  generalized = FALSE,
   ci = 0.95,
   alternative = "greater",
   verbose = TRUE,
@@ -42,10 +41,11 @@ epsilon_squared(
   ...
 )
 
-cohens_f_squared(
+cohens_f(
   model,
   partial = TRUE,
   generalized = FALSE,
+  squared = FALSE,
   method = c("eta", "omega", "epsilon"),
   model2 = NULL,
   ci = 0.95,
@@ -54,10 +54,11 @@ cohens_f_squared(
   ...
 )
 
-cohens_f(
+cohens_f_squared(
   model,
   partial = TRUE,
   generalized = FALSE,
+  squared = TRUE,
   method = c("eta", "omega", "epsilon"),
   model2 = NULL,
   ci = 0.95,
@@ -93,13 +94,11 @@ eta_squared_posterior(
 - generalized:
 
   A character vector of observed (non-manipulated) variables to be used
-  in the estimation of a generalized Eta Squared or Omega Squared
-  (Olejnik & Algina, 2003). Can also be `TRUE`, in which case the
-  generalized index is estimated assuming *none* of the variables are
-  observed (all are manipulated). (For `afex_aov` models, when `TRUE`,
-  the observed variables are extracted automatically from the fitted
-  model, if they were provided during fitting.) See details for when CIs
-  are available.
+  in the estimation of a generalized Eta Squared. Can also be `TRUE`, in
+  which case generalized Eta Squared is estimated assuming *none* of the
+  variables are observed (all are manipulated). (For `afex_aov` models,
+  when `TRUE`, the observed variables are extracted automatically from
+  the fitted model, if they were provided during fitting.
 
 - ci:
 
@@ -126,6 +125,10 @@ eta_squared_posterior(
 
   - For Bayesian models, arguments passed to `ss_function`.
 
+- squared:
+
+  Return Cohen's *f* or Cohen's *f*-squared?
+
 - method:
 
   What effect size should be used as the basis for Cohen's *f*?
@@ -138,9 +141,9 @@ eta_squared_posterior(
 - ss_function:
 
   For Bayesian models, the function used to extract sum-of-squares. Uses
-  [`stats::anova()`](https://rdrr.io/r/stats/anova.html) by default, but
-  can also be [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html)
-  for simple linear models.
+  [`anova()`](https://rdrr.io/r/stats/anova.html) by default, but can
+  also be [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html) for
+  simple linear models.
 
 - draws:
 
@@ -194,17 +197,6 @@ For type 3 sum of squares, it is generally recommended to fit models
 with *orthogonal factor weights* (e.g., `contr.sum`) and *centered
 covariates*, for sensible results. See examples and the `afex` package.
 
-### CIs for Non-Partial Indices
-
-Intervals for non-partial indices (`partial = FALSE`) in designs with
-multiple factors use an approximation. Additionally, the lower bound of
-the CI is adjusted to 0 when the *F*-test associated with the effect
-size is not significant, and to a small non-zero value when it is
-significant - this improves the coverage properties of the CIs. See
-[`r2_semipartial()`](https://easystats.github.io/effectsize/reference/r2_semipartial.md).
-
-## Available Effect Sizes
-
 ### Un-Biased Estimate of Eta
 
 Both ***Omega*** and ***Epsilon*** are unbiased estimators of the
@@ -214,57 +206,6 @@ But which to choose?\
 Though Omega is the more popular choice (Albers and Lakens, 2018),
 Epsilon is analogous to adjusted R2 (Allen, 2017, p. 382), and has been
 found to be less biased (Carroll & Nordholm, 1975).
-
-### Generalized Eta and Omega Squared
-
-Generalized indices (Olejnik & Algina, 2003) keep the variance of
-observed (measured, non-manipulated) factors and of subjects in the
-denominator, so that values are comparable across between-subjects and
-repeated-measures designs. Let \\(M\\) be the set of effects that
-involve an observed variable, and let \\(\delta = 0\\) if the effect
-involves an observed variable and 1 otherwise.
-
-- **Generalized Eta Squared** is \\(SS\_{effect} / (\delta
-  SS\_{effect} + \sum\_{M} SS\_{M} + \sum SS\_{error})\\), where the
-  last sum runs over all error terms (the residuals, or the subject and
-  subject-by-effect terms of repeated-measures designs).
-
-- **Generalized Omega Squared** (Olejnik & Algina, 2003, Equation 7) is
-  \\(SS^\*\_{effect} / (\delta SS^\*\_{effect} + \sum\_{M} SS^\*\_{M} +
-  N MS\_{cells})\\), where \\(SS^\*\_{x} = SS\_{x} - df\_{x}
-  MS\_{error(x)}\\), \\(MS\_{error(x)}\\) is the mean square of the
-  error term used to test \\(x\\), \\(N\\) is the number of
-  observations, and \\(MS\_{cells}\\) is the pooled mean square of all
-  error terms (their summed sums of squares divided by their summed
-  degrees of freedom). In between-subjects designs, both
-  \\(MS\_{error(x)}\\) and \\(MS\_{cells}\\) are the residual mean
-  square. In repeated-measures designs, \\(MS\_{cells}\\) estimates the
-  variance due to subjects, subject-by-effect interactions, and error,
-  which assumes one observation per subject in each cell of the design
-  (aggregate trial-level data before fitting the model). Negative
-  estimates are truncated at 0.
-
-- **Generalized Epsilon Squared** is not implemented (no published
-  formula exists).
-
-Generalized indices equal other indices in some designs: when all
-factors are observed, or in one-way between-subjects designs, they equal
-the non-partial indices; in between-subjects designs without observed
-variables, they equal the partial indices (so `partial = TRUE` gives the
-same estimates).
-
-Generalized indices require sums of squares for all terms in the model.
-If these are not available, a warning is given and the non-generalized
-estimate is returned.
-
-In between-subjects designs with one residual term, a generalized
-estimate uses the partial interval when no other model term involves an
-observed variable and the generalized and partial formulas coincide. For
-a stratified analysis, both conditions can hold for eta squared in a
-single stratum with a between-subjects error term. For omega squared in
-such a stratum, this also requires a single estimable effect. Other
-generalized estimates have `NA` bounds and give a warning because the
-*F* test does not determine the additional variance components.
 
 ### Cohen's f
 
@@ -367,8 +308,7 @@ package](https://easystats.github.io/see/articles/effectsize.html).
 [`F_to_eta2()`](https://easystats.github.io/effectsize/reference/F_to_eta2.md)
 
 Other effect sizes for ANOVAs:
-[`rank_epsilon_squared()`](https://easystats.github.io/effectsize/reference/rank_epsilon_squared.md),
-[`rmsse()`](https://easystats.github.io/effectsize/reference/rmsse.md)
+[`rank_epsilon_squared()`](https://easystats.github.io/effectsize/reference/rank_epsilon_squared.md)
 
 ## Examples
 
@@ -380,11 +320,6 @@ mtcars$cyl_f <- factor(mtcars$cyl)
 model <- aov(mpg ~ am_f * cyl_f, data = mtcars)
 
 (eta2 <- eta_squared(model))
-#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
-#>   depend on the order of the terms in the model.
-#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
-#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
-#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Eta2 (partial) |       95% CI
@@ -397,11 +332,6 @@ model <- aov(mpg ~ am_f * cyl_f, data = mtcars)
 
 # More types:
 eta_squared(model, partial = FALSE)
-#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
-#>   depend on the order of the terms in the model.
-#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
-#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
-#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Eta2 |       95% CI
@@ -412,29 +342,17 @@ eta_squared(model, partial = FALSE)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 eta_squared(model, generalized = "cyl_f")
-#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
-#>   depend on the order of the terms in the model.
-#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
-#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
-#>   `?eta_squared`.
-#> Warning: CIs for generalized effect sizes have `NA` bounds where the partial
-#>   interval does not apply.
-#>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
-#> Parameter  | Eta2 (generalized) | 95% CI
-#> ----------------------------------------
-#> am_f       |               0.36 |       
-#> cyl_f      |               0.63 |       
-#> am_f:cyl_f |               0.04 |       
+#> Parameter  | Eta2 (generalized) |       95% CI
+#> ----------------------------------------------
+#> am_f       |               0.36 | [0.13, 1.00]
+#> cyl_f      |               0.63 | [0.42, 1.00]
+#> am_f:cyl_f |               0.04 | [0.00, 1.00]
 #> 
 #> - Observed variables: cyl_f
+#> - One-sided CIs: upper bound fixed at [1.00].
 omega_squared(model)
-#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
-#>   depend on the order of the terms in the model.
-#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
-#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
-#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Omega2 (partial) |       95% CI
@@ -444,30 +362,7 @@ omega_squared(model)
 #> am_f:cyl_f |             0.02 | [0.00, 1.00]
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
-omega_squared(model, generalized = "cyl_f")
-#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
-#>   depend on the order of the terms in the model.
-#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
-#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
-#>   `?eta_squared`.
-#> Warning: CIs for generalized effect sizes have `NA` bounds where the partial
-#>   interval does not apply.
-#>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.
-#> # Effect Size for ANOVA (Type I)
-#> 
-#> Parameter  | Omega2 (generalized) | 95% CI
-#> ------------------------------------------
-#> am_f       |                 0.35 |       
-#> cyl_f      |                 0.59 |       
-#> am_f:cyl_f |             9.53e-03 |       
-#> 
-#> - Observed variables: cyl_f
 epsilon_squared(model)
-#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
-#>   depend on the order of the terms in the model.
-#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
-#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
-#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Epsilon2 (partial) |       95% CI
@@ -478,11 +373,6 @@ epsilon_squared(model)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 cohens_f(model)
-#> Warning: Effect sizes are based on Type I (sequential) sums of squares, which
-#>   depend on the order of the terms in the model.
-#>   Consider Type II or III sums of squares, e.g., with `car::Anova()` or
-#>   `afex::aov_car()`. See the section 'Type of Sums of Squares' in
-#>   `?eta_squared`.
 #> # Effect Size for ANOVA (Type I)
 #> 
 #> Parameter  | Cohen's f (partial) |      95% CI
@@ -510,11 +400,11 @@ interpret_omega_squared(0.10, rules = "field2013")
 #> 
 interpret_eta_squared(0.10, rules = "cohen1992")
 #> [1] "small"
-#> (Rules: cohen1992r8)
+#> (Rules: cohen1992)
 #> 
 interpret_epsilon_squared(0.10, rules = "cohen1992")
 #> [1] "small"
-#> (Rules: cohen1992r8)
+#> (Rules: cohen1992)
 #> 
 
 interpret(eta2, rules = "cohen1992")
@@ -527,7 +417,7 @@ interpret(eta2, rules = "cohen1992")
 #> am_f:cyl_f |           0.10 | [0.00, 1.00] |          small
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
-#> - Interpretation rule: cohen1992r8
+#> - Interpretation rule: cohen1992
 
 if (FALSE) { # require("see") && interactive()
 plot(eta2) # Requires the {see} package
@@ -576,32 +466,30 @@ omega_squared(model)
 #> 
 #> - One-sided CIs: upper bound fixed at [1.00].
 eta_squared(model, generalized = TRUE) # observed vars are pulled from the afex model.
-#> Warning: CIs for generalized effect sizes have `NA` bounds where the partial
-#>   interval does not apply.
-#>   See the section 'Generalized Eta and Omega Squared' in `?eta_squared`.
 #> # Effect Size for ANOVA (Type III)
 #> 
-#> Parameter         | Eta2 (generalized) | 95% CI
-#> -----------------------------------------------
-#> gender            |               0.03 |       
-#> phase             |               0.15 |       
-#> gender:phase      |           3.53e-34 |       
-#> hour              |               0.10 |       
-#> gender:hour       |           2.36e-03 |       
-#> phase:hour        |               0.01 |       
-#> gender:phase:hour |           6.54e-03 |       
+#> Parameter         | Eta2 (generalized) |       95% CI
+#> -----------------------------------------------------
+#> gender            |               0.03 | [0.00, 1.00]
+#> phase             |               0.15 | [0.00, 1.00]
+#> gender:phase      |           3.53e-34 | [0.00, 1.00]
+#> hour              |               0.10 | [0.00, 1.00]
+#> gender:hour       |           2.36e-03 | [0.00, 1.00]
+#> phase:hour        |               0.01 | [0.00, 1.00]
+#> gender:phase:hour |           6.54e-03 | [0.00, 1.00]
 #> 
 #> - Observed variables: gender
+#> - One-sided CIs: upper bound fixed at [1.00].
 if (FALSE) { # require("lmerTest") && require("lme4") && FALSE
 ## Approx. effect sizes for mixed models
 ## -------------------------------------
 model <- lme4::lmer(mpg ~ am_f * cyl_f + (1 | vs), data = mtcars)
 omega_squared(model)
 }
-if (FALSE) { # interactive() && require(rstanarm) && require(bayestestR) && require(car)
+if (FALSE) { # require(rstanarm) && require(bayestestR) && require(car) && interactive()
 ## Bayesian Models (PPD)
 ## ---------------------
-fit_bayes <- stan_glm(
+fit_bayes <- rstanarm::stan_glm(
   mpg ~ factor(cyl) * wt + qsec,
   data = mtcars, family = gaussian(),
   refresh = 0
