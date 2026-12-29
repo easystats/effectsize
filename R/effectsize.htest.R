@@ -150,6 +150,9 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
   } else {
     if (inherits(data1, "data.frame") && ncol(data1) == 2) {
       data1[[2]] <- factor(data1[[2]])
+      if (isTRUE(dots$paired)) {
+        data1 <- as.data.frame(split(data1[[1]], data1[[2]]))
+      }
     }
     data1 <- stats::na.omit(data1)
 
@@ -490,6 +493,9 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
 
   if (ncol(data1) == 2) {
     data1[[2]] <- factor(data1[[2]])
+    if (isTRUE(dots$paired)) {
+      data1 <- as.data.frame(split(data1[[1]], data1[[2]]))
+    }
   }
   data1 <- stats::na.omit(data1)
 

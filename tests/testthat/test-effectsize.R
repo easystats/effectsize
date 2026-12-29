@@ -80,13 +80,6 @@ test_that("t-test", {
   es <- rm_d(sleep2$extra.1, sleep2$extra.2, method = "b")
   expect_equal(es1, es, ignore_attr = TRUE)
   expect_equal(es2, es, ignore_attr = TRUE)
-
-  ## Missing
-  y <<- rnorm(12)
-  g <<- c(rep(letters[1:2], each = 5), NA, NA)
-  tt <- t.test(y ~ g, var.equal = TRUE)
-
-  expect_equal(effectsize(tt), cohens_d(y ~ g), ignore_attr = TRUE)
 })
 
 test_that("t-test | CLES", {
@@ -390,7 +383,10 @@ test_that("htest | rank", {
     ignore_attr = TRUE
   )
   expect_equal(rank_epsilon_squared(kt)[[1]], E, ignore_attr = TRUE)
-  expect_identical(rank_epsilon_squared(kt), rank_epsilon_squared(list(X, Y, Z)))
+  expect_identical(
+    rank_epsilon_squared(kt),
+    rank_epsilon_squared(list(X, Y, Z))
+  )
   expect_identical(rank_eta_squared(kt), rank_eta_squared(list(X, Y, Z)))
 })
 
@@ -577,6 +573,41 @@ test_that("effectsize | datawizard tables", {
   expect_error(effectsize(xtabs3), regexp = "Multilpe tables")
 })
 
+
+test_that("missing values", {
+  ## Independent sample
+  y <<- rnorm(12)
+  g <<- c(rep(letters[1:2], each = 5), NA, NA)
+  tt <- t.test(y ~ g, var.equal = TRUE)
+
+  expect_equal(
+    effectsize(tt),
+    cohens_d(y ~ g, verbose = FALSE),
+    ignore_attr = TRUE
+  )
+
+  ## Paired sample (#774)
+  set.seed(3)
+  b <- rnorm(40, 50, 10)
+  pre <<- b + rnorm(40, 0, 3)
+  post <<- b + 3 + rnorm(40, 0, 3)
+  pre[c(4, 20)] <<- NA
+  post[c(11, 33)] <<- NA
+
+  tt <- t.test(post, pre, paired = TRUE)
+  expect_equal(
+    effectsize(tt),
+    cohens_d(post, pre, paired = TRUE, verbose = FALSE),
+    ignore_attr = TRUE
+  )
+
+  ww <- wilcox.test(post, pre, paired = TRUE)
+  expect_equal(
+    effectsize(ww),
+    rank_biserial(post, pre, paired = TRUE, verbose = FALSE),
+    ignore_attr = TRUE
+  )
+})
 
 # Other ----------------------------------------
 
