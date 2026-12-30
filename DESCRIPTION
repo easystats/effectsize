@@ -114,4 +114,4 @@ Config/Needs/website:
     easystats/easystatstemplate
 Config/roxygen2/version: 8.1.2
 Remotes:
-    easystats/datawizard
+    easystats/datawizard, easystats/insight#1451
