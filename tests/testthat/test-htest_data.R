@@ -486,3 +486,99 @@ test_that("paired tests with Pair() and the data argument", {
     )
   }
 })
+
+
+test_that("missing values (outside data=)", {
+  ## Independent sample
+  y <<- rnorm(12)
+  g <<- c(rep(letters[1:2], each = 5), NA, NA)
+  tt <- t.test(y ~ g, var.equal = TRUE)
+
+  expect_equal(
+    effectsize(tt),
+    cohens_d(y ~ g, verbose = FALSE),
+    ignore_attr = TRUE
+  )
+
+  ## Paired sample (#774)
+  set.seed(3)
+  b <- rnorm(40, 50, 10)
+  pre <- b + rnorm(40, 0, 3)
+  post <- b + 3 + rnorm(40, 0, 3)
+  pre[c(4, 20)] <- NA
+  post[c(11, 33)] <- NA
+  pre <<- pre
+  post <<- post
+
+  tt <- t.test(post, pre, paired = TRUE)
+  expect_equal(
+    effectsize(tt),
+    cohens_d(post, pre, paired = TRUE, verbose = FALSE),
+    ignore_attr = TRUE
+  )
+
+  ww <- wilcox.test(post, pre, paired = TRUE)
+  expect_equal(
+    effectsize(ww),
+    rank_biserial(post, pre, paired = TRUE, verbose = FALSE),
+    ignore_attr = TRUE
+  )
+
+  PP <<- Pair(post, pre)
+  tt2 <- t.test(PP ~ 1)
+  expect_equal(effectsize(tt2), effectsize(tt), ignore_attr = TRUE)
+  ww2 <- wilcox.test(PP ~ 1)
+  expect_equal(effectsize(ww2), effectsize(ww), ignore_attr = TRUE)
+})
+
+test_that("missing values (inside data=)", {
+  ## Independent sample
+  df <- data.frame(
+    y = rnorm(12),
+    g = c(rep(letters[1:2], each = 5), NA, NA)
+  )
+  tt <- t.test(y ~ g, data = df, var.equal = TRUE)
+
+  expect_equal(
+    effectsize(tt, data = df),
+    cohens_d(y ~ g, data = df, verbose = FALSE),
+    ignore_attr = TRUE
+  )
+
+  ## Paired sample (#774)
+  set.seed(3)
+  df <- data.frame(
+    pre = rnorm(40, 50, 10) + rnorm(40, 0, 3),
+    post = rnorm(40, 50, 10) + 3 + rnorm(40, 0, 3)
+  )
+  df$pre[c(4, 20)] <- NA
+  df$post[c(11, 33)] <- NA
+
+  tt <- t.test(Pair(post, pre) ~ 1, data = df)
+  expect_equal(
+    effectsize(tt, data = df),
+    cohens_d(Pair(post, pre) ~ 1, data = df, verbose = FALSE),
+    ignore_attr = TRUE
+  )
+
+  ww <- wilcox.test(Pair(post, pre) ~ 1, data = df)
+  expect_equal(
+    effectsize(ww, data = df),
+    rank_biserial(Pair(post, pre) ~ 1, data = df, verbose = FALSE),
+    ignore_attr = TRUE
+  )
+
+  df$PP <- Pair(df$post, df$pre)
+  tt2 <- t.test(PP ~ 1, data = df)
+  expect_equal(
+    effectsize(tt2, data = df),
+    effectsize(tt, data = df),
+    ignore_attr = TRUE
+  )
+  ww2 <- wilcox.test(PP ~ 1, data = df)
+  expect_equal(
+    effectsize(ww2, data = df),
+    effectsize(ww, data = df),
+    ignore_attr = TRUE
+  )
+})

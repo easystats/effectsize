@@ -573,50 +573,6 @@ test_that("effectsize | datawizard tables", {
   expect_error(effectsize(xtabs3), regexp = "Multilpe tables")
 })
 
-
-test_that("missing values", {
-  ## Independent sample
-  y <<- rnorm(12)
-  g <<- c(rep(letters[1:2], each = 5), NA, NA)
-  tt <- t.test(y ~ g, var.equal = TRUE)
-
-  expect_equal(
-    effectsize(tt),
-    cohens_d(y ~ g, verbose = FALSE),
-    ignore_attr = TRUE
-  )
-
-  ## Paired sample (#774)
-  set.seed(3)
-  b <- rnorm(40, 50, 10)
-  pre <- b + rnorm(40, 0, 3)
-  post <- b + 3 + rnorm(40, 0, 3)
-  pre[c(4, 20)] <- NA
-  post[c(11, 33)] <- NA
-  pre <<- pre
-  post <<- post
-
-  tt <- t.test(post, pre, paired = TRUE)
-  expect_equal(
-    effectsize(tt),
-    cohens_d(post, pre, paired = TRUE, verbose = FALSE),
-    ignore_attr = TRUE
-  )
-
-  ww <- wilcox.test(post, pre, paired = TRUE)
-  expect_equal(
-    effectsize(ww),
-    rank_biserial(post, pre, paired = TRUE, verbose = FALSE),
-    ignore_attr = TRUE
-  )
-
-  PP <<- Pair(post, pre)
-  tt2 <- t.test(PP ~ 1)
-  expect_equal(effectsize(tt2), effectsize(tt), ignore_attr = TRUE)
-  ww2 <- wilcox.test(PP ~ 1)
-  expect_equal(effectsize(ww2), effectsize(ww), ignore_attr = TRUE)
-})
-
 # Other ----------------------------------------
 
 test_that("effectsize | easycorrelation", {
