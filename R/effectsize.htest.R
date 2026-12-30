@@ -39,7 +39,10 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
 #' @keywords internal
 .data_from_formula <- function(model_data, model, verbose = TRUE, ...) {
   data_out <- NULL
-  if (is.null(model_data) && "data" %in% names(match.call())) {
+  if (
+    "data" %in% names(match.call()) &&
+      (is.null(model_data) || .htest_vars_in_data(model, ...))
+  ) {
     vars <- insight::get_parameters(model, verbose = verbose)$Parameter
     vars_split <- unlist(strsplit(vars, " by | and "))
     data_ellipsis <- eval.parent(match.call()[["data"]])
@@ -120,10 +123,7 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
     type <- "g"
   }
 
-  cl <- match.call()
-  cl <- cl[-which(names(cl) == "subset")]
-  dots <- insight::compact_list(list(eval(cl, parent.frame())))
-
+  dots <- list()
   dots$alternative <- model$alternative
   dots$ci <- attr(model$conf.int, "conf.level")
   dots$mu <- model$null.value
@@ -148,10 +148,7 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
       df_error = unname(model$parameter)
     )
   } else {
-    if (inherits(data1, "data.frame") && ncol(data1) == 2) {
-      data1[[2]] <- factor(data1[[2]])
-    }
-    data1 <- stats::na.omit(data1)
+    data1 <- .clean_t_wilcox_data(data1, paired = dots$paired)
 
     if (inherits(data1, "numeric")) {
       args1 <- list(
@@ -477,10 +474,7 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
     type <- "rb"
   }
 
-  cl <- match.call()
-  cl <- cl[-which(names(cl) == "subset")]
-  dots <- list(eval(cl, parent.frame()))
-
+  dots <- list()
   dots$alternative <- model$alternative
   dots$ci <- attr(model$conf.int, "conf.level")
   dots$mu <- model$null.value
@@ -488,10 +482,7 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
 
   .fail_if_approx(approx1, type)
 
-  if (ncol(data1) == 2) {
-    data1[[2]] <- factor(data1[[2]])
-  }
-  data1 <- stats::na.omit(data1)
+  data1 <- .clean_t_wilcox_data(data1, paired = dots$paired)
 
   f <- switch(
     tolower(type),
@@ -573,6 +564,69 @@ effectsize.htest <- function(model, type = NULL, verbose = TRUE, ...) {
 }
 
 # Utils -------------------------------------------------------------------
+
+# Can the data of this test be taken from `data`, i.e., are all its variables
+# columns of `data`? insight::get_data() doesn't know about `data`, and may have
+# found other objects with the same names in the workspace.
+.htest_vars_in_data <- function(model, data, ...) {
+  dname <- model$data.name
+  terms <- unlist(strsplit(dname, " by | and "))
+  if (grepl("Friedman", model$method, fixed = TRUE)) {
+    return(all(terms %in% names(data)))
+  }
+
+  # "x and y" are two samples, not a formula. Subsets such as "x[ok]" and lists
+  # of samples can't be rebuilt from `data`.
+  if (
+    !grepl("t-test|Wilcoxon|Kruskal-Wallis", model$method) ||
+      grepl(" and |\\[|list\\(", dname) ||
+      (startsWith(model$method, "Kruskal-Wallis") && length(terms) == 1L)
+  ) {
+    return(FALSE)
+  }
+
+  vars <- tryCatch(all.vars(parse(text = terms)), error = function(e) NULL)
+  length(vars) > 0L && all(vars %in% names(data))
+}
+
+# Factor the groups and drop missing values. For paired samples, a missing value
+# drops the whole pair: na.omit() on the long data would drop only one of its two
+# rows, and the remaining values would no longer be matched. "Pair" columns are
+# split into two samples first, as they lose their class in na.omit() (R < 4.6).
+# For `t.test(PP ~ 1)`, where PP is a "Pair", insight::get_data() returns the
+# two-column matrix itself (easystats/insight#1454).
+.clean_t_wilcox_data <- function(data, paired = FALSE) {
+  if (paired && is.matrix(data) && ncol(data) == 2) {
+    data <- data.frame(
+      x = c(data[, 1], data[, 2]),
+      y = gl(2, nrow(data))
+    )
+  }
+
+  if (!inherits(data, "data.frame")) {
+    return(stats::na.omit(data))
+  }
+
+  is_pair <- inherits(data[[1]], "Pair")
+  if (!is_pair && ncol(data) == 2) {
+    data[[2]] <- factor(data[[2]])
+  }
+
+  if (is_pair) {
+    xy <- list(data[[1]][, 1], data[[1]][, 2])
+  } else if (paired && ncol(data) == 2 && nlevels(data[[2]]) == 2) {
+    xy <- unname(split(data[[1]], data[[2]]))
+  } else {
+    # independent samples or one sample
+    return(stats::na.omit(data))
+  }
+
+  ok <- stats::complete.cases(xy[[1]], xy[[2]])
+  data.frame(
+    x = c(xy[[1]][ok], xy[[2]][ok]),
+    y = gl(2, sum(ok))
+  )
+}
 
 #' @keywords internal
 .chisq <- function(Obs, Exp) {

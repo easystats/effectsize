@@ -80,13 +80,6 @@ test_that("t-test", {
   es <- rm_d(sleep2$extra.1, sleep2$extra.2, method = "b")
   expect_equal(es1, es, ignore_attr = TRUE)
   expect_equal(es2, es, ignore_attr = TRUE)
-
-  ## Missing
-  y <<- rnorm(12)
-  g <<- c(rep(letters[1:2], each = 5), NA, NA)
-  tt <- t.test(y ~ g, var.equal = TRUE)
-
-  expect_equal(effectsize(tt), cohens_d(y ~ g), ignore_attr = TRUE)
 })
 
 test_that("t-test | CLES", {
@@ -390,7 +383,10 @@ test_that("htest | rank", {
     ignore_attr = TRUE
   )
   expect_equal(rank_epsilon_squared(kt)[[1]], E, ignore_attr = TRUE)
-  expect_identical(rank_epsilon_squared(kt), rank_epsilon_squared(list(X, Y, Z)))
+  expect_identical(
+    rank_epsilon_squared(kt),
+    rank_epsilon_squared(list(X, Y, Z))
+  )
   expect_identical(rank_eta_squared(kt), rank_eta_squared(list(X, Y, Z)))
 })
 
@@ -576,7 +572,6 @@ test_that("effectsize | datawizard tables", {
   expect_error(effectsize(xtabs2), regexp = "Multilpe tables")
   expect_error(effectsize(xtabs3), regexp = "Multilpe tables")
 })
-
 
 # Other ----------------------------------------
 
