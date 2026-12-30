@@ -582,3 +582,59 @@ test_that("missing values (inside data=)", {
     ignore_attr = TRUE
   )
 })
+
+test_that("data= is used over objects with the same names", {
+  df <- data.frame(
+    y = c(1, 2, 4, 6, 5, 8, 9, 12, 11),
+    g = rep(c("a", "b", "c"), 3),
+    id = gl(3, 3)
+  )
+  df2 <- df[df$g != "c", ]
+
+  y <<- c(3, 1, 2, 9, 7, 8, 20, 1, 5)
+  g <<- rep(c("a", "b", "c"), each = 3)
+  id <<- gl(3, 1, 9)
+  on.exit(rm(list = c("y", "g", "id"), envir = globalenv()))
+
+  expect_equal(
+    effectsize(t.test(y ~ g, data = df2, var.equal = TRUE), data = df2)[[1]],
+    cohens_d(df2$y[df2$g == "a"], df2$y[df2$g == "b"])[[1]]
+  )
+  expect_equal(
+    effectsize(t.test(y ~ 1, data = df), data = df)[[1]],
+    mean(df$y) / sd(df$y)
+  )
+  expect_equal(
+    effectsize(wilcox.test(y ~ g, data = df2), data = df2)[[1]],
+    rank_biserial(df2$y[df2$g == "a"], df2$y[df2$g == "b"])[[1]]
+  )
+  expect_equal(
+    effectsize(kruskal.test(y ~ g, data = df), data = df)[[1]],
+    rank_epsilon_squared(split(df$y, df$g))[[1]]
+  )
+  expect_equal(
+    effectsize(friedman.test(y ~ g | id, data = df), data = df)[[1]],
+    kendalls_w(matrix(df$y, 3, byrow = TRUE))[[1]]
+  )
+})
+
+test_that("data= is not used for samples that are not columns of it", {
+  y <<- c(1, 2, 3, 4, 6)
+  z <<- c(3, 4, 9, 6, 7)
+  ok <<- c(TRUE, TRUE, TRUE, FALSE, FALSE)
+  on.exit(rm(list = c("y", "z", "ok"), envir = globalenv()))
+  df <- data.frame(y, z, ok)
+
+  tests <- list(
+    t.test(y, z, var.equal = TRUE),
+    t.test(y[ok]),
+    wilcox.test(y, z, exact = FALSE),
+    kruskal.test(list(y, z))
+  )
+  for (tt in tests) {
+    set.seed(1)
+    expected <- effectsize(tt, verbose = FALSE)
+    set.seed(1)
+    expect_equal(effectsize(tt, data = df, verbose = FALSE), expected)
+  }
+})
