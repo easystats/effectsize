@@ -29,6 +29,7 @@
 
 ## Bug fixes
 
+- `r2_semipartial()` uses the weights of weighted models also when refitting the model without each term.
 - `r2_semipartial()` return the adjusted lower bound as specified in the documentation (previously was often smaller by one order of magnitude), and only when low bound is estimated.
 - ANOVA effect sizes of multivariate (`maov`, `mlm`) models keep the `ci`, `alternative` and `generalized` attributes, so their printed footers are complete.
 - Common language effect sizes now use consistent classes for plotting with `see` (#709).

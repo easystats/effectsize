@@ -110,7 +110,9 @@ r2_semipartial.lm <- function(
   type <- match.arg(type)
   alternative <- .match.alt(alternative, FALSE)
 
-  y <- stats::model.frame(model)[[1]]
+  mf <- stats::model.frame(model)
+  y <- mf[[1]]
+  w <- stats::model.weights(mf)
   mm <- insight::get_modelmatrix(model)
   mterms <- stats::terms(model)
   has_incpt <- insight::has_intercept(model)
@@ -127,11 +129,10 @@ r2_semipartial.lm <- function(
     idx_sub <- idx[Parameter != "(Intercept)"]
   }
 
-  tot_mod <- stats::lm(stats::reformulate(
-    "mm",
-    response = "y",
-    intercept = has_incpt
-  ))
+  tot_mod <- stats::lm(
+    stats::reformulate("mm", response = "y", intercept = has_incpt),
+    weights = w
+  )
 
   sub_mods <- lapply(unique(idx_sub), function(.i) {
     f <- stats::reformulate(
@@ -139,7 +140,7 @@ r2_semipartial.lm <- function(
       response = "y",
       intercept = has_incpt
     )
-    stats::lm(f)
+    stats::lm(f, weights = w)
   })
 
   tot_r2 <- performance::r2(model)[[1]]
