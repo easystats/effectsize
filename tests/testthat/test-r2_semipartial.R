@@ -64,3 +64,17 @@ test_that("r2_semipartial basic", {
   expect_equal(r2_semipartial(mf)[2, 2], R2f - R2r1, ignore_attr = TRUE)
   expect_equal(r2_semipartial(mf)[1, 2], R2f - R2r2, ignore_attr = TRUE)
 })
+
+
+test_that("r2_semipartial weighted model", {
+  mf <- lm(mpg ~ hp + drat, data = mtcars, weights = wt)
+  mr1 <- lm(mpg ~ drat, data = mtcars, weights = wt)
+  mr2 <- lm(mpg ~ hp, data = mtcars, weights = wt)
+
+  R2r <- c(summary(mr1)$r.squared, summary(mr2)$r.squared)
+  expect_equal(r2_semipartial(mf)[[2]], summary(mf)$r.squared - R2r)
+  expect_equal(
+    r2_semipartial(mf, type = "parameters")[[2]],
+    summary(mf)$r.squared - R2r
+  )
+})
